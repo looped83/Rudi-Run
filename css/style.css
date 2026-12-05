@@ -209,6 +209,10 @@ main {
 .hud span:empty {
   display: none;
 }
+#sc {
+  font-size: clamp(18px, 4.6vw, 24px);
+  padding: 6px 9px;
+}
 #cb {
   color: var(--win);
 }
@@ -715,9 +719,11 @@ button.fc:disabled {
     background: none;
     box-shadow: none;
   }
+  /* fixed + inset 0 also covers the status-bar strip in the iOS home-screen app,
+     where 100vh/100dvh come out one status bar too short */
   .screen {
-    height: 100vh;
-    height: 100dvh;
+    position: fixed;
+    inset: 0;
     aspect-ratio: auto !important;
     border-radius: 0;
   }
