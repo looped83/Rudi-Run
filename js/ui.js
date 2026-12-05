@@ -103,7 +103,7 @@ if (GLP) {
   cv.style.visibility = 'hidden';
 }
 if (matchMedia('(hover: hover) and (pointer: fine)').matches)
-  ovP.textContent = 'Von Kreuzberg bis zum Alex: Leertaste zum Springen, halten springt höher.';
+  ovP.textContent = "Von Kreuzberg bis zum Ku'damm: Leertaste zum Springen, halten springt höher.";
 reset();
 layout();
 reset();

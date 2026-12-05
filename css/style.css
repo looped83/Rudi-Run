@@ -755,9 +755,20 @@ button.fc:disabled {
     box-shadow: none;
   }
   .hud {
-    top: max(8px, env(safe-area-inset-top));
+    top: calc(max(8px, env(safe-area-inset-top)) + 40px);
     left: max(10px, env(safe-area-inset-left));
     right: max(10px, env(safe-area-inset-right));
+    font-size: 13px;
+  }
+  #hi {
+    font-size: 14px;
+    padding: 6px 9px;
+  }
+  #lv svg {
+    width: 20px;
+  }
+  #lv {
+    gap: 5px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
