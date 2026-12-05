@@ -755,10 +755,14 @@ button.fc:disabled {
     box-shadow: none;
   }
   .hud {
-    top: max(8px, env(safe-area-inset-top));
+    top: calc(max(8px, env(safe-area-inset-top)) + 14px);
     left: max(10px, env(safe-area-inset-left));
     right: max(10px, env(safe-area-inset-right));
     font-size: 13px;
+  }
+  /* even dim instead of a dark radial edge over HUD and title */
+  .ov {
+    background: rgba(12, 13, 38, 0.55);
   }
   #hi {
     font-size: 14px;
