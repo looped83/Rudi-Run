@@ -929,7 +929,9 @@ button.fc:disabled {
   .below {
     padding: 0 10px;
   }
-  .fits {
+  /* outfits and power-ups: one row that scrolls sideways */
+  .fits,
+  .tiles.six {
     grid-template-columns: none;
     grid-auto-flow: column;
     grid-auto-columns: 112px;
@@ -939,8 +941,12 @@ button.fc:disabled {
     margin-inline: -4px;
     padding-inline: 4px;
   }
-  .fc {
+  .fc,
+  .six > .tile {
     scroll-snap-align: start;
+  }
+  .six > .tile > div > span {
+    white-space: normal;
   }
 }
 .mbar,
