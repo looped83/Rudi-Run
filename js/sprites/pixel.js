@@ -1,5 +1,5 @@
 /*
- * Rudi-Run – sprite pipeline: vector rigs rendered to crisp 2× pixel art (hd/pixelize),
+ * Rudi Runs – sprite pipeline: vector rigs rendered to crisp 2× pixel art (hd/pixelize),
  * per-pixel lighting with generated normal maps and the night tint.
  */
 /* ---------- HD sprite pipeline: vector rig -> crisp 2x pixel art ---------- */

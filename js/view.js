@@ -1,5 +1,5 @@
 /*
- * Rudi-Run – view: WebGL post-processing (bloom, streaks, depth of field, grading, grain)
+ * Rudi Runs – view: WebGL post-processing (bloom, streaks, depth of field, grading, grain)
  * with automatic 2D fallback, plus layout() which sizes the game to the viewport.
  */
 /* ---------- WebGL post-processing: bloom, anamorphic streaks, tilt-shift DOF, grading, grain ---------- */

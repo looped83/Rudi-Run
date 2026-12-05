@@ -1,5 +1,5 @@
 /*
- * Rudi-Run – zone 8/10 (ZN[7]): Mauerpark – hill, swings and the flea market.
+ * Rudi Runs – zone 8/10 (ZN[7]): Mauerpark – hill, swings and the flea market.
  * Zone layers follow one model: far 640, mid 480, near 384, ground tile 64 (see js/scenery.js).
  */
 function zMauer(port) {

@@ -1,5 +1,5 @@
 /*
- * Rudi-Run – leaderboard: Supabase REST calls (read top 10, submit via rudi_submit RPC),
+ * Rudi Runs – leaderboard: Supabase REST calls (read top 10, submit via rudi_submit RPC),
  * offline queue for unsent records and the name prompt in the game-over overlay.
  * The publishable key is meant to be public; the database only allows reads + the RPCs.
  */

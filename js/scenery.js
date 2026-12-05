@@ -1,5 +1,5 @@
 /*
- * Rudi-Run – scenery: zone list ZN, layer building and caching, parallax effects,
+ * Rudi Runs – scenery: zone list ZN, layer building and caching, parallax effects,
  * zone dynamics (trains, trams, river, life in the windows) and the sky. The zones themselves
  * live in js/zones/*.js and load before this file.
  */

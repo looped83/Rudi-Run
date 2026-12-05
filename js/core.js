@@ -1,5 +1,5 @@
 /*
- * Rudi-Run – core: DOM handles, shared state, storage helper and drawing primitives.
+ * Rudi Runs – core: DOM handles, shared state, storage helper and drawing primitives.
  *
  * All files under js/ are classic scripts loaded with `defer` in a fixed order (see index.html).
  * They share one global scope, so top-level names are visible across files; keep names unique.
@@ -11,7 +11,7 @@
  *   st     flow state: start | run | dying | over | pause            scr   #screen element
  */
 // release version (SemVer); bump together with CHANGELOG.md, the checks compare both
-const VERSION = '1.6.5';
+const VERSION = '1.6.6';
 const $ = (id) => document.getElementById(id);
 const cv = $('c'),
   main = cv.getContext('2d'),

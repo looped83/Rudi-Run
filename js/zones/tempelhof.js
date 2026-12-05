@@ -1,5 +1,5 @@
 /*
- * Rudi-Run – zone 3/10 (ZN[2]): Tempelhofer Feld – kites, skaters and the old airport.
+ * Rudi Runs – zone 3/10 (ZN[2]): Tempelhofer Feld – kites, skaters and the old airport.
  * Zone layers follow one model: far 640, mid 480, near 384, ground tile 64 (see js/scenery.js).
  */
 function zFeld(port) {

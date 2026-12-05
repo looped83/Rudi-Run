@@ -1,5 +1,5 @@
 /*
- * Rudi-Run – drawing: background, ground, lights and shadows, items and the frame (draw).
+ * Rudi Runs – drawing: background, ground, lights and shadows, items and the frame (draw).
  */
 /* ---------- draw ---------- */
 function drawBG(z, off) {

@@ -1,5 +1,5 @@
 /*
- * Rudi-Run – zone 7/10 (ZN[6]): East Side Gallery – the painted wall along the Spree.
+ * Rudi Runs – zone 7/10 (ZN[6]): East Side Gallery – the painted wall along the Spree.
  * Zone layers follow one model: far 640, mid 480, near 384, ground tile 64 (see js/scenery.js).
  */
 function zEsg(port) {

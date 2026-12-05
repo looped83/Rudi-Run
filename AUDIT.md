@@ -1,4 +1,4 @@
-# Rudi-Run – Audit
+# Rudi Runs – Audit
 
 Stand: 05.12.2026 (Version 1.1.2). Was umgesetzt wurde, steht im [CHANGELOG](CHANGELOG.md). Das
 ausführliche Erst-Audit mit allen Befunden (H1–H5, M1–M5, N1–N8, S1–S3, alle erledigt) liegt in

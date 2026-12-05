@@ -1,5 +1,5 @@
 /*
- * Rudi-Run – zone 10/10 (ZN[9]): Kurfürstendamm – Gedächtniskirche and the Europa-Center.
+ * Rudi Runs – zone 10/10 (ZN[9]): Kurfürstendamm – Gedächtniskirche and the Europa-Center.
  * Zone layers follow one model: far 640, mid 480, near 384, ground tile 64 (see js/scenery.js).
  */
 // the turning star on top of the Europa-Center

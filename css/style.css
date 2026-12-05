@@ -439,7 +439,7 @@ main {
     flex-direction: row;
   }
 }
-/* start logo: Rudi left, as tall as RUDI over RUN on the right; --fs sets the size */
+/* start logo: Rudi left, as tall as RUDI over RUNS on the right; --fs sets the size */
 .screen[data-st='start'] .logo {
   --fs: clamp(34px, 6.2vw, 62px);
 }

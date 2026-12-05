@@ -1,5 +1,5 @@
 /*
- * Rudi-Run – service worker: offline play and instant repeat visits.
+ * Rudi Runs – service worker: offline play and instant repeat visits.
  *
  * Strategy: stale-while-revalidate for same-origin GET requests. A visit is served from the
  * cache at once while every file is revalidated in the background (ETag → usually a 304), so a

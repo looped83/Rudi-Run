@@ -1,5 +1,5 @@
 /*
- * Rudi-Run – live-animated creatures and passers-by (pigeons, ducks, cyclists …),
+ * Rudi Runs – live-animated creatures and passers-by (pigeons, ducks, cyclists …),
  * spring-driven; wraps the matching OB entries with their animation.
  */
 /* ---------- live-animated creatures (continuous, spring-driven) ---------- */

@@ -1,5 +1,5 @@
 /*
- * Rudi-Run – game state, collisions, spawning and the update step (update, updDying).
+ * Rudi Runs – game state, collisions, spawning and the update step (update, updDying).
  */
 /* ---------- state ---------- */
 let st = 'start',

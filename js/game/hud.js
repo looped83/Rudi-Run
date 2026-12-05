@@ -1,5 +1,5 @@
 /*
- * Rudi-Run – missions, outfits and HUD (power-up icons, lives, mission list).
+ * Rudi Runs – missions, outfits and HUD (power-up icons, lives, mission list).
  */
 /* ---------- missions & outfits ---------- */
 const MS = {

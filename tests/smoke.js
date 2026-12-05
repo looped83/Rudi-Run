@@ -92,7 +92,7 @@ async function run(label, options) {
     'self-hosted pixel font loaded',
   );
   check(
-    (await page.textContent('#ver')) === 'Rudi-Run ' + VERSION,
+    (await page.textContent('#ver')) === 'Rudi Runs ' + VERSION,
     `version ${VERSION} shown in the menu`,
   );
 

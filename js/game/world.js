@@ -1,5 +1,5 @@
 /*
- * Rudi-Run – street life: walkers and dogs, charm meter, decorations and speech bubbles.
+ * Rudi Runs – street life: walkers and dogs, charm meter, decorations and speech bubbles.
  */
 const WPAL = [
   '#5a2a3a',
