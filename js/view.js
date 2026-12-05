@@ -215,6 +215,11 @@ function initGL() {
   }
 }
 
+// iOS only ('standalone' exists only in Safari); display-mode also covers manifest "fullscreen"
+const IOS_APP =
+  'standalone' in navigator &&
+  (navigator.standalone ||
+    matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches);
 function layout() {
   const port = innerHeight > innerWidth * 1.1,
     cab = scr.parentNode,
@@ -230,8 +235,9 @@ function layout() {
     // phones: the screen is fixed to the viewport, so take its real size
     const full = getComputedStyle(scr).position === 'fixed';
     // iOS home-screen app: the fixed viewport ends one status bar above the bottom edge,
-    // so size the screen to the whole display instead
-    if (full && navigator.standalone && screen.height > scr.clientHeight) {
+    // so always size the screen to the whole display. Independent of when the viewport
+    // settles (instant loads from the service worker measure too early).
+    if (full && IOS_APP) {
       scr.style.bottom = 'auto';
       scr.style.height = screen.height + 'px';
     }
