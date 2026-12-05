@@ -10,6 +10,10 @@ Alle nennenswerten Änderungen an Rudi-Run. Versionen folgen [Semantic Versionin
 - Start ohne Unterbrechung: „Los geht's“ macht aus dem Lauf im Hintergrund direkt die Runde. Rudi, Kulisse und Passanten laufen einfach weiter, das Menü blendet aus, Punkte, Herzen und Level-Anzeige blenden ein
 - Hindernisse, die beim Start schon auf Rudi zukommen, springt er noch selbst (höchstens 2 Sekunden); sie kosten nie ein Leben. Das erste eigene Hindernis ist mindestens 2 Sekunden entfernt
 
+### Geändert
+
+- Handy und Tablet: Ton und Musik sitzen jetzt im Burger-Menü oben links neben dem Schließen-Knopf; im Spiel bleiben nur Menü und Pause. Am Desktop (ohne Burger-Menü) bleiben sie im Spiel oben rechts
+
 ### Behoben
 
 - Level-Anzeige überlagerte Punktestand, Zonen-Balken, Power-up-Zeit, Rekord und Herzen; sie steht jetzt immer darunter

@@ -104,8 +104,21 @@ async function run(label, options) {
 
   await page.click('#tP');
   check((await state()) === 'pause', 'pause icon pauses');
+  // touch: sound and music live in the burger menu's bar, left of the close button
+  if (mobile) {
+    check(
+      await page.evaluate(() => document.getElementById('tM').nextElementSibling.id === 'mClose'),
+      'sound and music sit in the menu bar',
+    );
+    await page.click('#tMenu');
+    await page.waitForTimeout(350);
+  }
   await page.click('#tS');
   check((await page.getAttribute('#tS', 'aria-pressed')) === 'false', 'sound icon toggles');
+  if (mobile) {
+    await page.click('#mClose');
+    await page.waitForTimeout(350);
+  }
   await page.click('#tP');
   check((await state()) === 'run', 'play icon resumes');
 

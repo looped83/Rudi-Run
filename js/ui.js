@@ -56,6 +56,16 @@ function menuSet(o) {
     $('mClose').focus({ preventScroll: true });
   } else tMenu.focus({ preventScroll: true });
 }
+// touch devices have the burger menu: sound and music sit in its bar, left of the close button;
+// elsewhere they stay in the HUD next to pause
+{
+  const mq = matchMedia('(pointer: coarse)'),
+    snd = [$('tS'), $('tM')],
+    hb = $('tP').parentNode,
+    place = () => (mq.matches ? $('mClose').before(...snd) : hb.append(...snd));
+  place();
+  mq.addEventListener('change', place);
+}
 tMenu.addEventListener('click', () => menuSet(true));
 $('mClose').addEventListener('click', () => menuSet(false));
 $('tP').addEventListener('click', () => {
