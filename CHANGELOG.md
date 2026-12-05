@@ -14,6 +14,7 @@ Alle nennenswerten Änderungen an Rudi-Run. Versionen folgen [Semantic Versionin
 
 - Power-ups und „So spielst du“ im Menü als Karten im Outfit-Stil: Icon über Text, Überschrift und Text jeweils einzeilig; Handy 2 Spalten, Tablet 3, Desktop alle 6 Power-ups in einer Reihe
 - Größere Herzen in der Kachel „3 Leben“
+- Alle Outfits überarbeitet: sitzen jetzt fest auf dem Kopf und folgen der Kopfneigung; Schal und Fliege sitzen am Halsband, Kopfhörer auf dem Ohr, Krone, Partyhut und Heiligenschein neu gezeichnet
 
 ### Behoben
 

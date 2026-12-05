@@ -602,63 +602,121 @@ function pixLive(c, fn, pal, opt) {
   }
   g.putImageData(B.out, 0, 0);
 }
-function outfit(cx, cy) {
+// outfits: pixel rects in head space (x to the nose, y down), anchors follow the head tilt `ha`
+// so hats stay seated when Rudi looks up; k = collar band [x0, y0, x1, y1] and bow spot [tx, ty]
+// as offsets from the head centre
+const K_SIT = [10.2, -14.4, 15.4, -11.7, 14.1, -11.1],
+  K_RUN = [-5, -0.3, -0.75, 5.65, -1, 5.6];
+function outfit(cx, cy, ha, k, run) {
   const w = Math.round(Math.sin(t * 5)),
     hpx = (v) => Math.round(v * 2) / 2,
-    e = RA.earV * 0.01;
-  cx = hpx(cx);
-  cy = hpx(cy);
+    cs = Math.cos(ha),
+    sn = Math.sin(ha),
+    q = (dx, dy, ww, hh, c) =>
+      rect(hpx(cx + dx * cs - dy * sn), hpx(cy + dx * sn + dy * cs), ww, hh, c),
+    a = (dx, dy, ww, hh, c) => rect(hpx(cx + dx), hpx(cy + dy), ww, hh, c);
   if (fit === 'muetze') {
-    const tip = hpx(Math.max(-1, Math.min(1, -e * 3)));
-    rect(cx - 3.5, cy - 4, 7, 1.5, '#f2f2f2');
-    rect(cx - 3.5, cy - 4, 7, 0.5, '#fff');
-    rect(cx - 3, cy - 6, 6, 2, '#d8343a');
-    rect(cx - 3, cy - 6, 6, 0.5, '#f05a5a');
-    rect(cx - 5, cy - 7 + w * 0.5 + tip, 3, 1.5, '#d8343a');
-    rect(cx - 6.5, cy - 7.5 + w * 0.5 + tip, 2, 2, '#fff');
-    rect(cx - 6.5, cy - 6 + tip, 2, 0.5, '#d8d8e8');
+    // beanie: dome, folded cuff, tip flopping back with a pompom that bounces
+    const b = run ? w * 0.5 : 0;
+    q(-3, -5, 5.5, 1.5, '#d8343a');
+    q(-2.5, -5.5, 4.5, 0.5, '#d8343a');
+    q(-1.5, -5.5, 2.5, 0.5, '#f05a5a');
+    q(-0.5, -5, 2, 0.5, '#f05a5a');
+    q(-4.5, -5 + b, 2, 1.5, '#d8343a');
+    q(-4.5, -5 + b, 2, 0.5, '#f05a5a');
+    q(-6, -5 + b, 2, 2, '#fff');
+    q(-6, -3.5 + b, 2, 0.5, '#d8d8e8');
+    q(-3.5, -3.5, 6.5, 1.5, '#f2f2f2');
+    q(-3.5, -3.5, 6.5, 0.5, '#fff');
+    q(-3.5, -2.5, 6.5, 0.5, '#d0d0e0');
   } else if (fit === 'schal') {
-    const f = Math.round(Math.sin(t * 9)) * 0.5;
-    rect(cx - 3.5, cy + 3, 4.5, 2.5, '#2f8f7a');
-    rect(cx - 2.5, cy + 3, 0.5, 2.5, '#e9e3d3');
-    rect(cx - 0.5, cy + 3, 0.5, 2.5, '#e9e3d3');
-    rect(cx - 9, cy + 4.5 + f, 6, 2, '#2f8f7a');
-    rect(cx - 7.5, cy + 4.5 + f, 0.5, 2, '#e9e3d3');
-    rect(cx - 5.5, cy + 4.5 + f, 0.5, 2, '#e9e3d3');
-    rect(cx - 10, cy + 5 + f * 2, 1, 0.5, '#2f8f7a');
-    rect(cx - 10, cy + 6 + f * 2, 1, 0.5, '#2f8f7a');
+    // knitted scarf wrapped along the collar, one end hanging in front, one trailing behind
+    const f = Math.round(Math.sin(t * 9)) * 0.5,
+      [x0, y0, x1, y1] = k,
+      n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 2);
+    for (let i = 0; i <= n; i++) {
+      const u = i / n,
+        px = x0 + (x1 - x0) * u,
+        py = y0 + (y1 - y0) * u;
+      a(px - 1, py - 1, 2, 2, '#2f8f7a');
+      a(px - 1, py + 0.5, 2, 0.5, '#1f6a5a');
+      if (i % 4 === 2) a(px - 0.5, py - 0.5, 1, 1, '#e9e3d3');
+    }
+    a(x1 - 1, y1 + 0.5, 1.5, 2.5, '#2f8f7a');
+    a(x1 - 1, y1 + 1.5, 1.5, 0.5, '#e9e3d3');
+    a(x1 - 1, y1 + 3, 0.5, 0.5, '#2f8f7a');
+    a(x1, y1 + 3, 0.5, 0.5, '#2f8f7a');
+    if (run) {
+      const bx = x0 + (x1 - x0) * 0.25,
+        by = y0 + (y1 - y0) * 0.25;
+      a(bx - 4, by - 0.5 + f, 3.5, 1.5, '#2f8f7a');
+      a(bx - 2.5, by - 0.5 + f, 0.5, 1.5, '#e9e3d3');
+      a(bx - 4, by + 0.5 + f, 3.5, 0.5, '#1f6a5a');
+      a(bx - 4.5, by - 0.5 + f * 2, 0.5, 0.5, '#2f8f7a');
+      a(bx - 4.5, by + 0.5 + f * 2, 0.5, 0.5, '#2f8f7a');
+    }
   } else if (fit === 'brille') {
-    rect(cx + 0.5, cy - 2.5, 3, 2, '#111');
-    rect(cx - 3, cy - 2, 3.5, 0.5, '#111');
-    rect(cx + 1 + (((t * 2) | 0) % 3) * 0.5, cy - 2, 0.5, 0.5, '#5fd3ff');
-    rect(cx + 0.5, cy - 0.5, 3, 0.5, '#333');
+    // shades over the eye, arm back to the ear, a glint that sweeps across
+    q(-2.5, -2, 3, 0.5, '#1a1a22');
+    q(0.5, -2.5, 3, 1.5, '#111');
+    q(1, -1, 2, 0.5, '#111');
+    q(0.5, -2.5, 3, 0.5, '#3a3a48');
+    q(3.5, -2.5, 0.5, 0.5, '#3a3a48');
+    q(1 + (((t * 2) | 0) % 3) * 0.5, -2, 0.5, 0.5, '#5fd3ff');
+    q(1.5, -1.5, 1, 0.5, '#24304a');
   } else if (fit === 'krone') {
-    rect(cx - 2.5, cy - 4.5, 5.5, 1.5, '#ffd27a');
-    for (const k of [-2.5, 0, 2.5]) rect(cx + k, cy - 6, 1, 1.5, '#ffd27a');
-    rect(cx + 0.5, cy - 4, 1, 0.5, '#d8343a');
-    rect(cx - 2.5, cy - 4.5, 5.5, 0.5, '#fff0b0');
-    if (((t * 3) | 0) % 4 === 0) rect(cx + 3, cy - 7, 0.5, 0.5, '#fff');
+    // crown resting on the head: band with gems, three points topped with pearls
+    q(-2.5, -4.5, 5, 1.5, '#ffd27a');
+    q(-2.5, -3.5, 5, 0.5, '#d9a640');
+    q(-2.5, -4.5, 5, 0.5, '#fff0b0');
+    for (const [kx, ky] of [
+      [-2.5, -5.5],
+      [-0.5, -6.5],
+      [1.5, -5.5],
+    ]) {
+      q(kx, ky, 1, -4.5 - ky, '#ffd27a');
+      q(kx + 0.25, ky - 0.5, 0.5, 0.5, '#fff0b0');
+    }
+    q(-1.5, -5, 3, 0.5, '#ffd27a');
+    q(-1.5, -4, 0.5, 0.5, '#5fd3ff');
+    q(0, -4, 0.5, 0.5, '#d8343a');
+    q(1.5, -4, 0.5, 0.5, '#5fd3ff');
+    if (((t * 3) | 0) % 4 === 0) q(3, -7, 0.5, 0.5, '#fff');
   } else if (fit === 'fliege') {
-    rect(cx - 2.5, cy + 3, 2, 2.5, '#7a4cff');
-    rect(cx + 0.5, cy + 3, 2, 2.5, '#7a4cff');
-    rect(cx - 2.5, cy + 3, 2, 0.5, '#a88bff');
-    rect(cx + 0.5, cy + 3, 2, 0.5, '#a88bff');
-    rect(cx - 0.5, cy + 3.5, 1, 1.5, '#4a2aa8');
+    // bow tie on the collar: wings taper to a knot
+    const tx = k[4],
+      ty = k[5];
+    for (const [dx, h] of [
+      [2.5, 3],
+      [2, 2.5],
+      [1.5, 2],
+      [1, 1.5],
+    ]) {
+      a(tx - dx, ty - h / 2, 0.5, h, '#7a4cff');
+      a(tx + dx - 0.5, ty - h / 2, 0.5, h, '#7a4cff');
+    }
+    a(tx - 2.5, ty - 1.5, 1, 0.5, '#a88bff');
+    a(tx + 1.5, ty - 1.5, 1, 0.5, '#a88bff');
+    a(tx - 0.5, ty - 0.75, 1, 1.5, '#4a2aa8');
   } else if (fit === 'cap') {
-    rect(cx - 3, cy - 4.5, 6, 2, '#ff8a2a');
-    rect(cx - 2.5, cy - 5, 5, 0.5, '#ff8a2a');
-    rect(cx - 2.5, cy - 5, 3, 0.5, '#ffb066');
-    rect(cx + 0.5, cy - 4, 2, 1, '#f2f2f2');
-    rect(cx - 3, cy - 3, 6, 0.5, '#c25a12');
-    rect(cx + 3, cy - 3, 3, 1, '#ff8a2a');
-    rect(cx + 3, cy - 2.5, 3, 0.5, '#c25a12');
-    rect(cx - 0.5, cy - 5.5, 1, 0.5, '#c25a12');
+    q(-3, -4.5, 6, 2, '#ff8a2a');
+    q(-2.5, -5, 5, 0.5, '#ff8a2a');
+    q(-2.5, -5, 3, 0.5, '#ffb066');
+    q(0.5, -4, 2, 1, '#f2f2f2');
+    q(-3, -3, 6, 0.5, '#c25a12');
+    q(3, -3, 3, 1, '#ff8a2a');
+    q(3, -2.5, 3, 0.5, '#c25a12');
+    q(-0.5, -5.5, 1, 0.5, '#c25a12');
   } else if (fit === 'kopfhoerer') {
-    rect(cx - 3, cy - 5.5, 6, 1, '#2a2d3a');
-    rect(cx - 3, cy - 5.5, 6, 0.5, '#4a4e66');
-    rect(cx - 3.5, cy - 5, 1, 2, '#2a2d3a');
-    rect(cx - 4.5, cy - 3.5, 2.5, 3, '#ff5f9f');
-    rect(cx - 4.5, cy - 3.5, 2.5, 0.5, '#ffa0c8');
+    // band arching over the head into a padded cup on the ear
+    q(-3.5, -4.5, 1, 1.5, '#2a2d3a');
+    q(-3, -5, 3.5, 1, '#2a2d3a');
+    q(-3, -5, 3.5, 0.5, '#4a4e66');
+    q(0.5, -4.5, 1, 1, '#2a2d3a');
+    q(-4.5, -3, 3, 3, '#ff5f9f');
+    q(-4.5, -3, 3, 0.5, '#ffa0c8');
+    q(-4.5, -0.5, 3, 0.5, '#c23a78');
+    q(-4.5, -2.5, 0.5, 2, '#c23a78');
     // a small note drifts up now and then
     const nt = (t * 0.8) % 2;
     if (nt < 1) {
@@ -671,20 +729,29 @@ function outfit(cx, cy) {
       x.globalAlpha = 1;
     }
   } else if (fit === 'partyhut') {
-    const cols = ['#5fd3ff', '#ffd27a'];
-    for (let i = 0; i < 5; i++) rect(cx - 2.5 + i * 0.5, cy - 5 - i, 5 - i, 1, cols[i % 2]);
-    rect(cx - 1.5 + w * 0.5, cy - 11, 2, 1.5, '#ff5f9f');
-    rect(cx - 1 + w * 0.5, cy - 11, 1, 0.5, '#ffb0d0');
+    // cone, dotted, with a rim and a pompom on the tip
+    for (let j = 0; j < 5; j++) {
+      const xx = -2.5 + j * 0.5;
+      q(xx, -4.5 - j, 5 - j, 1, '#5fd3ff');
+      q(xx, -4.5 - j, 0.5, 1, '#3aa8d8');
+      if (j < 4) q(xx + 1 + (j % 2), -4.25 - j, 0.5, 0.5, j % 2 ? '#ff5f9f' : '#ffd27a');
+    }
+    q(-2.75, -3.5, 5.5, 0.5, '#ffd27a');
+    q(-0.75 + w * 0.25, -10, 1.5, 1.5, '#ff5f9f');
+    q(-0.75 + w * 0.25, -10, 0.5, 0.5, '#ffb0d0');
   } else if (fit === 'schein') {
-    const by = hpx(cy - 9 + Math.sin(t * 2.5) * 0.5);
-    x.globalAlpha = 0.35;
-    rect(cx - 4.5, by - 1, 9, 2.5, '#fff0b0');
+    // halo floating just above the head, with a soft glow
+    const by = -6.5 + Math.round(Math.sin(t * 2.5)) * 0.5;
+    x.globalAlpha = 0.18;
+    q(-3, by - 0.5, 6, 2.5, '#fff0b0');
+    q(-4, by, 8, 1.5, '#fff0b0');
     x.globalAlpha = 1;
-    rect(cx - 3, by - 0.5, 6, 0.5, '#ffe27a');
-    rect(cx - 3, by + 1, 6, 0.5, '#ffe27a');
-    rect(cx - 4, by, 1, 1, '#ffe27a');
-    rect(cx + 3, by, 1, 1, '#ffe27a');
-    if (((t * 3) | 0) % 5 === 0) rect(cx + 4, by - 1.5, 0.5, 0.5, '#fff');
+    q(-2.5, by, 5, 0.5, '#ffe27a');
+    q(-1, by, 2, 0.5, '#fff6c4');
+    q(-3.5, by + 0.5, 1, 0.5, '#ffe27a');
+    q(2.5, by + 0.5, 1, 0.5, '#ffe27a');
+    q(-2.5, by + 1, 5, 0.5, '#e8b84a');
+    if (((t * 3) | 0) % 5 === 0) q(4, by - 1.5, 0.5, 0.5, '#fff');
   }
 }
 let snowAcc = 0,
@@ -707,14 +774,22 @@ function rudi(px, g0, st) {
     };
     pixLive(RB, (g) => rudiSitVec(g, P), RPAL, {});
     drawHD(RB, px, g0);
-    if (fit !== 'none') outfit(px + P.hx + 0.2, g0 + P.hy);
+    if (fit !== 'none') {
+      const b = P.br * 0.35,
+        o = (i) => K_SIT[i] - (i % 2 ? P.hy - b : P.hx + 0.2);
+      outfit(px + P.hx + 0.2, g0 + P.hy, P.ha, [0, 1, 2, 3, 4, 5].map(o));
+    }
     return;
   }
   RA.coat = P_.shield ? 1 : 0;
   const sh_ = shakeR > 0 ? (Math.sin(shakeR * 60) * 1.2 * shakeR) / 0.6 : 0;
   pixLive(RB, (g) => rudiVec(g, RA), RPAL, {});
   litDraw(RB, px + sh_, g0);
-  if (fit !== 'none') outfit(px + sh_ + RA.hx + 0.2, g0 + RA.hy);
+  if (fit !== 'none') {
+    const k = [];
+    for (let i = 0; i < 6; i += 2) k.push(...rot(-0.2, 0, RA.ha, K_RUN[i], K_RUN[i + 1]));
+    outfit(px + sh_ + RA.hx + 0.2, g0 + RA.hy, RA.ha, k, 1);
+  }
   if (snowAcc > 0.12 && x === main) {
     const n = Math.floor(snowAcc * 10),
       bx_ = px + sh_,
