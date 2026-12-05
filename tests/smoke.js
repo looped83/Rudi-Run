@@ -17,8 +17,8 @@ const CORS = {
   'content-type': 'application/json',
 };
 const ROWS = [
-  { nick: 'Lutz', best: 15200, zone: 3 },
-  { nick: 'René', best: 9800, zone: 2 },
+  { id: 1, nick: 'Lutz', score: 15200, zone: 3 },
+  { id: 2, nick: 'René', score: 9800, zone: 2 },
 ];
 
 let failures = 0;
@@ -50,16 +50,14 @@ async function mockNetwork(page, posts) {
     }
     if (url.host.endsWith('supabase.co')) {
       if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
-      if (url.pathname.endsWith('rudi_submit')) {
+      if (url.pathname.endsWith('rudi_run')) {
         posts.push(req.postDataJSON());
         return route.fulfill({
           status: 200,
           headers: CORS,
-          body: String(req.postDataJSON().p_score),
+          body: JSON.stringify({ id: 100 + posts.length, rank: 3 }),
         });
       }
-      if (url.pathname.endsWith('rudi_best'))
-        return route.fulfill({ status: 200, headers: CORS, body: '0' });
       return route.fulfill({ status: 200, headers: CORS, body: JSON.stringify(ROWS) });
     }
     return route.abort(); // no third-party requests expected
@@ -173,7 +171,10 @@ async function run(label, options) {
   await page.fill('#nfI', 'René');
   await page.click('#nf button[type=submit]');
   await page.waitForTimeout(600);
-  check(posts.length === 1 && posts[0].p_nick === 'René', 'record is sent with the entered name');
+  check(
+    posts.length === 1 && posts[0].p_nick === 'René' && /^[0-9a-f-]{36}$/.test(posts[0].p_run),
+    'Top-10 run is sent with the entered name and a run id',
+  );
   check((await page.textContent('#nfN')) === 'René', 'saved name is shown');
 
   if (mobile) {

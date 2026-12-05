@@ -14,7 +14,7 @@ der Git-Historie dieser Datei.
   CPU, ohne Netz). Gut die Hälfte davon ist die Grafik der ersten Zone.
 - **Offline und Updates:** Service Worker mit Stale-while-revalidate, Hinweis „Neue Version
   laden“, sobald eine neue `VERSION` bereitsteht.
-- **Sicherheit:** Bestenliste mit RLS, Schreiben nur über `rudi_submit` (Eingaben geprüft,
+- **Sicherheit:** Bestenliste mit RLS, Schreiben nur über `rudi_run` (Eingaben geprüft, nur Top-10-Läufe,
   3-Sekunden-Bremse, Plausibilitätsgrenze), Spieler-ID nicht öffentlich lesbar, Namen nur per
   `textContent`.
 - **Qualität:** Prettier-Check und Smoke-Test (Desktop, iPhone, Android quer, Offline) in jeder
@@ -24,5 +24,5 @@ der Git-Historie dieser Datei.
 
 | Bereich | Punkt | Einschätzung |
 |---|---|---|
-| Sicherheit | Die Plausibilitätsgrenze in `rudi_submit` stoppt einfache Fälschungen (z. B. 5 Mio. Punkte ohne Zone und Leckerlis). Wer die Formel kennt, kann Zone und Leckerlis mitfälschen. | Echter Schutz bräuchte eine serverseitige Laufzeitmessung pro Runde (zusätzlicher Aufruf bei jedem Start, offline nicht möglich). Bis dahin: Einträge bei Bedarf manuell löschen. |
+| Sicherheit | Die Plausibilitätsgrenze in `rudi_run` stoppt einfache Fälschungen (z. B. 5 Mio. Punkte ohne Zone und Leckerlis). Wer die Formel kennt, kann Zone und Leckerlis mitfälschen. | Echter Schutz bräuchte eine serverseitige Laufzeitmessung pro Runde (zusätzlicher Aufruf bei jedem Start, offline nicht möglich). Bis dahin: Einträge bei Bedarf manuell löschen. |
 | Performance | Die erste Zone kostet beim Start den größten Teil der Rechenzeit (`texturize`, `snowShade`). | Nur mit sichtbaren Grafik-Änderungen deutlich schneller. Kein Handlungsbedarf. |

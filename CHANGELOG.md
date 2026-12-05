@@ -3,6 +3,15 @@
 Alle nennenswerten Änderungen an Rudi Runs. Versionen folgen [Semantic Versioning](https://semver.org/lang/de/):
 **Major** für grundlegende Umbauten, **Minor** für neue Inhalte und Features (Zonen, Outfits, Modi), **Patch** für Fehlerbehebungen und kleine Anpassungen.
 
+## [1.7.0] – 2026-12-05
+
+### Geändert
+
+- Bestenliste als Wettkampf um die Top 10: Jeder Lauf, der in die Top 10 kommt, wird ein eigener Eintrag und bleibt stehen. Ein besserer Lauf überschreibt den alten nicht mehr, und man kann mehrere Plätze belegen
+- Nach dem Eintrag zeigt ein Banner den erreichten Platz
+- Ein neuer Name gilt für künftige Läufe, bestehende Einträge behalten ihren Namen
+- Bis zu fünf noch nicht gesendete Top-10-Läufe werden nachgereicht (offline oder ohne Namen); ein doppelt gesendeter Lauf wird nur einmal eingetragen
+
 ## [1.6.8] – 2026-12-05
 
 ### Geändert
