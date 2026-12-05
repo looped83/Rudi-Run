@@ -731,8 +731,9 @@ button.fc:disabled {
     margin-top: 6px;
   }
 }
-/* phones in portrait: game fills the whole screen, HUD stays clear of notch and status bar */
-@media (pointer: coarse) and (orientation: portrait) {
+/* touch devices: the game always fills the whole screen, in both orientations (no frame, no
+   margins); layout() adapts the logical size to the screen's aspect ratio */
+@media (pointer: coarse) {
   main {
     padding: 0;
   }
@@ -754,6 +755,9 @@ button.fc:disabled {
     border-radius: 0;
     box-shadow: none;
   }
+}
+/* portrait: HUD stays clear of notch and status bar */
+@media (pointer: coarse) and (orientation: portrait) {
   .hud {
     top: calc(max(8px, env(safe-area-inset-top)) + 40px);
     left: max(10px, env(safe-area-inset-left));
@@ -769,6 +773,36 @@ button.fc:disabled {
   }
   #lv {
     gap: 5px;
+  }
+}
+/* landscape: HUD clear of the notch side and rounded corners */
+@media (pointer: coarse) and (orientation: landscape) {
+  .hud {
+    top: max(8px, env(safe-area-inset-top));
+    left: max(10px, env(safe-area-inset-left));
+    right: max(10px, env(safe-area-inset-right));
+  }
+}
+/* phones in landscape: compact overlay so title, missions and HUD never overlap */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
+  .ov {
+    gap: 6px;
+    padding: 8px max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
+  }
+  .ov h2 {
+    font-size: 15px;
+  }
+  .ov p,
+  .ov ul {
+    font-size: 12px;
+    line-height: 1.35;
+  }
+  .ov ul {
+    padding: 6px 10px;
+    gap: 2px;
+  }
+  .ov .mh {
+    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {

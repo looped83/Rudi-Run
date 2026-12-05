@@ -9,7 +9,7 @@ Ein Pixel-Endless-Runner durch Berlin: Rudi springt durch zehn Zonen: von Kreuzb
 | Pfad | Inhalt |
 |---|---|
 | `index.html` | Markup, Meta-/Open-Graph-Tags, lädt CSS und Scripts |
-| `css/style.css` | Gesamtes Styling (Mobile-first, Desktop ab `hover:hover` + `pointer:fine`) |
+| `css/style.css` | Gesamtes Styling (Mobile-first, Desktop ab `hover:hover` + `pointer:fine`; Touch-Geräte immer randlos im Vollbild) |
 | `js/core.js` | DOM-Referenzen, gemeinsamer Zustand, `store` (localStorage), Zeichen-Grundfunktionen |
 | `js/zones/helpers.js` | Gemeinsame Zeichenhelfer der Zonen (Skyline, Palais, Laternen, Bäume …) |
 | `js/zones/*.js` | Eine Datei pro Zone (`kreuzberg.js` … `kudamm.js`), jeweils `zXxx(port)` mit Ebenen und Animationen |

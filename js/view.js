@@ -224,25 +224,37 @@ function layout() {
   const port = innerHeight > innerWidth * 1.1,
     cab = scr.parentNode,
     chrome = cab.offsetHeight - scr.offsetHeight,
-    avail = innerHeight - chrome - cab.offsetTop - (innerWidth > 600 ? 20 : 0);
+    avail = innerHeight - chrome - cab.offsetTop - (innerWidth > 600 ? 20 : 0),
+    // touch devices: the screen is fixed to the viewport (see CSS) and always fills it
+    full = getComputedStyle(scr).position === 'fixed';
   let w = 320,
     h = 180;
   scr.style.bottom = scr.style.height = '';
-  if (port) {
+  if (full || port) {
     cab.style.maxWidth = '';
     document.documentElement.style.setProperty('--gw', 'none');
-    w = 216;
-    // phones: the screen is fixed to the viewport, so take its real size
-    const full = getComputedStyle(scr).position === 'fixed';
+  }
+  if (full) {
     // iOS home-screen app: the fixed viewport ends one status bar above the bottom edge,
     // so always size the screen to the whole display. Independent of when the viewport
     // settles (instant loads from the service worker measure too early).
-    if (full && IOS_APP) {
+    if (IOS_APP) {
       scr.style.bottom = 'auto';
-      scr.style.height = screen.height + 'px';
+      scr.style.height = (port ? Math.max : Math.min)(screen.width, screen.height) + 'px';
     }
-    const ratio = full ? scr.clientHeight / scr.clientWidth : avail / (scr.clientWidth || 300);
-    h = Math.round(Math.min(520, Math.max(300, w * ratio)));
+    // logical size follows the screen's aspect ratio exactly, so nothing is stretched:
+    // portrait keeps ~216 px width, landscape keeps ~180 px height
+    const r = scr.clientHeight / scr.clientWidth;
+    if (port) {
+      h = Math.round(Math.min(520, Math.max(300, 216 * r)));
+      w = Math.round(h / r);
+    } else {
+      w = Math.round(Math.min(480, Math.max(240, 180 / r)));
+      h = Math.round(w * r);
+    }
+  } else if (port) {
+    w = 216;
+    h = Math.round(Math.min(520, Math.max(300, (w * avail) / (scr.clientWidth || 300))));
   } else {
     cab.style.maxWidth = Math.max(280, (avail * 16) / 9) + cab.offsetWidth - scr.offsetWidth + 'px';
     document.documentElement.style.setProperty('--gw', cab.style.maxWidth);
