@@ -197,75 +197,283 @@ function sfx(n, a) {
     audioIdle();
   }
 }
-/* music: original 8-bar chiptune, one mood per kiez */
-const MEL = [
-  [4, null, 4, 2, 0, null, 2, 4],
-  [5, null, 4, 2, 4, null, null, null],
-  [4, null, 4, 2, 0, null, 2, 4],
-  [2, null, 1, 2, 0, null, null, null],
-  [7, null, 6, 4, 5, null, 4, 2],
-  [4, null, 2, 4, 5, null, null, null],
-  [7, null, 7, 8, 7, null, 5, 4],
-  [2, null, 4, 1, 0, null, null, null],
+/* music: original 8-bar chiptunes, one style per kiez (melody, bass figure, drums, sound) */
+const _ = null;
+const MELS = [
+  // 0: the Rudi theme
+  [
+    [4, _, 4, 2, 0, _, 2, 4],
+    [5, _, 4, 2, 4, _, _, _],
+    [4, _, 4, 2, 0, _, 2, 4],
+    [2, _, 1, 2, 0, _, _, _],
+    [7, _, 6, 4, 5, _, 4, 2],
+    [4, _, 2, 4, 5, _, _, _],
+    [7, _, 7, 8, 7, _, 5, 4],
+    [2, _, 4, 1, 0, _, _, _],
+  ],
+  // 1: wide and airy, long notes
+  [
+    [4, _, _, _, 2, _, _, _],
+    [0, _, _, _, _, _, 1, 2],
+    [4, _, _, _, 5, _, 4, _],
+    [2, _, _, _, _, _, _, _],
+    [7, _, _, _, 6, _, _, _],
+    [4, _, _, _, 5, _, 4, 2],
+    [4, _, _, _, 2, _, _, _],
+    [0, _, _, _, _, _, _, _],
+  ],
+  // 2: short driving riff
+  [
+    [0, 0, _, 0, 3, _, 2, _],
+    [0, 0, _, 0, 4, _, 3, 2],
+    [0, 0, _, 0, 3, _, 2, _],
+    [5, _, 4, _, 3, _, 2, _],
+    [0, 0, _, 0, 3, _, 2, _],
+    [0, 0, _, 0, 4, _, 3, 2],
+    [7, _, 5, _, 4, _, 3, _],
+    [2, _, 3, _, 0, _, _, _],
+  ],
+  // 3: fanfare
+  [
+    [0, _, 0, 2, 4, _, 4, _],
+    [7, _, _, _, 4, _, _, _],
+    [5, _, 5, 4, 2, _, 4, _],
+    [0, _, _, _, _, _, _, _],
+    [4, _, 4, 5, 7, _, 7, _],
+    [9, _, _, _, 7, _, _, _],
+    [8, _, 7, 5, 4, _, 2, _],
+    [7, _, _, _, _, _, _, _],
+  ],
+  // 4: jazzy line over ii-V-I
+  [
+    [4, _, 6, 5, 4, _, 2, _],
+    [3, _, _, 1, 2, _, _, _],
+    [0, _, 2, 4, 6, _, 5, _],
+    [4, _, _, _, _, _, _, _],
+    [7, 6, 4, _, 2, _, 1, _],
+    [2, _, 4, _, _, _, _, _],
+    [6, 5, 4, 2, 1, _, 3, _],
+    [0, _, _, _, _, _, _, _],
+  ],
 ];
 const CHO = [0, 5, 3, 4, 0, 5, 3, 4],
+  CHJ = [1, 4, 0, 5, 1, 4, 0, 0],
   MIN = [0, 2, 3, 5, 7, 8, 10],
-  MAJ = [0, 2, 4, 5, 7, 9, 11];
+  MAJ = [0, 2, 4, 5, 7, 9, 11],
+  DOR = [0, 2, 3, 5, 7, 9, 10];
+// mel: melody, bass: figure, kick: pattern, snare: backbeat | march | gated, hat: closed 16ths |
+// open off-beats | ride, sw: swing, skank: off-beat chord stabs, crash: on every bar
 const SONG = [
-  { root: 57, sc: MIN, bpm: 128, lead: 'square', snare: 1, arp: 0, bells: 0 },
-  { root: 52, sc: MIN, bpm: 108, lead: 'triangle', snare: 0, arp: 1, bells: 0 },
-  { root: 55, sc: MAJ, bpm: 124, lead: 'square', snare: 1, arp: 1, bells: 0 },
-  { root: 53, sc: MAJ, bpm: 136, lead: 'triangle', snare: 1, arp: 0, bells: 1 },
-  { root: 55, sc: MAJ, bpm: 116, lead: 'triangle', snare: 0, arp: 1, bells: 1 },
-  { root: 50, sc: MIN, bpm: 104, lead: 'triangle', snare: 0, arp: 1, bells: 1 },
-  { root: 57, sc: MIN, bpm: 132, lead: 'square', snare: 1, arp: 1, bells: 0 },
-  { root: 60, sc: MAJ, bpm: 120, lead: 'square', snare: 1, arp: 0, bells: 0 },
-  { root: 54, sc: MIN, bpm: 140, lead: 'square', snare: 1, arp: 1, bells: 0 },
-  { root: 58, sc: MAJ, bpm: 128, lead: 'triangle', snare: 1, arp: 0, bells: 1 },
+  // Kreuzberg: chiptune punk-pop, the Rudi theme
+  {
+    root: 57,
+    sc: MIN,
+    bpm: 128,
+    lead: 'square',
+    mel: 0,
+    bass: 'oct',
+    kick: 'half',
+    snare: 'back',
+    hat: 'c',
+  },
+  // Spreeufer: techno by the river, rolling bass and off-beat hats
+  {
+    root: 52,
+    sc: MIN,
+    bpm: 128,
+    lead: 'sawtooth',
+    mel: 2,
+    bass: 'roll',
+    kick: 'four',
+    hat: 'open',
+    clap: 1,
+  },
+  // Tempelhofer Feld: open sky, long notes, a light arpeggio
+  {
+    root: 55,
+    sc: MAJ,
+    bpm: 104,
+    lead: 'triangle',
+    mel: 1,
+    bass: 'down',
+    kick: 'one',
+    hat: 'c',
+    arp: 1,
+  },
+  // Alexanderplatz: busy city, fast with handclaps
+  {
+    root: 53,
+    sc: MAJ,
+    bpm: 136,
+    lead: 'square',
+    mel: 0,
+    bass: 'oct',
+    kick: 'half',
+    snare: 'back',
+    clap: 1,
+    hat: 'c',
+    arp: 1,
+  },
+  // Brandenburger Tor: fanfare and marching snare
+  {
+    root: 55,
+    sc: MAJ,
+    bpm: 112,
+    lead: 'square',
+    mel: 3,
+    bass: 'down',
+    kick: 'half',
+    snare: 'march',
+    bells: 1,
+  },
+  // Museumsinsel: swing, walking bass and ride cymbal
+  {
+    root: 50,
+    sc: DOR,
+    bpm: 100,
+    lead: 'triangle',
+    mel: 4,
+    cho: CHJ,
+    bass: 'walk',
+    kick: 'one',
+    hat: 'ride',
+    sw: 0.33,
+  },
+  // East Side Gallery: fast punk, straight eighths and crash
+  {
+    root: 57,
+    sc: MIN,
+    bpm: 152,
+    lead: 'square',
+    mel: 2,
+    bass: 'eighth',
+    kick: 'rock',
+    snare: 'back',
+    hat: 'c',
+    crash: 1,
+  },
+  // Mauerpark: ska from the karaoke amphitheatre, off-beat stabs
+  {
+    root: 60,
+    sc: MAJ,
+    bpm: 118,
+    lead: 'square',
+    mel: 0,
+    bass: 'skank',
+    kick: 'half',
+    snare: 'back',
+    hat: 'c',
+    skank: 1,
+  },
+  // Potsdamer Platz: synthwave, gated snare and arpeggios
+  {
+    root: 54,
+    sc: MIN,
+    bpm: 112,
+    lead: 'sawtooth',
+    mel: 1,
+    bass: 'eighth',
+    kick: 'half',
+    snare: 'gated',
+    hat: 'c',
+    arp: 1,
+  },
+  // Kurfürstendamm: disco glamour, octave bass and sparkle
+  {
+    root: 58,
+    sc: MAJ,
+    bpm: 124,
+    lead: 'triangle',
+    mel: 0,
+    bass: 'disco',
+    kick: 'four',
+    snare: 'back',
+    hat: 'open',
+    bells: 1,
+  },
 ];
 const mf = (m) => 440 * Math.pow(2, (m - 69) / 12),
   deg = (sg, d) => sg.root + sg.sc[((d % 7) + 7) % 7] + 12 * Math.floor(d / 7);
-function playStep(i, tt) {
+function kick(tt) {
+  const o = AC.createOscillator(),
+    g = AC.createGain();
+  o.frequency.setValueAtTime(140, tt);
+  o.frequency.exponentialRampToValueAtTime(40, tt + 0.12);
+  g.gain.setValueAtTime(0.5, tt);
+  g.gain.exponentialRampToValueAtTime(0.001, tt + 0.14);
+  o.connect(g);
+  g.connect(musicG);
+  o.start(tt);
+  o.stop(tt + 0.16);
+}
+const KICK = { half: [0, 4], four: [0, 2, 4, 6], one: [0], rock: [0, 3, 4] };
+function playStep(i, t0) {
   const sg = SONG[zIdx % NZ],
     bar = (i >> 3) % 8,
     e = i % 8,
     dur = 60 / sg.bpm / 2,
-    cr = CHO[bar];
-  const n = MEL[bar][e];
+    cr = (sg.cho || CHO)[bar],
+    mel = MELS[sg.mel][bar],
+    // swing: off-beat eighths come late
+    tt = t0 + (e % 2 && sg.sw ? dur * sg.sw : 0),
+    lo = (d, o) => mf(deg(sg, d) + o);
+  // lead: a note rings until the next one in its bar
+  const n = mel[e];
   if (n != null) {
-    const len = MEL[bar][e + 1] === null ? dur * 1.8 : dur * 0.9;
-    tone(mf(deg(sg, n) + 12), len, sg.lead, 0.16, null, tt, musicG);
-    if (sg.lead === 'triangle')
-      tone(mf(deg(sg, n) + 24), len * 0.6, 'square', 0.03, null, tt, musicG);
+    let k = 1;
+    while (e + k < 8 && mel[e + k] === null && k < 4) k++;
+    const len = dur * (k > 1 ? k * 0.9 : 0.9),
+      saw = sg.lead === 'sawtooth';
+    tone(lo(n, 12), len, sg.lead, saw ? 0.07 : 0.16, null, tt, musicG);
+    if (sg.lead === 'triangle') tone(lo(n, 24), len * 0.6, 'square', 0.03, null, tt, musicG);
   }
-  tone(mf(deg(sg, cr) - 12 + (e % 2 ? 12 : 0)), dur * 0.9, 'triangle', 0.3, null, tt, musicG);
+  // bass
+  const b = sg.bass;
+  if (b === 'oct') tone(lo(cr, e % 2 ? 0 : -12), dur * 0.9, 'triangle', 0.3, null, tt, musicG);
+  else if (b === 'roll') {
+    tone(lo(cr, -12), dur * 0.4, 'triangle', 0.3, null, tt, musicG);
+    tone(lo(cr, -12), dur * 0.4, 'triangle', 0.22, null, tt + dur / 2, musicG);
+  } else if (b === 'down') {
+    if (e % 4 === 0) tone(lo(cr, -12), dur * 3.6, 'triangle', 0.3, null, tt, musicG);
+  } else if (b === 'walk') {
+    if (e % 2 === 0)
+      tone(lo(cr + [0, 2, 4, 5][e >> 1], -12), dur * 1.8, 'triangle', 0.3, null, tt, musicG);
+  } else if (b === 'eighth') tone(lo(cr, -12), dur * 0.8, 'triangle', 0.3, null, tt, musicG);
+  else if (b === 'disco') {
+    tone(lo(cr, -12), dur * 0.45, 'triangle', 0.3, null, tt, musicG);
+    tone(lo(cr, 0), dur * 0.45, 'triangle', 0.24, null, tt + dur / 2, musicG);
+  } else if (b === 'skank') {
+    if (e === 0 || e === 3 || e === 4)
+      tone(lo(cr, -12), dur * 1.4, 'triangle', 0.3, null, tt, musicG);
+  }
+  // chords: arpeggio or off-beat stabs
   if (sg.arp) {
     const ch = [cr, cr + 2, cr + 4, cr + 7];
-    tone(mf(deg(sg, ch[e % 4]) + 12), dur * 0.45, 'square', 0.04, null, tt, musicG);
-    tone(
-      mf(deg(sg, ch[(e + 2) % 4]) + 12),
-      dur * 0.45,
-      'square',
-      0.035,
-      null,
-      tt + dur / 2,
-      musicG,
-    );
+    tone(lo(ch[e % 4], 12), dur * 0.45, 'square', 0.04, null, tt, musicG);
+    tone(lo(ch[(e + 2) % 4], 12), dur * 0.45, 'square', 0.035, null, tt + dur / 2, musicG);
   }
-  if (e % 4 === 0) {
-    const o = AC.createOscillator(),
-      g = AC.createGain();
-    o.frequency.setValueAtTime(140, tt);
-    o.frequency.exponentialRampToValueAtTime(40, tt + 0.12);
-    g.gain.setValueAtTime(0.5, tt);
-    g.gain.exponentialRampToValueAtTime(0.001, tt + 0.14);
-    o.connect(g);
-    g.connect(musicG);
-    o.start(tt);
-    o.stop(tt + 0.16);
+  if (sg.skank && e % 2)
+    for (const c of [cr, cr + 2, cr + 4])
+      tone(lo(c, 12), dur * 0.3, 'square', 0.035, null, tt, musicG);
+  // drums
+  if (KICK[sg.kick].includes(e)) kick(tt);
+  if (sg.snare === 'back' && e % 4 === 2) noise(0.12, 0.22, 1800, tt, musicG, 'bandpass');
+  else if (sg.snare === 'gated' && e % 4 === 2) noise(0.24, 0.24, 1500, tt, musicG, 'bandpass');
+  else if (sg.snare === 'march') {
+    noise(0.06, e % 4 === 2 ? 0.22 : 0.1, 2200, tt, musicG, 'bandpass');
+    if (e === 7) noise(0.05, 0.12, 2200, tt + dur / 2, musicG, 'bandpass');
   }
-  if (sg.snare && e % 4 === 2) noise(0.12, 0.22, 1800, tt, musicG, 'bandpass');
-  noise(0.03, 0.06, 7000, tt, musicG);
+  if (sg.clap && e % 4 === 2) {
+    noise(0.04, 0.16, 1200, tt, musicG, 'bandpass');
+    noise(0.08, 0.14, 1200, tt + 0.012, musicG, 'bandpass');
+  }
+  if (sg.hat === 'c') noise(0.03, 0.06, 7000, tt, musicG);
+  else if (sg.hat === 'open') {
+    if (e % 2) noise(0.12, 0.08, 7000, tt, musicG);
+  } else if (sg.hat === 'ride') {
+    if (e % 2 === 0 || e % 4 === 3) noise(0.16, 0.05, 9000, tt, musicG);
+  }
+  if (sg.crash && e === 0 && bar % 2 === 0) noise(0.5, 0.1, 6000, tt, musicG);
   if (sg.bells) {
     noise(0.05, 0.07, 8500, tt + dur / 2, musicG);
     if (e % 2 === 0) tone(2637, 0.06, 'triangle', 0.03, null, tt, musicG);

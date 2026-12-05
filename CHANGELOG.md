@@ -3,6 +3,13 @@
 Alle nennenswerten Änderungen an Rudi-Run. Versionen folgen [Semantic Versioning](https://semver.org/lang/de/):
 **Major** für grundlegende Umbauten, **Minor** für neue Inhalte und Features (Zonen, Outfits, Modi), **Patch** für Fehlerbehebungen und kleine Anpassungen.
 
+## [1.6.0] – 2026-12-05
+
+### Neu
+
+- Rekord-Flagge: Eine goldene Fahne mit „REKORD“ steht dort, wo dein weitester Lauf geendet hat. Läufst du daran vorbei, gibt es Konfetti und „Weiter als je zuvor!“
+- Eigene Musik für jede Zone: Techno am Spreeufer, luftige Klänge auf dem Tempelhofer Feld, Fanfare am Brandenburger Tor, Swing mit Walking Bass auf der Museumsinsel, Punk an der East Side Gallery, Ska im Mauerpark, Synthwave am Potsdamer Platz und Disco auf dem Ku'damm
+
 ## [1.5.0] – 2026-12-05
 
 ### Neu

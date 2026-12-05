@@ -274,6 +274,30 @@ function drawItem(b) {
     rect(X + 7, Y + 3, 1, 1, '#ffd25f');
   }
 }
+// flag at the farthest run so far: pole, waving gold pennant, label above
+function drawFlag(fx) {
+  if (fx < -20 || fx > W + 30) return;
+  const X = hp(fx),
+    top = G - 24;
+  rect(X - 2, G - 1.5, 5, 1.5, '#4a4e78');
+  rect(X, top, 1, 23, '#e8ecff');
+  rect(X + 1, top, 0.5, 23, '#9aa0c8');
+  rect(X - 0.5, top - 1.5, 2, 1.5, '#ffd27a');
+  for (let k = 0; k < 13; k++) {
+    const h = Math.max(1, 8 - k * 0.55),
+      y = top + 0.5 + (8 - h) / 2 + Math.round(Math.sin(t * 9 - k * 0.6) * 1.2) * 0.5;
+    rect(X + 1 + k, y, 1, h, k % 4 < 2 ? '#ffd27a' : '#ffb84a');
+    rect(X + 1 + k, y, 1, 0.5, '#fff0b0');
+    rect(X + 1 + k, y + h - 0.5, 1, 0.5, '#c97a20');
+  }
+  x.font = '8px "Press Start 2P", monospace';
+  const tw = x.measureText('REKORD').width,
+    tx = (X + 7 - tw / 2) | 0;
+  x.fillStyle = '#0c0d26';
+  x.fillText('REKORD', tx + 1, top - 2);
+  x.fillStyle = '#ffd27a';
+  x.fillText('REKORD', tx, top - 3);
+}
 function draw() {
   const off = dist + dOff;
   x.setTransform(S, 0, 0, S, 0, 0);
@@ -466,6 +490,7 @@ function draw() {
       x.drawImage(shadow, (o.x - 4) | 0, G - 2, w, 6);
       castShadow(o.x + w / 2 - 4, w, LX);
     }
+  if (!demo && bestD >= 300 && st !== 'start') drawFlag(DX + 24 + bestD - dist);
   for (const b of items) drawItem(b);
   for (const o of obs) OB[o.k].draw(hp(o.x), hp(G + o.fy), o);
   for (const p of parts) {

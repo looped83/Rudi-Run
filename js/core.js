@@ -11,7 +11,7 @@
  *   st     flow state: start | run | dying | over | pause            scr   #screen element
  */
 // release version (SemVer); bump together with CHANGELOG.md, the checks compare both
-const VERSION = '1.5.0';
+const VERSION = '1.6.0';
 const $ = (id) => document.getElementById(id);
 const cv = $('c'),
   main = cv.getContext('2d'),
@@ -81,6 +81,9 @@ const store = {
   },
 };
 let best = +store.get('rudiBest', 0) || 0,
+  // farthest distance ever run: marked in the world with a flag
+  bestD = +store.get('rudiBestD', 0) || 0,
+  bestPassed = false,
   bank = +store.get('rudiBank', 0) || 0,
   fit = store.get('rudiFit', 'none'),
   act = store.get('rudiMis', null);
