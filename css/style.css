@@ -1045,8 +1045,7 @@ button.lnk:active {
 .priv a {
   color: var(--win);
 }
-.priv .dev {
+.priv .ver {
   font-size: 11px;
   opacity: 0.7;
-  overflow-wrap: anywhere;
 }
