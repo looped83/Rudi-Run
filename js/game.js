@@ -1734,8 +1734,11 @@ function finish() {
   cancelAnimationFrame(raf);
   draw();
   const rec = score > best;
-  if (score > myBest && !nick) pend = { sc: score, zone: R.zone | 0, treats: R.treats | 0 };
-  else lbSubmit(score, R.zone | 0, R.treats | 0);
+  if (score > myBest && !nick) {
+    pend = { sc: score, zone: R.zone | 0, treats: R.treats | 0 };
+    // kept locally too: sent only once a name is entered, never as an anonymous entry
+    lbQueue(pend.sc, pend.zone, pend.treats);
+  } else lbSubmit(score, R.zone | 0, R.treats | 0);
   if (rec) {
     best = score;
     store.set('rudiBest', best);
