@@ -2082,12 +2082,12 @@ function drawLife(Z, off) {
 }
 
 /* ---------- shared sky & effects ---------- */
-// per-zone night skies (zones 4–9); zones without an entry use the default dusk sky
+// per-zone night skies; Kreuzberg (null) keeps the default dusk sky
 const SKYP = [
   null,
-  null,
-  null,
-  null,
+  { c: ['#080a2e', '#22226a', '#5e4a9e', '#c48ac0'], m: 'crescent', st: 1, band: '190,170,255' },
+  { c: ['#02040f', '#0a1430', '#24405e', '#7aa098'], m: 'moon', st: 2.4 },
+  { c: ['#1c0e26', '#4a2840', '#b0603e', '#ffcc70'], m: 'big', st: 0.6 },
   { c: ['#05082a', '#121e5e', '#2e4a98', '#8ab4ec'], m: 'big', st: 1.6 },
   { c: ['#04121e', '#0e3040', '#2a6470', '#8ac8b4'], m: 'moon', st: 1, band: '150,230,200' },
   { c: ['#14061e', '#3e0e50', '#9a2470', '#ff7a6a'], m: 'crescent', st: 0.5 },
@@ -2167,17 +2167,25 @@ function mkSky(p) {
     rg.addColorStop(1, 'rgba(255,233,196,0)');
     g.fillStyle = rg;
     g.fillRect(mx - r * 3.4, my - r * 3.4, r * 6.8, r * 6.8);
+    if (m === 'crescent') {
+      const mc = document.createElement('canvas'),
+        mg = mc.getContext('2d');
+      mc.width = mc.height = r * 2 + 2;
+      mg.fillStyle = '#ffe9c4';
+      mg.beginPath();
+      mg.arc(r + 1, r + 1, r, 0, 7);
+      mg.fill();
+      mg.globalCompositeOperation = 'destination-out';
+      mg.beginPath();
+      mg.arc(r + 5, r - 1, r - 1, 0, 7);
+      mg.fill();
+      g.drawImage(mc, mx - r - 1, my - r - 1);
+      return;
+    }
     g.fillStyle = '#ffe9c4';
     g.beginPath();
     g.arc(mx, my, r, 0, 7);
     g.fill();
-    if (m === 'crescent') {
-      g.fillStyle = c[1];
-      g.beginPath();
-      g.arc(mx + 4, my - 2, r - 1, 0, 7);
-      g.fill();
-      return;
-    }
     const k = r / 9;
     g.fillStyle = '#e9cf9f';
     g.fillRect(mx - 3 * k, my - 2 * k, 3 * k, 3 * k);
