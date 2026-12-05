@@ -804,26 +804,6 @@ function poseT(st) {
       l: A.l.map((q, j) => [m(q[0], B.l[j][0]), m(q[1], B.l[j][1])]),
     };
   }
-  if (st === 'duck') {
-    const w = Math.sin(t * 20) * 0.15;
-    return {
-      by: -5.8 + w * 0.3,
-      ba: 0.04,
-      hx: 19.8,
-      hy: -9.6 + w * 0.2,
-      ha: 0.12,
-      ear: 1,
-      tailUp: -1.6,
-      flex: -0.4,
-      wag: 0.2,
-      l: [
-        [0.9, 1.9],
-        [0.8, 1.8],
-        [-0.6 + w, -1.2],
-        [-0.5 - w, -1.3],
-      ],
-    };
-  }
   const ph = RA.ph,
     s = Math.sin,
     T = Math.PI * 2,
@@ -880,7 +860,7 @@ function animRudi(dt, st) {
   RA.tail += RA.tailV * dt;
   RA.tail = Math.max(-0.9, Math.min(0.9, RA.tail));
   RA.beard += (Math.max(-0.7, Math.min(0.7, -hv * 0.02)) - RA.beard) * 12 * dt;
-  RA.jaw = L(RA.jaw, barkFx > 0.1 || chompT > 0 ? 1 : 0);
+  RA.jaw = L(RA.jaw, chompT > 0 ? 1 : 0);
   RA.lid = t % 3.2 < 0.14 && st !== 'air' ? 1 : L(RA.lid, 0);
   RA.tongue = L(
     RA.tongue,
@@ -1678,20 +1658,18 @@ const OB = {
     },
   },
   taube: {
-    box: [[-2, -19, 12, 6]],
+    box: [[-2, -10, 12, 6]],
     fly: 1,
-    bark: 'fly',
     sp: 30,
     init(o) {
       o.ph = rnd() * 4;
     },
     draw(X, Y, o) {
-      drawOb(SPR.taube(((t * 14 + o.ph) | 0) % 4), X, Y);
+      drawOb(SPR.taube(((t * 14 + o.ph) | 0) % 4), X, Y + 9);
     },
   },
   katze: {
     box: [[0, -10, 9, 10]],
-    bark: 'run',
     init(o) {
       o.ph = rnd() * 6;
     },
@@ -1721,7 +1699,6 @@ const OB = {
   },
   ente: {
     box: [[0, -8, 8, 8]],
-    bark: 'fly',
     sp: 12,
     draw(X, Y, o) {
       drawOb(
@@ -1740,14 +1717,14 @@ const OB = {
     },
   },
   drachen: {
-    box: [[-1, -21, 10, 8]],
+    box: [[-1, -10, 10, 8]],
     fly: 1,
     init(o) {
       o.ph = rnd() * 6;
       o.c = ['#ff5f5f', '#5fd3ff', '#b6ff5f'][(rnd() * 3) | 0];
     },
     draw(X, Y, o) {
-      const ky = Y - 21 + Math.sin(t * 4 + o.ph) * 1.5;
+      const ky = Y - 10 + Math.sin(t * 4 + o.ph) * 1.5;
       x.strokeStyle = 'rgba(232,236,255,.35)';
       x.lineWidth = 0.5;
       x.beginPath();
@@ -1789,7 +1766,6 @@ const OB = {
   },
   kaninchen: {
     box: [[0, -10, 7, 10]],
-    bark: 'run',
     init(o) {
       o.ph = rnd() * 6;
     },
@@ -1832,7 +1808,6 @@ const OB = {
   krahe: {
     box: [[-1, -10, 11, 6]],
     fly: 1,
-    bark: 'fly',
     sp: 30,
     draw(X, Y) {
       drawOb(SPR.krahe(((t * 12) | 0) % 4), X, Y);

@@ -107,7 +107,7 @@
           <div class="ov" id="ov">
             <canvas id="hero" width="64" height="60"></canvas>
             <h2 id="ovT">Rudi-Run</h2>
-            <p id="ovP">Spring und duck dich von Kreuzberg bis zum Alex.</p>
+            <p id="ovP">Von Kreuzberg bis zum Alex: tippen zum Springen, halten springt höher.</p>
             <form class="nf" id="nf" autocomplete="off" hidden>
               <label for="nfI">Unter welchem Namen eintragen?</label>
               <div>
@@ -129,13 +129,9 @@
             <p class="blink" id="ovC">Tippen zum Starten</p>
           </div>
         </div>
-        <div class="ctl">
-          <button id="bJ" type="button">Springen</button
-          ><button id="bD" type="button" class="duck">Ducken</button>
-        </div>
         <div class="keys" aria-hidden="true">
-          <span><kbd class="w">Leertaste</kbd>springen</span><span><kbd>↓</kbd>ducken</span
-          ><span><kbd>P</kbd>Pause</span><span><kbd>M</kbd>Ton</span>
+          <span><kbd class="w">Leertaste</kbd>springen</span><span><kbd>P</kbd>Pause</span
+          ><span><kbd>M</kbd>Ton</span>
         </div>
       </div>
       <div class="below" id="menu">
@@ -203,10 +199,6 @@
               <div><b>Springen</b><span>länger halten = höher</span></div>
             </div>
             <div class="tile kb-only">
-              <span class="ico"><kbd>↓</kbd></span>
-              <div><b>Ducken</b><span>unter Hindernissen durch</span></div>
-            </div>
-            <div class="tile kb-only">
               <span class="ico"><kbd>P</kbd></span>
               <div><b>Pause</b><span>M schaltet den Ton</span></div>
             </div>
@@ -218,10 +210,6 @@
                   <circle cx="12" cy="12" r="11" opacity=".3" /></svg
               ></span>
               <div><b>Tippen = Springen</b><span>länger halten = höher</span></div>
-            </div>
-            <div class="tile tc-only">
-              <span class="ico"><span class="mini">Ducken</span></span>
-              <div><b>Ducken</b><span>Button gedrückt halten</span></div>
             </div>
             <div class="tile">
               <span class="ico hearts"
@@ -241,6 +229,15 @@
               <div><b>3 Leben</b><span>nach Treffer kurz unverwundbar</span></div>
             </div>
           </div>
+        </section>
+        <section class="sec set" aria-labelledby="setT">
+          <div class="sh"><h2 id="setT">Einstellungen</h2></div>
+          <fieldset class="seg">
+            <legend>Bildrate</legend>
+            <label><input type="radio" name="fps" value="60" /><span>60 Hz</span></label
+            ><label><input type="radio" name="fps" value="120" /><span>120 Hz</span></label>
+          </fieldset>
+          <p>120 Hz läuft flüssiger auf schnellen Displays, 60 Hz schont den Akku.</p>
         </section>
         <section class="sec priv" aria-labelledby="privT">
           <div class="sh"><h2 id="privT">Datenschutz</h2></div>

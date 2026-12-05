@@ -1,7 +1,7 @@
 {
   "name": "Rudi-Run",
   "short_name": "Rudi-Run",
-  "description": "Spring und duck dich mit Rudi von Kreuzberg bis zum Alex.",
+  "description": "Spring mit Rudi von Kreuzberg bis zum Alex.",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",

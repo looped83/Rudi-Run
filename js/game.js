@@ -218,8 +218,6 @@ let nextObs,
   nextPow,
   jq = 0,
   held = false,
-  kDuck = false,
-  tDuck = false,
   holdT = 0,
   dustT = 0,
   breathT = 0,
@@ -232,14 +230,11 @@ let zIdx = 0,
   zt = 1,
   combo = 0,
   comboT = 0,
-  barkCD = 0,
-  barkFx = 0,
   mReward = 0,
   mDone = {},
   R = {},
   P_ = { shield: false, zoom: 0, mag: 0, dbl: 0, inv: 0 },
-  pwS = '',
-  cdS = -1;
+  pwS = '';
 function reset() {
   decos = [];
   nextDeco = 600;
@@ -282,24 +277,17 @@ function reset() {
   zt = 1;
   combo = 0;
   comboT = 0;
-  barkCD = 0;
-  barkFx = 0;
   mReward = 0;
   mDone = {};
-  R = { treats: 0, scooter: 0, bark: 0, zone: 0, near: 0, power: 0, combo: 0, rider: 0, score: 0 };
+  R = { treats: 0, scooter: 0, zone: 0, near: 0, power: 0, combo: 0, rider: 0, score: 0 };
   P_ = { shield: false, zoom: 0, mag: 0, dbl: 0, inv: 0 };
   sc.textContent = '0';
   cb.textContent = '';
   pw.textContent = '';
   pwS = '';
-  bW.style.setProperty('--cd', 0);
 }
-const ducking = () => kDuck || tDuck;
 const hit = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
-const dogBox = () =>
-  ducking() && !dog.air
-    ? { x: DX + 5, y: dog.h - 10, w: 19, h: 10 }
-    : { x: DX + 5, y: dog.h - 17, w: 18, h: 17 };
+const dogBox = () => ({ x: DX + 5, y: dog.h - 17, w: 18, h: 17 });
 function puff(px, py, n, c, up) {
   for (let i = 0; i < n; i++)
     parts.push({
@@ -338,17 +326,6 @@ function check(k) {
     }
   }
 }
-function flee(o) {
-  o.flee = true;
-  const b = OB[o.k].bark;
-  if (b === 'fly') {
-    o.fvx = 40;
-    o.fvy = -90;
-  } else {
-    o.fvx = spd + 110;
-    o.fvy = 0;
-  }
-}
 function smash(o) {
   sfx('smash');
   shake = Math.max(shake, 2.5);
@@ -367,25 +344,6 @@ function smash(o) {
       c: ['#ff5f5f', '#ffd25f', '#5fd3ff', '#b6ff5f'][i % 4],
     });
 }
-function bark() {
-  if (st !== 'run' || barkCD > 0) return;
-  sfx('bark');
-  barkCD = 2.2;
-  barkFx = 0.35;
-  let n = 0;
-  for (const o of obs)
-    if (!o.flee && OB[o.k].bark && o.x > DX - 6 && o.x < DX + 130) {
-      flee(o);
-      n++;
-    }
-  if (n) {
-    R.bark += n;
-    bonus += 10 * n;
-    pop('Wuff! +' + 10 * n);
-    check('bark');
-  } else pop('Wuff!', DX + 20, dog.h - 28, '#8ccfff');
-}
-
 function spawnObs() {
   const Z = ZN[zIdx % 4],
     ent = Object.entries(Z.ob).filter(([k]) => dist >= (OB[k].min || 0));
@@ -496,8 +454,6 @@ function update(dt) {
   }
   squashT = Math.max(0, squashT - dt);
   chompT = Math.max(0, chompT - dt);
-  barkCD = Math.max(0, barkCD - dt);
-  barkFx = Math.max(0, barkFx - dt);
   if ((comboT -= dt) <= 0) combo = 0;
   if (jq > 0) {
     jq -= dt;
@@ -531,7 +487,6 @@ function update(dt) {
       g = 380;
       holdT += dt;
     }
-    if (ducking()) g = 1700;
     dog.vy += g * dt;
     dog.h += dog.vy * dt;
     if (dog.h >= 0) {
@@ -546,8 +501,8 @@ function update(dt) {
       shake = Math.max(shake, 1);
     }
   } else if ((dustT -= dt) < 0) {
-    dustT = ducking() ? 0.04 : 0.1;
-    puff(ducking() ? DX + 20 : DX + 3, -1, ducking() ? 3 : 2, SN, ducking());
+    dustT = 0.1;
+    puff(DX + 3, -1, 2, SN);
   }
   if (!dog.air && (breathT -= dt) < 0) {
     breathT = 0.8;
@@ -779,7 +734,7 @@ function update(dt) {
       }
     }
   }
-  animRudi(dt, dog.air ? 'air' : ducking() ? 'duck' : 'run');
+  animRudi(dt, dog.air ? 'air' : 'run');
   score = Math.floor(dist / 10) + bonus;
   R.score = score;
   const s = String(score);
@@ -801,11 +756,6 @@ function update(dt) {
   if (ps !== pwS) {
     pwS = ps;
     pw.textContent = ps;
-  }
-  const cd = Math.ceil((barkCD / 2.2) * 10) / 10;
-  if (cd !== cdS) {
-    cdS = cd;
-    bW.style.setProperty('--cd', cd);
   }
 }
 
@@ -1608,22 +1558,12 @@ function draw() {
     x.stroke();
     x.globalAlpha = 1;
   }
-  const s = dog.air ? 'air' : ducking() && st === 'run' ? 'duck' : 'run';
+  const s = dog.air ? 'air' : 'run';
   if (st === 'dying' || st === 'over')
     rudiRot(DX + 13 + dieX, G + dog.h - 10 + (3 * dieA) / Math.PI, dieA);
   else if (st === 'start') rudi(DX, G, 'sit', 0);
   else if (!(P_.inv > 0 && ((t * 12) | 0) % 2)) rudi(DX, hp(G + dog.h), s);
   if (P_.dbl > 0 && !dog.dbl) rect(DX + 8, (G + dog.h - 26) | 0, 3, 2, '#ffd25f');
-  if (barkFx > 0) {
-    const k = 1 - barkFx / 0.35;
-    x.strokeStyle = 'rgba(140,207,255,' + (1 - k) + ')';
-    x.lineWidth = 1;
-    for (let i = 0; i < 3; i++) {
-      x.beginPath();
-      x.arc(DX + 27, G + dog.h - 14, 6 + k * 40 + i * 7, -0.6, 0.6);
-      x.stroke();
-    }
-  }
   if (st === 'over')
     for (let i = 0; i < 3; i++) {
       const a = t * 4 + i * 2.1,
@@ -1714,7 +1654,9 @@ function draw() {
 }
 
 /* ---------- flow ---------- */
-const MIN_FRAME = 10.5;
+// desktop: cap at ~95 fps (120 Hz monitors render 60 fps); touch devices use their full refresh rate
+// frame cap: 60 → ~95 fps max (120 Hz displays render 60 fps), 120 → full refresh rate
+let MIN_FRAME = store.get('rudiFps', 120) === 60 ? 10.5 : 0;
 function loop(ts) {
   if (st !== 'run' && st !== 'dying') return;
   raf = requestAnimationFrame(loop);

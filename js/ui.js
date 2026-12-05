@@ -1,24 +1,12 @@
 /*
  * Rudi-Run – ui: input (pointer + keyboard), HUD icons, mobile menu, resize handling and boot.
  */
-const bJ = $('bJ'),
-  bD = $('bD');
 scr.addEventListener('pointerdown', (e) => {
   e.preventDefault();
   press();
 });
-bJ.addEventListener('pointerdown', (e) => {
-  e.preventDefault();
-  press();
-});
-bD.addEventListener('pointerdown', (e) => {
-  e.preventDefault();
-  if (st !== 'run') press();
-  else tDuck = true;
-});
 const up = () => {
   held = false;
-  tDuck = false;
 };
 addEventListener('pointerup', up);
 addEventListener('pointercancel', up);
@@ -32,9 +20,6 @@ addEventListener('keydown', (e) => {
   if (['Space', 'ArrowUp', 'KeyW'].includes(e.code)) {
     e.preventDefault();
     if (!e.repeat) press();
-  } else if (['ArrowDown', 'KeyS'].includes(e.code)) {
-    e.preventDefault();
-    if (st === 'run') kDuck = true;
   } else if (e.code === 'KeyM') {
     muted = !muted;
     store.set('rudiMute', muted);
@@ -44,7 +29,6 @@ addEventListener('keydown', (e) => {
 addEventListener('keyup', (e) => {
   if (e.target && e.target.tagName === 'INPUT') return;
   if (['Space', 'ArrowUp', 'KeyW'].includes(e.code)) held = false;
-  if (['ArrowDown', 'KeyS'].includes(e.code)) kDuck = false;
 });
 for (const ev of ['pointerup', 'touchend', 'click', 'keydown'])
   document.addEventListener(ev, audioInit, { capture: true, passive: true });
@@ -98,9 +82,14 @@ $('fits').addEventListener('click', (e) => {
   hero();
   if (st !== 'run') draw();
 });
+const sleep = () => {
+  pause();
+  if (AC && AC.state === 'running') AC.suspend().catch(() => {});
+};
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) pause();
+  if (document.hidden) sleep();
 });
+addEventListener('pagehide', sleep);
 addEventListener('blur', pause);
 let rt = 0;
 addEventListener('resize', () => {
@@ -113,9 +102,18 @@ if (GLP) {
   cv.after(GLP.gc);
   cv.style.visibility = 'hidden';
 }
+if (matchMedia('(hover: hover) and (pointer: fine)').matches)
+  ovP.textContent = 'Von Kreuzberg bis zum Alex: Leertaste zum Springen, halten springt höher.';
 reset();
 layout();
 reset();
+for (const el of document.querySelectorAll('input[name=fps]')) {
+  el.checked = +el.value === (MIN_FRAME ? 60 : 120);
+  el.addEventListener('change', () => {
+    MIN_FRAME = el.value === '60' ? 10.5 : 0;
+    store.set('rudiFps', +el.value);
+  });
+}
 renderFits();
 puIcons();
 renderMis();

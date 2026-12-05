@@ -369,12 +369,6 @@ main {
     }
   }
 }
-.ctl {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 8px;
-  margin-top: 8px;
-}
 button {
   font:
     600 16px 'DM Sans',
@@ -389,17 +383,6 @@ button {
   -webkit-user-select: none;
   cursor: pointer;
   box-shadow: 0 4px 0 #b8893a;
-}
-button.duck {
-  background: var(--acc);
-  box-shadow: 0 4px 0 #a5520f;
-}
-button.wuff {
-  --cd: 0;
-  background:
-    linear-gradient(to top, rgba(12, 13, 38, 0.45) calc(var(--cd) * 100%), transparent 0),
-    var(--sky);
-  box-shadow: 0 4px 0 #4a8ab8;
 }
 button:active {
   transform: translateY(3px);
@@ -618,25 +601,10 @@ button.fc:disabled {
   width: 14px;
   height: auto;
 }
-.tile .mini {
-  display: inline-grid;
-  place-items: center;
-  height: 32px;
-  padding: 0 10px;
-  border-radius: 8px;
-  background: var(--acc);
-  color: #14163a;
-  font-weight: 600;
-  font-size: 13px;
-  box-shadow: 0 3px 0 #a5520f;
-}
 .kb-only {
   display: none;
 }
 @media (hover: hover) and (pointer: fine) {
-  .ctl {
-    display: none;
-  }
   .keys {
     display: flex;
   }
@@ -734,6 +702,33 @@ button.fc:disabled {
   .below > .sec:first-of-type,
   .below > .board {
     margin-top: 6px;
+  }
+}
+/* phones in portrait: game fills the whole screen, HUD stays clear of notch and status bar */
+@media (pointer: coarse) and (orientation: portrait) {
+  main {
+    padding: 0;
+  }
+  .cab {
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .screen {
+    height: 100vh;
+    height: 100dvh;
+    aspect-ratio: auto !important;
+    border-radius: 0;
+  }
+  .screen::after {
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .hud {
+    top: max(8px, env(safe-area-inset-top));
+    left: max(10px, env(safe-area-inset-left));
+    right: max(10px, env(safe-area-inset-right));
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -917,6 +912,47 @@ button.lnk:active {
     display: none;
   }
 }
+.seg {
+  display: inline-flex;
+  margin: 0 0 10px;
+  padding: 3px;
+  border: 0;
+  border-radius: 10px;
+  background: #0c0d26;
+}
+.seg legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.seg label {
+  position: relative;
+  cursor: pointer;
+}
+.seg input {
+  position: absolute;
+  opacity: 0;
+}
+.seg span {
+  display: block;
+  min-width: 84px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  text-align: center;
+  font-weight: 600;
+  color: var(--mut2);
+}
+.seg input:checked + span {
+  background: var(--win);
+  color: #14163a;
+}
+.seg input:focus-visible + span {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+.set p,
 .priv p {
   margin: 0 0 8px;
   font-size: 13px;

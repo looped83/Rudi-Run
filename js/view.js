@@ -220,7 +220,7 @@ function layout() {
     cab.style.maxWidth = '';
     document.documentElement.style.setProperty('--gw', 'none');
     w = 216;
-    h = Math.round(Math.min(470, Math.max(300, (w * avail) / (scr.clientWidth || 300))));
+    h = Math.round(Math.min(520, Math.max(300, (w * avail) / (scr.clientWidth || 300))));
   } else {
     cab.style.maxWidth = Math.max(280, (avail * 16) / 9) + cab.offsetWidth - scr.offsetWidth + 'px';
     document.documentElement.style.setProperty('--gw', cab.style.maxWidth);
