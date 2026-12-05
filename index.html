@@ -27,7 +27,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelate
 .hud span{background:rgba(12,13,38,.45);border-radius:6px;padding:4px 7px}.hud span:empty{display:none}
 #cb{color:var(--win)}#pw{color:var(--sky);font-size:.8em}
 .ov{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:10px;background:radial-gradient(ellipse at 50% 40%,rgba(12,13,38,.35),rgba(12,13,38,.78));pointer-events:none;padding:16px;overflow:hidden}
-.ov[hidden]{display:none}
+.ov[hidden],.ov ul[hidden]{display:none}
 .ov h2{font:400 clamp(16px,3.4vw,26px)/1.35 "Press Start 2P",monospace;margin:0;color:var(--win);text-shadow:0 0 14px rgba(255,210,122,.5),3px 3px 0 #a5520f,5px 5px 0 #0c0d26}
 #hero{position:static;width:clamp(84px,22vw,128px);height:auto;aspect-ratio:32/30;justify-self:center;align-self:center;image-rendering:pixelated;filter:drop-shadow(0 6px 0 rgba(0,0,0,.35))}
 .ov p{margin:0;font-size:clamp(14px,2vw,16px);max-width:34ch;justify-self:center;text-shadow:1px 1px 0 #0c0d26}
@@ -73,10 +73,15 @@ kbd{font:10px/1 "Press Start 2P",monospace;background:#0c0d26;border-radius:4px;
 #lbL .p{font:400 11px "Press Start 2P",monospace;text-align:right;white-space:nowrap}
 #lbL li.empty{grid-template-columns:1fr;color:var(--mut);font-size:14px}
 @media(max-width:420px){#lbL .z{display:none}#lbL li{grid-template-columns:2.4em minmax(0,1fr) auto}}
-#lbF{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-#lbF label{font-size:14px;color:var(--mut)}
-#lbF input{font:16px "DM Sans",sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid #3a3d7a;background:#0c0d26;color:var(--ink);flex:1;min-width:0;max-width:240px}
-#lbF input:focus-visible{outline:2px solid var(--win);outline-offset:1px}
+.nf{display:grid;gap:6px;justify-items:center;margin:0 auto;padding:10px 12px;background:rgba(12,13,38,.75);border-radius:8px;pointer-events:auto;cursor:auto}
+.nf[hidden],.nfc[hidden]{display:none}
+.nf label{font-size:14px;font-weight:600}
+.nf div{display:flex;gap:8px}
+.nf input{font:16px "DM Sans",sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid #3a3d7a;background:#0c0d26;color:var(--ink);width:min(200px,45vw)}
+.nf input:focus-visible{outline:2px solid var(--win);outline-offset:1px}
+.ov .nfc{pointer-events:auto;cursor:auto;font-size:13px;color:var(--mut)}.nfc b{color:var(--ink)}
+button.lnk{min-height:32px;padding:0 6px;font-size:13px;font-weight:400;background:none;color:var(--mut);box-shadow:none;text-decoration:underline;touch-action:manipulation}
+button.lnk:active{transform:none}
 #lbM{margin:8px 0 0;font-size:13px;color:var(--mut)}#lbM:empty{display:none}
 @media(max-height:620px),(orientation:landscape) and (max-width:900px){#hero{display:none}}
 </style></head><body>
@@ -87,7 +92,7 @@ kbd{font:10px/1 "Press Start 2P",monospace;background:#0c0d26;border-radius:4px;
   <canvas id="c" width="320" height="180"></canvas>
   <div class="hud"><div class="l"><span id="sc">0</span><span id="cb"></span><span id="pw"></span></div><div class="r"><span id="hi">REKORD 0</span><span id="lv" aria-label="Leben"></span></div></div>
   <div class="zb" id="zb"><h3 id="zbT"></h3><p id="zbS"></p></div>
-  <div class="ov" id="ov"><canvas id="hero" width="64" height="60"></canvas><h2 id="ovT">Rudi-Run</h2><p id="ovP">Spring und duck dich von Kreuzberg bis zum Alex.</p><div class="mh">Missionen</div><ul id="ovM"></ul><p class="blink" id="ovC">Tippen zum Starten</p></div>
+  <div class="ov" id="ov"><canvas id="hero" width="64" height="60"></canvas><h2 id="ovT">Rudi-Run</h2><p id="ovP">Spring und duck dich von Kreuzberg bis zum Alex.</p><form class="nf" id="nf" autocomplete="off" hidden><label for="nfI">Unter welchem Namen eintragen?</label><div><input id="nfI" maxlength="14" placeholder="z. B. Rudi-Fan" enterkeyhint="done"><button type="submit" class="chip">Eintragen</button></div><button type="button" class="lnk" id="nfS">Überspringen</button></form><p class="nfc" id="nfC" hidden>Eingetragen als <b id="nfN"></b> · <button type="button" class="lnk" id="nfE">ändern</button></p><div class="mh" id="ovMh">Missionen</div><ul id="ovM"></ul><p class="blink" id="ovC">Tippen zum Starten</p></div>
  </div>
  <div class="ctl"><button id="bJ" type="button">Springen</button><button id="bD" type="button" class="duck">Ducken</button></div>
 </div>
@@ -95,7 +100,6 @@ kbd{font:10px/1 "Press Start 2P",monospace;background:#0c0d26;border-radius:4px;
 <div class="info"><span class="k">Tastatur: <kbd>␣</kbd> springen, <kbd>↓</kbd> ducken, <kbd>P</kbd> Pause, <kbd>M</kbd> Ton</span><span><b>3 Leben</b> – nach einem Treffer ist Rudi kurz unverwundbar</span><span>Lang drücken = höher springen</span><span>Bubbles: <b>Mantel</b> schützt, <b>Zoomies</b> machen unbesiegbar, <b>Wurst</b> zieht Leckerlis an, <b>Ente</b> = Doppelsprung</span></div>
 <section class="board" aria-labelledby="lbT"><div class="lbh"><h2 id="lbT">Bestenliste</h2><span id="lbS"></span></div>
 <ol id="lbL"><li class="empty">Bestenliste wird geladen …</li></ol>
-<form id="lbF" autocomplete="off"><label for="lbN">Dein Name</label><input id="lbN" maxlength="14" placeholder="z. B. Rudi-Fan" enterkeyhint="done"><button type="submit" class="chip">Speichern</button></form>
 <p id="lbM"></p></section>
 </main>
 <script>
@@ -1163,7 +1167,7 @@ function over(){st='dying';dieT=0;dieA=0;dieX=0;dog.vy=-240;dog.air=true;musicSt
 const SB='https://jdjnncjrrreseqxyvyrp.supabase.co/rest/v1/',SBK='sb_publishable_q9kQ-4MEhCpaHnJZtimiZw_NQ8ZVIKu',SBH={apikey:SBK,'Content-Type':'application/json'};
 let myBest=Number(store.get('rudiLbBest',0))|0,lbBusy=false,nick=String(store.get('rudiNick','')||'').slice(0,14);
 let PID=String(store.get('rudiPid','')||'');if(!/^[0-9a-f-]{36}$/.test(PID)){PID=crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));store.set('rudiPid',PID)}
-const lbL=$('lbL'),lbM=$('lbM'),lbS=$('lbS'),lbN=$('lbN'),ZNM=['Kreuzberg','Spreeufer','Tempelhofer Feld','Alexanderplatz'];lbN.value=nick;
+const lbL=$('lbL'),lbM=$('lbM'),lbS=$('lbS'),ZNM=['Kreuzberg','Spreeufer','Tempelhofer Feld','Alexanderplatz'];
 const cleanNick=v=>String(v||'').replace(/[^A-Za-z0-9ÄÖÜäöüß .\-_]/g,'').replace(/\s+/g,' ').trim().slice(0,14);
 function lbRender(rows){lbL.textContent='';if(!rows.length){const li=document.createElement('li');li.className='empty';li.textContent='Noch keine Einträge – lauf los und hol dir Platz 1!';lbL.append(li);return}
  let mine=false;rows.forEach((v,i)=>{const li=document.createElement('li');if(!mine&&myBest>0&&(v.best|0)===myBest&&cleanNick(v.nick)===(nick||'Rudi-Fan')){li.className='me';mine=true}const r=document.createElement('b');r.textContent=String(i+1);
@@ -1172,22 +1176,31 @@ function lbRender(rows){lbL.textContent='';if(!rows.length){const li=document.cr
 async function lbLoad(){try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),10000);const r=await fetch(SB+'rudi_scores?select=nick,best,zone&order=best.desc,updated_at.asc&limit=10',{headers:SBH,signal:ac.signal,cache:'no-store'});clearTimeout(t);if(!r.ok)throw 0;lbRender(await r.json());lbS.textContent='live'}catch(e){lbS.textContent='gerade nicht erreichbar'}}
 async function lbCall(sc,zone,treats){const r=await fetch(SB+'rpc/rudi_submit',{method:'POST',headers:SBH,body:JSON.stringify({p_player:PID,p_nick:nick||'Rudi-Fan',p_score:sc,p_zone:zone,p_treats:treats})});if(!r.ok)throw new Error(String(r.status));return Number(await r.json())|0}
 async function lbSubmit(sc,zone,treats){if(lbBusy||sc<=myBest)return;lbBusy=true;
- try{myBest=await lbCall(sc,zone,treats);store.set('rudiLbBest',myBest);if(!nick)lbM.textContent='Tipp: Trag unten deinen Namen ein, dann steht er in der Bestenliste.';banner('Bestenliste','Neuer persönlicher Rekord eingetragen: '+sc.toLocaleString('de-DE'));lbLoad()}
+ try{myBest=await lbCall(sc,zone,treats);store.set('rudiLbBest',myBest);banner('Bestenliste','Neuer persönlicher Rekord eingetragen: '+sc.toLocaleString('de-DE'));lbLoad()}
  catch(e){lbM.textContent='Dein Score konnte gerade nicht gespeichert werden ('+e.message+'). Versuch es nach der nächsten Runde noch einmal.'}
  lbBusy=false}
-$('lbF').addEventListener('submit',async e=>{e.preventDefault();const v=cleanNick(lbN.value);lbN.value=v;nick=v;store.set('rudiNick',v);lbN.blur();
- if(myBest>0&&!lbBusy){lbBusy=true;try{await lbCall(0,0,0);lbM.textContent='Name gespeichert.';lbLoad()}catch(er){lbM.textContent='Name konnte gerade nicht gespeichert werden – versuch es gleich nochmal.'}lbBusy=false}
- else lbM.textContent=v?'Name gespeichert – er erscheint mit deinem nächsten Rekord.':''});
+/* name prompt in game-over overlay: pend = record waiting for a name */
+const nf=$('nf'),nfI=$('nfI'),nfS=$('nfS'),nfC=$('nfC'),nfN=$('nfN'),ovMh=$('ovMh');let pend=null;
+function nfShow(){nfI.value=nick;nfS.textContent=pend?'Überspringen':'Abbrechen';nf.hidden=false;nfC.hidden=ovMh.hidden=ovM.hidden=ovC.hidden=true;if(matchMedia('(pointer:fine)').matches)nfI.focus({preventScroll:true})}
+function nfDone(){nf.hidden=true;nfI.blur();nfN.textContent=nick;nfC.hidden=!nick;ovMh.hidden=ovM.hidden=ovC.hidden=false;lock=Math.max(lock,performance.now()+400);
+ if(pend){const p=pend;pend=null;lbSubmit(p.sc,p.zone,p.treats)}}
+for(const el of [nf,nfC])el.addEventListener('pointerdown',e=>e.stopPropagation());
+nf.addEventListener('submit',async e=>{e.preventDefault();const v=cleanNick(nfI.value),ch=!!v&&v!==nick;
+ if(v){nick=v;store.set('rudiNick',v);if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}
+ const rename=ch&&!pend&&myBest>0;nfDone();
+ if(rename&&!lbBusy){lbBusy=true;try{await lbCall(0,0,0);lbM.textContent='';lbLoad()}catch(er){lbM.textContent='Name konnte gerade nicht geändert werden – versuch es gleich nochmal.'}lbBusy=false}});
+nfS.addEventListener('click',nfDone);
+$('nfE').addEventListener('click',nfShow);
 lbS.textContent='lädt …';lbLoad();document.addEventListener('visibilitychange',()=>{if(!document.hidden)lbLoad()});
-function finish(){st='over';cancelAnimationFrame(raf);draw();const rec=score>best;lbSubmit(score,R.zone|0,R.treats|0);
+function finish(){st='over';cancelAnimationFrame(raf);draw();const rec=score>best;if(score>myBest&&!nick)pend={sc:score,zone:R.zone|0,treats:R.treats|0};else lbSubmit(score,R.zone|0,R.treats|0);
  if(rec){best=score;store.set('rudiBest',best);hi.textContent='REKORD '+best}
  bank+=R.treats+mReward;store.set('rudiBank',bank);renderFits();
  ovT.textContent=rec?'Neuer Rekord!':['Rudi ist gestolpert!','Autsch, Rudi!','Platt wie \'ne Stulle!','Rudi braucht \'ne Pause.'][rnd()*4|0];
  ovP.textContent=score+' Punkte · '+R.treats+' Leckerlis'+(socks?' · '+socks+' Socke'+(socks>1?'n':'')+' geklaut':'')+' · bis '+ZN[zIdx%4].n+(mReward?' · +'+mReward+' Missionsbonus':'');
  renderMis();const done=act.filter(id=>mDone[id]);for(let i=0;i<3;i++)if(mDone[act[i]]){const pool=MK.filter(k=>!act.includes(k));act[i]=pool[rnd()*pool.length|0]}store.set('rudiMis',act);mDone={};done.forEach(id=>mDone[id]=0);
- ovC.textContent='Tippen für neue Runde';ov.hidden=false;lock=performance.now()+500}
-function pause(){if(st!=='run')return;st='pause';cancelAnimationFrame(raf);musicStop();draw();ovT.textContent='Pause';ovP.textContent='Rudi schnüffelt kurz an einer Laterne.';renderMis();ovC.textContent='Tippen zum Weiterspielen';ov.hidden=false}
-function press(){audioInit();if(st==='dying')return;if(st==='pause')return run();if(st!=='run'){if(performance.now()<lock)return;return start()}jq=.12;held=true}
+ ovC.textContent='Tippen für neue Runde';ov.hidden=false;lock=performance.now()+500;if(pend)nfShow();else nfDone()}
+function pause(){if(st!=='run')return;st='pause';cancelAnimationFrame(raf);musicStop();draw();nf.hidden=nfC.hidden=true;ovT.textContent='Pause';ovP.textContent='Rudi schnüffelt kurz an einer Laterne.';renderMis();ovC.textContent='Tippen zum Weiterspielen';ov.hidden=false}
+function press(){audioInit();if(st==='dying'||!nf.hidden)return;if(st==='pause')return run();if(st!=='run'){if(performance.now()<lock)return;return start()}jq=.12;held=true}
 
 const bJ=$('bJ'),bD=$('bD');
 scr.addEventListener('pointerdown',e=>{e.preventDefault();press()});
