@@ -3,6 +3,12 @@
 Alle nennenswerten Änderungen an Rudi-Run. Versionen folgen [Semantic Versioning](https://semver.org/lang/de/):
 **Major** für grundlegende Umbauten, **Minor** für neue Inhalte und Features (Zonen, Outfits, Modi), **Patch** für Fehlerbehebungen und kleine Anpassungen.
 
+## [1.6.3] – 2026-12-05
+
+### Geändert
+
+- Die Versionsnummer ist besser sichtbar: auf dem Handy als Badge oben im Menü neben „Rudi-Run“, am Desktop hervorgehoben unter dem Datenschutz-Hinweis
+
 ## [1.6.2] – 2026-12-05
 
 ### Behoben
