@@ -17,6 +17,21 @@ const MS = {
   c5: ['Erreiche Combo ×5', 'combo', 5],
   r4: ['Spring über 4 Radfahrer oder Skater', 'rider', 4],
   s1500: ['Mach 1500 Punkte', 'score', 1500],
+  // [text, counter in R, target, reward in treats (default 50)]
+  t50: ['Sammle 50 Leckerlis in einer Runde', 'treats', 50, 100],
+  b5: ['Fang 5 Bälle in einer Runde', 'ball', 5],
+  so2: ['Klau 2 Socken in einer Runde', 'sock', 2, 100],
+  z5: ['Lauf bis zur Museumsinsel', 'zone', 5, 75],
+  z7: ['Lauf bis zum Mauerpark', 'zone', 7, 100],
+  z8: ['Lauf bis zum Potsdamer Platz', 'zone', 8, 125],
+  z10: ['Schaff eine ganze Runde durch Berlin', 'zone', 10, 250],
+  nm8: ['Schaff 8 knappe Sprünge', 'near', 8, 75],
+  sm3: ['Räum 3 Hindernisse mit Zoomies oder Mantel ab', 'smash', 3, 75],
+  pr3: ['Spring über 3 Doppel-Hindernisse', 'pair', 3, 100],
+  dj5: ['Mach 5 Doppelsprünge mit der Quietsche-Ente', 'dj', 5, 75],
+  cl2: ['Lauf ohne Treffer bis zum Tempelhofer Feld', 'clean', 2, 75],
+  cl4: ['Lauf ohne Treffer bis zum Brandenburger Tor', 'clean', 4, 150],
+  s5000: ['Mach 5000 Punkte', 'score', 5000, 150],
 };
 const MK = Object.keys(MS);
 if (!Array.isArray(act) || act.length !== 3 || act.some((k) => !MS[k])) act = ['t15', 'z1', 'sc5'];
@@ -26,6 +41,10 @@ const FITS = [
   ['schal', 'Schal', 250],
   ['brille', 'Sonnenbrille', 500],
   ['krone', 'Krone', 1000],
+  ['fliege', 'Fliege', 1500],
+  ['kopfhoerer', 'Kopfhörer', 2500],
+  ['partyhut', 'Partyhut', 4000],
+  ['schein', 'Heiligenschein', 7000],
 ];
 if (!FITS.some((f) => f[0] === fit && bank >= f[2])) fit = 'none';
 const FART = {
@@ -33,6 +52,10 @@ const FART = {
   schal: 'zum Schal',
   brille: 'zur Sonnenbrille',
   krone: 'zur Krone',
+  fliege: 'zur Fliege',
+  kopfhoerer: 'zum Kopfhörer',
+  partyhut: 'zum Partyhut',
+  schein: 'zum Heiligenschein',
 };
 function fitThumb(c, f) {
   const g = c.getContext('2d'),
@@ -76,11 +99,17 @@ function renderFits() {
   $('bank').innerHTML = 'Konto: <b>' + bank + '</b> Leckerlis';
   const ni = FITS.findIndex((f) => f[2] > bank),
     pr = ni > 0 ? FITS[ni - 1][2] : 0;
-  $('pgB').style.width = (ni < 0 ? 100 : ((bank - pr) / (FITS[ni][2] - pr)) * 100) + '%';
+  const pc = ni < 0 ? 100 : ((bank - pr) / (FITS[ni][2] - pr)) * 100;
+  $('pgB').style.width = pc + '%';
   $('pgT').textContent =
     ni < 0
       ? 'Alle Outfits freigeschaltet!'
       : 'Noch ' + (FITS[ni][2] - bank) + ' Leckerlis bis ' + FART[FITS[ni][0]];
+  // start screen: treat account and the next outfit
+  $('stK').textContent = bank;
+  $('stN').textContent =
+    ni < 0 ? 'Alle Outfits' : 'Noch ' + (FITS[ni][2] - bank) + ' bis ' + FART[FITS[ni][0]];
+  $('stP').style.transform = 'scaleX(' + pc / 100 + ')';
 }
 function puIcons() {
   const m = x,
@@ -128,6 +157,7 @@ function renderLives(hit) {
 }
 function hurt(o) {
   lives--;
+  R.hits++;
   if (snowAcc > 0.2) shakeR = 0.6;
   renderLives(1);
   combo = 0;
@@ -176,7 +206,25 @@ function renderMis() {
         (mDone[id] ? '✓' : '○') +
         '</b><span>' +
         MS[id][0] +
-        '</span></li>',
+        '</span><em>+' +
+        (MS[id][3] || 50) +
+        '</em></li>',
     )
     .join('');
+}
+/* ---------- progress to the next zone ---------- */
+const zpN = $('zpN'),
+  zpB = $('zpB');
+let zpP = -1;
+function zpName() {
+  zpN.textContent = '→ ' + ZN[(zIdx + 1) % NZ].k;
+  zpP = -1;
+  zpUpd();
+}
+// whole percent steps only, so the bar touches the DOM about 100 times per zone
+function zpUpd() {
+  const p = Math.min(100, Math.floor(((dist - zIdx * ZLEN) / ZLEN) * 100));
+  if (p === zpP) return;
+  zpP = p;
+  zpB.style.transform = 'scaleX(' + p / 100 + ')';
 }

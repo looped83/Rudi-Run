@@ -91,10 +91,15 @@
     <main>
       <h1 class="sr">Rudi-Run</h1>
       <div class="cab">
-        <div class="screen" id="screen">
+        <div class="screen" id="screen" data-st="start">
           <canvas id="c" width="320" height="180"></canvas>
           <div class="hud">
-            <div class="l"><span id="sc">0</span><span id="cb"></span><span id="pw"></span></div>
+            <div class="l">
+              <span id="sc">0</span
+              ><span id="zp" aria-hidden="true"
+                ><b id="zpN"></b><i><u id="zpB"></u></i></span
+              ><span id="cb"></span><span id="pw"></span>
+            </div>
             <div class="r">
               <div class="hb">
                 <button
@@ -154,11 +159,25 @@
             <p id="zbS"></p>
           </div>
           <div class="ov" id="ov">
-            <canvas id="hero" width="64" height="60"></canvas>
-            <h2 id="ovT">Rudi-Run</h2>
-            <p id="ovP">
-              Von Kreuzberg bis zum Ku'damm: tippen zum Springen, halten springt höher.
-            </p>
+            <div class="logo">
+              <div class="row">
+                <canvas id="hero" width="64" height="60"></canvas>
+                <h2 id="ovT">
+                  <span class="sr">Rudi-Run</span
+                  ><span aria-hidden="true">RUD<span class="i">I</span></span
+                  ><span aria-hidden="true">RUN</span>
+                </h2>
+              </div>
+              <p class="tag">Von Kreuzberg bis zum Ku'damm</p>
+            </div>
+            <p id="ovP">Tippen zum Springen, halten springt höher.</p>
+            <div class="stats" id="ovS">
+              <span><small>Rekord</small><b id="stB">0</b></span
+              ><span><small>Leckerlis</small><b id="stK">0</b></span
+              ><span class="nx"
+                ><small id="stN"></small><i><u id="stP"></u></i
+              ></span>
+            </div>
             <form class="nf" id="nf" autocomplete="off" hidden>
               <label for="nfI">Unter welchem Namen eintragen?</label>
               <div>
@@ -178,7 +197,7 @@
             <div class="mh" id="ovMh">Missionen</div>
             <ul id="ovM"></ul>
             <button type="button" class="chip" id="upd" hidden>Neue Version laden</button>
-            <p class="blink" id="ovC">Tippen zum Starten</p>
+            <button type="button" class="cta" id="ovC">Los geht's</button>
           </div>
         </div>
         <div class="keys" aria-hidden="true">

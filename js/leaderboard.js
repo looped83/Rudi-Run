@@ -166,7 +166,7 @@ function nfShow() {
   nfI.value = nick;
   nfS.textContent = pend ? 'Überspringen' : 'Abbrechen';
   nf.hidden = false;
-  nfC.hidden = ovMh.hidden = ovM.hidden = ovC.hidden = true;
+  nfC.hidden = ovMh.hidden = ovM.hidden = ovC.hidden = $('ovS').hidden = true;
   if (matchMedia('(pointer:fine)').matches) nfI.focus({ preventScroll: true });
 }
 function nfDone() {
@@ -174,7 +174,7 @@ function nfDone() {
   nfI.blur();
   nfN.textContent = nick;
   nfC.hidden = !nick;
-  ovMh.hidden = ovM.hidden = ovC.hidden = false;
+  ovMh.hidden = ovM.hidden = ovC.hidden = $('ovS').hidden = false;
   lock = Math.max(lock, performance.now() + 400);
   if (pend) {
     const p = pend;

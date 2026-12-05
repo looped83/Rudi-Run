@@ -156,9 +156,12 @@ function drawItem(b) {
   const X = hp(b.x),
     Y = hp(G + b.y + Math.sin(b.x / 9) * 1.5);
   if (b.k === 'treat') {
-    const k = ((t * 7 + b.x * 0.08) | 0) % 4;
+    const k = ((t * 7 + b.x * 0.08) | 0) % 4,
+      gd = b.gold ? 1 : 0,
+      bc = gd ? '#ffcf4a' : '#f4e4c1',
+      hl = gd ? '#fff3b0' : '#fff8e6';
     drawHD(
-      hd('bone' + k, 11, 8, 2, 2, ['#f4e4c1', '#d9c49a', '#fff8e6'], (g) => {
+      hd((gd ? 'gbone' : 'bone') + k, 11, 8, 2, 2, [bc, gd ? '#d99a1e' : '#d9c49a', hl], (g) => {
         g.translate(3.5, 2);
         g.scale([1, 0.72, 0.36, 0.72][k], 1);
         for (const [a, c] of [
@@ -167,9 +170,9 @@ function drawItem(b) {
           [3, -1],
           [3, 1],
         ])
-          V.el(g, a, c, 1.35, 1.35, '#f4e4c1');
-        V.rr(g, -3, -0.9, 6, 1.8, 0.6, '#f4e4c1');
-        V.ln(g, [-2.4, -0.3, 2.4, -0.3], 0.4, '#fff8e6');
+          V.el(g, a, c, 1.35, 1.35, bc);
+        V.rr(g, -3, -0.9, 6, 1.8, 0.6, bc);
+        V.ln(g, [-2.4, -0.3, 2.4, -0.3], 0.4, hl);
       }),
       X,
       Y,
@@ -486,8 +489,8 @@ function draw() {
   const s = dog.air ? 'air' : 'run';
   if (st === 'dying' || st === 'over')
     rudiRot(DX + 13 + dieX, G + dog.h - 10 + (3 * dieA) / Math.PI, dieA);
-  else if (st === 'start') rudi(DX, G, 'sit', 0);
-  else if (!(P_.inv > 0 && ((t * 12) | 0) % 2)) rudi(DX, hp(G + dog.h), s);
+  else if ((st !== 'start' || demo) && !(P_.inv > 0 && ((t * 12) | 0) % 2))
+    rudi(DX, hp(G + dog.h), s);
   if (P_.dbl > 0 && !dog.dbl) rect(DX + 8, (G + dog.h - 26) | 0, 3, 2, '#ffd25f');
   if (st === 'over')
     for (let i = 0; i < 3; i++) {

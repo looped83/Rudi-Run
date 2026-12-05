@@ -33,6 +33,9 @@ addEventListener('keyup', (e) => {
 for (const ev of ['pointerup', 'touchend', 'click', 'keydown'])
   document.addEventListener(ev, audioInit, { capture: true, passive: true });
 document.querySelector('.hb').addEventListener('pointerdown', (e) => e.stopPropagation());
+// start button: same as tapping the screen, but reachable by keyboard and screen readers
+ovC.addEventListener('pointerdown', (e) => e.stopPropagation());
+ovC.addEventListener('click', press);
 const tMenu = $('tMenu'),
   isMo = () => document.body.classList.contains('mo');
 const menuEl = $('menu'),
@@ -103,7 +106,7 @@ if (GLP) {
   cv.style.visibility = 'hidden';
 }
 if (matchMedia('(hover: hover) and (pointer: fine)').matches)
-  ovP.textContent = "Von Kreuzberg bis zum Ku'damm: Leertaste zum Springen, halten springt höher.";
+  ovP.textContent = 'Leertaste zum Springen, halten springt höher.';
 reset();
 layout();
 reset();
