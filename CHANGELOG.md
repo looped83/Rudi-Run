@@ -3,6 +3,13 @@
 Alle nennenswerten Änderungen an Rudi-Run. Versionen folgen [Semantic Versioning](https://semver.org/lang/de/):
 **Major** für grundlegende Umbauten, **Minor** für neue Inhalte und Features (Zonen, Outfits, Modi), **Patch** für Fehlerbehebungen und kleine Anpassungen.
 
+## [1.1.2] – 2026-12-05
+
+### Geändert
+
+- Bestenliste lehnt Punktzahlen ab, die in keiner echten Runde erreichbar sind; solche Rekorde werden nicht erneut gesendet
+- AUDIT.md auf den aktuellen Stand und die offenen Punkte gekürzt
+
 ## [1.1.1] – 2026-12-05
 
 ### Geändert

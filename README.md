@@ -31,7 +31,7 @@ Ein Pixel-Endless-Runner durch Berlin: Rudi springt durch zehn Zonen: von Kreuzb
 | `fonts/` | Selbst gehostete Schriften (DM Sans, Press Start 2P, SIL OFL) |
 | `supabase/schema.sql` | Tabelle, Rechte und Funktionen der Bestenliste |
 | `tests/smoke.js` | End-to-End-Smoke-Test (Desktop, iPhone, offline; Supabase gemockt) |
-| `AUDIT.md` | Performance-, Clean-Code-, Green-Code- und Bug-Audit |
+| `AUDIT.md` | Aktueller technischer Stand und offene Punkte |
 
 Die Scripts sind klassische Scripts ohne Build-Schritt. Sie werden mit `defer` in fester Reihenfolge geladen und teilen sich einen globalen Scope. Neue Top-Level-Namen müssen daher eindeutig sein, und die Reihenfolge in `index.html` muss erhalten bleiben: Top-Level-Code darf nur Namen aus früher geladenen Dateien verwenden (in Funktionen ist alles erlaubt). Eine neue Zone heißt: Datei in `js/zones/`, Script-Tag vor `scenery.js`, Eintrag in `ZN`. Kurznamen der Engine (`x`, `t`, `W`, `H`, `G` …) sind oben in `js/core.js` erklärt.
 

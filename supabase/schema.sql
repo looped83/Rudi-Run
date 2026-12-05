@@ -5,6 +5,8 @@
 --   * Everyone (anon) may READ the leaderboard columns – but not the pseudonymous player id.
 --   * Nobody may write the table directly. Writes go through rudi_submit(), which validates input,
 --     keeps only the personal best and throttles to one call per player every 3 seconds.
+--   * rudi_submit() also refuses scores no real run can reach (see "plausible" below). That stops
+--     casual cheating, not a determined one: zone and treats come from the browser as well.
 --   * rudi_best() lets a browser re-sync its locally cached best score (needs the player id).
 
 create table if not exists public.rudi_scores (
@@ -47,6 +49,15 @@ begin
   v_nick := btrim(v_nick);
   -- no anonymous entries: a name is required, the old placeholder is refused
   if v_nick = '' or v_nick = 'Rudi-Fan' then raise exception 'no_name'; end if;
+  -- plausible: score = distance / 10 + bonus (js/game/update.js). Per zone (4000 distance) a run
+  -- earns at most 400 distance points + about 420 for near misses and smashed obstacles, and
+  -- meets at most about 170 treats worth up to 1000 each (sock 100 x combo 5 x zoom 2).
+  if p_score > 0 and (
+    coalesce(p_treats, 0) > (greatest(coalesce(p_zone, 0), 0) + 1) * 250 or
+    p_score > (greatest(coalesce(p_zone, 0), 0) + 1) * 1000 + greatest(coalesce(p_treats, 0), 0) * 1000
+  ) then
+    raise exception 'implausible';
+  end if;
   select * into v_row from public.rudi_scores where player = p_player;
   if found then
     if v_row.updated_at > now() - interval '3 seconds' then

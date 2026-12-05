@@ -89,7 +89,8 @@ async function lbCall(sc, zone, treats) {
       p_treats: treats,
     }),
   });
-  if (!r.ok) throw new Error(String(r.status));
+  // the database names the reason (e.g. "implausible"), see supabase/schema.sql
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).message || String(r.status));
   return Number(await r.json()) | 0;
 }
 /* unsent records are kept in rudiLbPend and retried on load / when back online */
@@ -111,8 +112,15 @@ async function lbSubmit(sc, zone, treats) {
     banner('Bestenliste', 'Neuer persönlicher Rekord eingetragen: ' + sc.toLocaleString('de-DE'));
     lbLoad();
   } catch (e) {
-    lbQueue(sc, zone, treats);
-    lbM.textContent = 'Dein Rekord wird nachgereicht, sobald die Verbindung wieder steht.';
+    if (e.message === 'implausible') {
+      // refused for good: never resend it
+      const p = store.get('rudiLbPend', null);
+      if (p && p.sc <= sc) store.set('rudiLbPend', null);
+      lbM.textContent = 'Dieser Rekord wurde von der Bestenliste nicht angenommen.';
+    } else {
+      lbQueue(sc, zone, treats);
+      lbM.textContent = 'Dein Rekord wird nachgereicht, sobald die Verbindung wieder steht.';
+    }
   }
   lbBusy = false;
   if (myBest >= sc) lbRetry();
