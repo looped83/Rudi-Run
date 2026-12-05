@@ -19,7 +19,7 @@ html{overscroll-behavior-y:none}
 body{margin:0;background:radial-gradient(1100px 520px at 50% -8%,#2c2f78,transparent 70%),var(--bg);touch-action:manipulation;color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 main{max-width:1240px;margin:0 auto;padding:clamp(10px,2.4vw,28px) max(3vw,10px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(3vw,10px,env(safe-area-inset-left))}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.below{max-width:980px;margin:0 auto}
+.below{max-width:var(--gw,980px);margin:0 auto}
 .cab{background:var(--case);border-radius:18px;padding:clamp(6px,1.6vw,16px);margin-inline:auto;box-shadow:0 0 0 3px #0c0d26 inset,0 18px 40px -18px #000,0 0 80px -20px rgba(240,127,29,.28)}
 .screen::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.09) 0 1px,transparent 1px 3px);box-shadow:inset 0 0 0 2px #0c0d26,inset 0 0 28px rgba(140,207,255,.12);border-radius:10px}
 .screen{position:relative;aspect-ratio:16/9;margin-inline:auto;border-radius:10px;overflow:hidden;background:#0c0d26;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
@@ -102,6 +102,7 @@ button.fc:disabled{cursor:default}.fc:disabled canvas{filter:brightness(.35) sat
 #lbL li b{font:400 11px "Press Start 2P",monospace;color:var(--mut)}
 
 #lbL li:nth-child(1) b{color:#ffd27a}#lbL li:nth-child(2) b{color:#d8dcf0}#lbL li:nth-child(3) b{color:#e0a06a}
+#lbL li.free{background:rgba(12,13,38,.45)}#lbL li.free .n{color:#9693c0;font-style:italic}
 #lbL li.me{box-shadow:inset 0 0 0 1px var(--win)}
 #lbL .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #lbL .z{color:var(--mut);font-size:13px;white-space:nowrap}
@@ -134,7 +135,7 @@ button.lnk:active{transform:none}
 <div class="keys" aria-hidden="true"><span><kbd class="w">Leertaste</kbd>springen</span><span><kbd>↓</kbd>ducken</span><span><kbd>P</kbd>Pause</span><span><kbd>M</kbd>Ton</span></div>
 </div>
 <div class="below" id="menu"><div class="mbar"><span>Rudi-Run</span><button type="button" class="ib" id="mClose" aria-label="Menü schließen"><svg viewBox="0 0 10 10" shape-rendering="crispEdges" fill="currentColor"><path d="M1 1h2v1h1v1h2V2h1V1h2v2H8v1H7v2h1v1h1v2H7V8H6V7H4v1H3v1H1V7h1V6h1V4H2V3H1z"/></svg></button></div>
-<section class="board" aria-labelledby="lbT"><div class="lbh"><h2 id="lbT">Bestenliste</h2><span id="lbS"></span></div>
+<section class="board" aria-labelledby="lbT"><div class="lbh"><h2 id="lbT">Top 10</h2><span id="lbS"></span></div>
 <ol id="lbL"><li class="empty">Bestenliste wird geladen …</li></ol>
 <p id="lbM"></p></section>
 <section class="sec" aria-labelledby="fitT"><div class="sh"><h2 id="fitT">Rudis Outfits</h2><span id="bank"></span></div><div class="fits" id="fits"></div><div class="prog"><div class="bar"><i id="pgB"></i></div><span id="pgT"></span></div></section>
@@ -582,8 +583,8 @@ function initGL(){try{
 function layout(){
  const port=innerHeight>innerWidth*1.1,cab=scr.parentNode,chrome=cab.offsetHeight-scr.offsetHeight,avail=innerHeight-chrome-cab.offsetTop-(innerWidth>600?20:0);
  let w=320,h=180;
- if(port){cab.style.maxWidth='';w=216;h=Math.round(Math.min(470,Math.max(300,w*avail/(scr.clientWidth||300))))}
- else cab.style.maxWidth=Math.max(280,avail*16/9)+cab.offsetWidth-scr.offsetWidth+'px';
+ if(port){cab.style.maxWidth='';document.documentElement.style.setProperty('--gw','none');w=216;h=Math.round(Math.min(470,Math.max(300,w*avail/(scr.clientWidth||300))))}
+ else{cab.style.maxWidth=Math.max(280,avail*16/9)+cab.offsetWidth-scr.offsetWidth+'px';document.documentElement.style.setProperty('--gw',cab.style.maxWidth)}
  if(w===W&&h===H)return;
  if(st==='run')pause();
  W=w;H=h;PORT=port;G=port?H-58:H-22;DX=port?22:34;maxSpd=port?200:235;
@@ -1231,10 +1232,11 @@ let myBest=Number(store.get('rudiLbBest',0))|0,lbBusy=false,nick=String(store.ge
 let PID=String(store.get('rudiPid','')||'');if(!/^[0-9a-f-]{36}$/.test(PID)){PID=crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));store.set('rudiPid',PID)}
 const lbL=$('lbL'),lbM=$('lbM'),lbS=$('lbS'),ZNM=['Kreuzberg','Spreeufer','Tempelhofer Feld','Alexanderplatz'];
 const cleanNick=v=>String(v||'').replace(/[^A-Za-z0-9ÄÖÜäöüß .\-_]/g,'').replace(/\s+/g,' ').trim().slice(0,14);
-function lbRender(rows){lbL.textContent='';if(!rows.length){const li=document.createElement('li');li.className='empty';li.textContent='Noch keine Einträge – lauf los und hol dir Platz 1!';lbL.append(li);return}
+function lbRender(rows){lbL.textContent='';
  const el=(t,c,v)=>{const e=document.createElement(t);e.className=c;e.textContent=v;return e};
  let mine=false;rows.forEach((v,i)=>{const nm=cleanNick(v.nick)||'Rudi-Fan',pts=(Number(v.best)|0).toLocaleString('de-DE'),me=!mine&&myBest>0&&(v.best|0)===myBest&&cleanNick(v.nick)===(nick||'Rudi-Fan');if(me)mine=true;
-  const li=el('li',me?'me':'','');li.append(el('b','',String(i+1)),el('span','n',nm),el('span','z',ZNM[((Number(v.zone)|0)%4+4)%4]),el('span','p',pts));lbL.append(li)})}
+  const li=el('li',me?'me':'','');li.append(el('b','',String(i+1)),el('span','n',nm),el('span','z',ZNM[((Number(v.zone)|0)%4+4)%4]),el('span','p',pts));lbL.append(li)});
+ for(let i=rows.length;i<10;i++){const li=el('li','free','');li.append(el('b','',String(i+1)),el('span','n',i?'noch frei':'noch frei – hol dir Platz 1!'));lbL.append(li)}}
 async function lbLoad(){try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),10000);const r=await fetch(SB+'rudi_scores?select=nick,best,zone&order=best.desc,updated_at.asc&limit=10',{headers:SBH,signal:ac.signal,cache:'no-store'});clearTimeout(t);if(!r.ok)throw 0;lbRender(await r.json());lbS.textContent='live'}catch(e){lbS.textContent='gerade nicht erreichbar'}}
 async function lbCall(sc,zone,treats){const r=await fetch(SB+'rpc/rudi_submit',{method:'POST',headers:SBH,body:JSON.stringify({p_player:PID,p_nick:nick||'Rudi-Fan',p_score:sc,p_zone:zone,p_treats:treats})});if(!r.ok)throw new Error(String(r.status));return Number(await r.json())|0}
 async function lbSubmit(sc,zone,treats){if(lbBusy||sc<=myBest)return;lbBusy=true;
