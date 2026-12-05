@@ -3,6 +3,12 @@
 Alle nennenswerten Änderungen an Rudi-Run. Versionen folgen [Semantic Versioning](https://semver.org/lang/de/):
 **Major** für grundlegende Umbauten, **Minor** für neue Inhalte und Features (Zonen, Outfits, Modi), **Patch** für Fehlerbehebungen und kleine Anpassungen.
 
+## [1.4.1] – 2026-12-05
+
+### Behoben
+
+- Level-Anzeige überlagerte Punktestand, Zonen-Balken, Power-up-Zeit, Rekord und Herzen; sie steht jetzt immer darunter
+
 ## [1.4.0] – 2026-12-05
 
 ### Neu

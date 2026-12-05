@@ -143,6 +143,14 @@ function banner(a, b, lvl) {
   zbT.textContent = a;
   zbS.textContent = b;
   zb.classList.toggle('lvl', !!lvl);
+  // keep the banner below the HUD (score, zone bar, record, hearts), whatever its layout
+  const top = scr.getBoundingClientRect().top;
+  let hb = 0;
+  for (const e of scr.querySelectorAll('.hud .l > *, .hud .r > *')) {
+    const r = e.getBoundingClientRect();
+    if (r.height) hb = Math.max(hb, r.bottom - top);
+  }
+  zb.style.top = Math.max(hb + 10, scr.clientHeight * 0.2) + 'px';
   zb.classList.remove('show');
   void zb.offsetWidth;
   zb.classList.add('show');
