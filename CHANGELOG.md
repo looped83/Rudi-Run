@@ -3,6 +3,20 @@
 Alle nennenswerten Änderungen an Rudi-Run. Versionen folgen [Semantic Versioning](https://semver.org/lang/de/):
 **Major** für grundlegende Umbauten, **Minor** für neue Inhalte und Features (Zonen, Outfits, Modi), **Patch** für Fehlerbehebungen und kleine Anpassungen.
 
+## [1.6.5] – 2026-12-05
+
+### Geändert
+
+- Level-Fortschritt: statt des kleinen Balkens unter den Punkten läuft jetzt eine dezente Linie mit Marker zwischen Punktestand und Menü
+- Einheitlicher Look: feste Stufen für Schriftgrößen, Abstände (4-px-Raster), Ecken-Radien und Farben. Outfit- und Power-up-Kacheln, Fortschrittsbalken, Rahmen und Nebentexte sehen überall gleich aus
+- Im Spiel sind Punkte-, Combo- und Rekord-Box gleich hoch
+- Startscreen: Rekord, Leckerlis und nächstes Outfit stehen bündig über den Missionen; der Text zum nächsten Outfit ist derselbe wie im Menü
+
+### Behoben
+
+- „COMBO“ und die Power-up-Zeit blieben nach einem Sturz auf dem Game-Over-Screen stehen
+- Das Level-Banner schien hinter der Pause durch
+
 ## [1.6.4] – 2026-12-05
 
 ### Geändert

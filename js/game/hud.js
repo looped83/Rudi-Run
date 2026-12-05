@@ -103,14 +103,14 @@ function renderFits() {
     pr = ni > 0 ? FITS[ni - 1][2] : 0;
   const pc = ni < 0 ? 100 : ((bank - pr) / (FITS[ni][2] - pr)) * 100;
   $('pgB').style.width = pc + '%';
-  $('pgT').textContent =
+  // the same words in the menu and on the start screen
+  const nx =
     ni < 0
-      ? 'Alle Outfits freigeschaltet!'
+      ? 'Alle Outfits freigeschaltet'
       : 'Noch ' + (FITS[ni][2] - bank) + ' Leckerlis bis ' + FART[FITS[ni][0]];
-  // start screen: treat account and the next outfit
+  $('pgT').textContent = nx;
   $('stK').textContent = bank;
-  $('stN').textContent =
-    ni < 0 ? 'Alle Outfits' : 'Noch ' + (FITS[ni][2] - bank) + ' bis ' + FART[FITS[ni][0]];
+  $('stN').textContent = nx;
   $('stP').style.transform = 'scaleX(' + pc / 100 + ')';
 }
 function puIcons() {
@@ -215,11 +215,11 @@ function renderMis() {
     .join('');
 }
 /* ---------- progress to the next zone ---------- */
-const zpN = $('zpN'),
+const zp = $('zp'),
   zpB = $('zpB');
 let zpP = -1;
+// new zone: the line starts over
 function zpName() {
-  zpN.textContent = '→ ' + ZN[(zIdx + 1) % NZ].k;
   zpP = -1;
   zpUpd();
 }
@@ -229,4 +229,5 @@ function zpUpd() {
   if (p === zpP) return;
   zpP = p;
   zpB.style.transform = 'scaleX(' + p / 100 + ')';
+  zp.style.setProperty('--f', p / 100);
 }
