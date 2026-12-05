@@ -82,9 +82,14 @@ $('fits').addEventListener('click', (e) => {
   hero();
   if (st !== 'run') draw();
 });
+const sleep = () => {
+  pause();
+  if (AC && AC.state === 'running') AC.suspend().catch(() => {});
+};
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) pause();
+  if (document.hidden) sleep();
 });
+addEventListener('pagehide', sleep);
 addEventListener('blur', pause);
 let rt = 0;
 addEventListener('resize', () => {

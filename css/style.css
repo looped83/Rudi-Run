@@ -704,6 +704,33 @@ button.fc:disabled {
     margin-top: 6px;
   }
 }
+/* phones in portrait: game fills the whole screen, HUD stays clear of notch and status bar */
+@media (pointer: coarse) and (orientation: portrait) {
+  main {
+    padding: 0;
+  }
+  .cab {
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .screen {
+    height: 100vh;
+    height: 100dvh;
+    aspect-ratio: auto !important;
+    border-radius: 0;
+  }
+  .screen::after {
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .hud {
+    top: max(8px, env(safe-area-inset-top));
+    left: max(10px, env(safe-area-inset-left));
+    right: max(10px, env(safe-area-inset-right));
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .below {
     transition: none !important;

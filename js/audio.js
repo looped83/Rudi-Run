@@ -32,6 +32,8 @@ function audioInit() {
     }
     return;
   }
+  // iOS: 'ambient' = game sounds, no lock-screen media player, other music keeps playing
+  if (navigator.audioSession) navigator.audioSession.type = 'ambient';
   try {
     AC = new (window.AudioContext || window.webkitAudioContext)();
   } catch (e) {
