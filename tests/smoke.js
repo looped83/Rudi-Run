@@ -21,6 +21,16 @@ const ROWS = [
   { id: 2, nick: 'René', score: 9800, zone: 2 },
 ];
 
+const SAVE = {
+  v: 1,
+  bank: 1234,
+  best: 5000,
+  bestD: 9000,
+  fit: 'muetze',
+  nick: 'Rudi',
+  pid: '11111111-2222-4333-8444-555555555555',
+};
+
 let failures = 0;
 const check = (ok, label) => {
   console.log(`${ok ? '✓' : '✗'} ${label}`);
@@ -36,7 +46,7 @@ const LOGGED = (fs
   .match(/^## \[([^\]]+)\]/m) || [])[1];
 check(VERSION === LOGGED, `version ${VERSION} matches CHANGELOG.md (${LOGGED})`);
 
-async function mockNetwork(page, posts) {
+async function mockNetwork(page, posts, saves = []) {
   await page.route('**/*', (route) => {
     const req = route.request();
     const url = new URL(req.url());
@@ -58,6 +68,18 @@ async function mockNetwork(page, posts) {
           body: JSON.stringify({ id: 100 + posts.length, rank: 3 }),
         });
       }
+      if (url.pathname.endsWith('rudi_save')) {
+        saves.push(req.postDataJSON());
+        return route.fulfill({ status: 200, headers: CORS, body: 'true' });
+      }
+      if (url.pathname.endsWith('rudi_load')) {
+        const ok = req.postDataJSON().p_code === 'ABCD2345';
+        return route.fulfill({
+          status: 200,
+          headers: CORS,
+          body: JSON.stringify(ok ? SAVE : null),
+        });
+      }
       return route.fulfill({ status: 200, headers: CORS, body: JSON.stringify(ROWS) });
     }
     return route.abort(); // no third-party requests expected
@@ -72,12 +94,13 @@ async function run(label, options) {
   const errors = [];
   const external = [];
   const posts = [];
+  const saves = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('request', (r) => {
     const h = new URL(r.url()).host;
     if (h !== 'rudi.test' && !h.endsWith('supabase.co')) external.push(h);
   });
-  await mockNetwork(page, posts);
+  await mockNetwork(page, posts, saves);
   await page.goto(`${HOST}/index.html`);
   await page.waitForTimeout(800);
 
@@ -176,6 +199,16 @@ async function run(label, options) {
     'Top-10 run is sent with the entered name and a run id',
   );
   check((await page.textContent('#nfN')) === 'René', 'saved name is shown');
+  await page.waitForTimeout(1800);
+  const sv = saves[saves.length - 1];
+  check(
+    !!sv && /^[A-Z2-9]{8}$/.test(sv.p_code) && sv.p_data.nick === 'René' && sv.p_data.best > 0,
+    'progress is backed up under the save code',
+  );
+  check(
+    (await page.textContent('#svC')) === 'RUDI-' + sv.p_code.slice(0, 4) + '-' + sv.p_code.slice(4),
+    'save code is shown in the menu',
+  );
 
   if (mobile) {
     const gap = await page.evaluate(() => {
@@ -232,6 +265,22 @@ async function run(label, options) {
   check(
     !(await calm()) && (await page.isChecked('input[name=calm][value="0"]')),
     'calm setting is kept',
+  );
+
+  // restore from a code (dialog confirmed), then the page reloads with the saved progress
+  page.once('dialog', (d) => d.accept());
+  await page.evaluate(() => {
+    document.getElementById('svI').value = 'rudi-abcd-2345';
+    document.getElementById('svF').requestSubmit();
+  });
+  await page.waitForLoadState('load');
+  await page.waitForTimeout(800);
+  check(
+    (await page.textContent('#stK')) === '1234' &&
+      (await page.evaluate(
+        () => PID === '11111111-2222-4333-8444-555555555555' && nick === 'Rudi',
+      )),
+    'save code restores treats, player id and name',
   );
 
   check(external.length === 0, `no third-party requests ${external.join(', ')}`);

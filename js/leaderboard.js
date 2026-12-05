@@ -142,6 +142,7 @@ async function lbRetry() {
       if (res && res.rank > 0) {
         mine.add(Number(res.id));
         store.set('rudiMine', [...mine].slice(-30));
+        cloudSave();
         banner(
           'Bestenliste',
           'Platz ' + res.rank + ' mit ' + p.sc.toLocaleString('de-DE') + ' Punkten',
@@ -199,6 +200,7 @@ nf.addEventListener('submit', (e) => {
   if (v) {
     nick = v;
     store.set('rudiNick', v);
+    cloudSave();
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   }
   nfDone();

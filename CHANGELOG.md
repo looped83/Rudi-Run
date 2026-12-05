@@ -3,6 +3,12 @@
 Alle nennenswerten Änderungen an Rudi Runs. Versionen folgen [Semantic Versioning](https://semver.org/lang/de/):
 **Major** für grundlegende Umbauten, **Minor** für neue Inhalte und Features (Zonen, Outfits, Modi), **Patch** für Fehlerbehebungen und kleine Anpassungen.
 
+## [1.8.0] – 2026-12-05
+
+### Neu
+
+- Spielstand-Code: Leckerlis, Rekord, Outfits, Missionen und Name werden automatisch gesichert. Mit dem Code aus dem Menü („Spielstand“) holst du deinen Stand nach dem Neuinstallieren oder auf einem anderen Gerät zurück, inklusive deiner Einträge in der Bestenliste
+
 ## [1.7.1] – 2026-12-05
 
 ### Behoben

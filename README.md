@@ -24,6 +24,7 @@ Ein Pixel-Endless-Runner durch Berlin: Rudi springt durch zehn Zonen: von Kreuzb
 | `js/game/draw.js` | Zeichnen: Hintergrund, Licht, Schatten, Items, `draw()` |
 | `js/game/flow.js` | Spielschleife, Leerlauf-Rendering, Start, Game Over, Pause |
 | `js/leaderboard.js` | Supabase-Bestenliste, Offline-Warteschlange, Namensabfrage |
+| `js/save.js` | Spielstand-Sicherung in Supabase unter einem privaten Code, Wiederherstellen per Code |
 | `js/ui.js` | Eingaben, Einstellungen, Mobile-Menü, Resize, Start, Service-Worker-Registrierung |
 | `sw.js` | Service Worker: offline spielbar, schnelle Wiederholungsbesuche |
 | `og-image.jpg`, `icon-*.png` | Vorschaubild für geteilte Links; App-Icons als Paar „Nacht“ (`icon-*.png`, Standard) und „Tag“ (`icon-light-*.png`), je mit Maskable-Variante für Android |
@@ -80,6 +81,7 @@ Die automatischen Prüfungen schlagen fehl, wenn `VERSION` und der oberste Chang
 - **Wettkampf:** Jeder Lauf, der beim Einsenden in die Top 10 kommt, wird ein eigener Eintrag und bleibt stehen. Ein Spieler kann mehrere Plätze belegen; ein Eintrag behält den Namen, unter dem er erzielt wurde.
 - **Schema:** `supabase/schema.sql` einmal im SQL-Editor eines Supabase-Projekts ausführen.
 - **Verbindung:** URL und Publishable Key stehen in `js/leaderboard.js`. Der Key ist öffentlich gedacht, die Datenbank erlaubt nur Lesen und die RPCs (`rudi_run`, dazu `rudi_submit` und `rudi_best` für ältere App-Versionen).
+- **Spielstand-Code:** Leckerlis, Rekorde, Outfit, Missionen und Name werden nach jeder Runde unter einem zufälligen Code (`RUDI-XXXX-XXXX`) gesichert (`rudi_save`). Gespeichert wird nur ein SHA-256-Hash des Codes; `rudi_load` gibt den Stand samt Spieler-ID nur gegen den Code heraus.
 - **Einträge entfernen:** im Supabase-SQL-Editor, z. B. `delete from rudi_runs where nick = '…';`
 
 ## Datenschutz
