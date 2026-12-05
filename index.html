@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-visual">
+<link rel="icon" href="icon-192.png" type="image/png">
 <meta name="theme-color" content="#14163a">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Rudi-Run">
@@ -567,8 +568,9 @@ function initGL(){try{
  function resize(w,h){gc.width=w;gc.height=h;cw=w;ch=h;const h2=[Math.max(1,w>>1),Math.max(1,h>>1)],q=[Math.max(1,w>>2),Math.max(1,h>>2)];
   F={d1:fbo(...h2),d2:fbo(...h2),b1:fbo(...q),b2:fbo(...q),w1:fbo(...q),w2:fbo(...q)}}
  function pass(pr,out,tex,uni){gl.useProgram(pr);gl.bindFramebuffer(gl.FRAMEBUFFER,out?out.f:null);gl.viewport(0,0,out?out.w:cw,out?out.h:ch);
-  let u=0;for(const k in tex){gl.activeTexture(gl.TEXTURE0+u);gl.bindTexture(gl.TEXTURE_2D,tex[k]);gl.uniform1i(gl.getUniformLocation(pr,k),u);u++}
-  for(const k in uni){const v=uni[k],l=gl.getUniformLocation(pr,k);if(typeof v==='number')gl.uniform1f(l,v);else if(v.length===2)gl.uniform2fv(l,v);else if(v.length===3)gl.uniform3fv(l,v);else gl.uniform4fv(l,v)}gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
+  const U=pr.u||(pr.u={}),loc=k=>k in U?U[k]:(U[k]=gl.getUniformLocation(pr,k));
+  let u=0;for(const k in tex){gl.activeTexture(gl.TEXTURE0+u);gl.bindTexture(gl.TEXTURE_2D,tex[k]);gl.uniform1i(loc(k),u);u++}
+  for(const k in uni){const v=uni[k],l=loc(k);if(typeof v==='number')gl.uniform1f(l,v);else if(v.length===2)gl.uniform2fv(l,v);else if(v.length===3)gl.uniform3fv(l,v);else gl.uniform4fv(l,v)}gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
  const TINT=[[1,.35,.6],[.35,.5,1],[.5,.6,1],[1,.6,.25]];
  function render(){if(!cw)return;gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,srcT);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,cv);
   pass(P.copy,F.d1,{t:srcT},{});pass(P.bright,F.b1,{t:F.d1.t},{th:.62-night*.08});
@@ -950,7 +952,8 @@ function renderFits(){const el=$('fits');
  $('pgB').style.width=(ni<0?100:(bank-pr)/(FITS[ni][2]-pr)*100)+'%';$('pgT').textContent=ni<0?'Alle Outfits freigeschaltet!':'Noch '+(FITS[ni][2]-bank)+' Leckerlis bis '+FART[FITS[ni][0]]}
 function puIcons(){const m=x,ot=t;t=0;document.querySelectorAll('canvas[data-k]').forEach(c=>{const g=c.getContext('2d');g.setTransform(3,0,0,3,0,0);g.imageSmoothingEnabled=false;x=g;drawItem({x:4,y:4-G,k:c.dataset.k})});x=m;t=ot}
 let ht=0;function hero(){const hc=$('hero'),hg=hc.getContext('2d'),m=x;hg.setTransform(2,0,0,2,0,0);hg.clearRect(0,0,32,30);x=hg;const ot=t;t=ht;rudi(7,29,'sit',0);t=ot;x=m}
-setInterval(()=>{if(ov.hidden||document.hidden)return;ht+=.1;hero();if(st==='start'){t=ht;draw()}else if(st==='over'){t+=.1;draw()}},100);
+let scrVis=true;if(window.IntersectionObserver)new IntersectionObserver(e=>{scrVis=e[0].isIntersecting}).observe(scr);
+setInterval(()=>{if(ov.hidden||document.hidden||!scrVis||document.body.classList.contains('mo'))return;ht+=.1;hero();if(st==='start'){t=ht;draw()}else if(st==='over'){t+=.1;draw()}},100);
 const HEART=(on)=>'<svg viewBox="0 0 7 6" shape-rendering="crispEdges"><path fill="#0c0d26" d="M0 1h1V0h2v1h1V0h2v1h1v2H6v1H5v1H4v1H3V5H2V4H1V3H0z"/><path fill="'+(on?'#ff4a5a':'#3a3d6a')+'" d="M1 1h2v1h1V1h2v2H5v1H4v1H3V4H2V3H1z"/>'+(on?'<path fill="#ffb0b8" d="M1 1h1v1H1z"/>':'')+'</svg>';
 let lives=3;function renderLives(hit){const lv=$('lv');lv.innerHTML=[0,1,2].map(i=>HEART(i<lives)).join('');if(hit){lv.classList.remove('hit');void lv.offsetWidth;lv.classList.add('hit')}}
 function hurt(o){lives--;if(snowAcc>.2)shakeR=.6;renderLives(1);combo=0;comboT=0;if(lives<=0){over();return true}
@@ -1006,10 +1009,11 @@ function playStep(i,tt){const sg=SONG[zIdx%4],bar=(i>>3)%8,e=i%8,dur=60/sg.bpm/2
  if(sg.snare&&e%4===2)noise(.12,.22,1800,tt,musicG,'bandpass');
  noise(.03,.06,7000,tt,musicG);if(sg.bells){noise(.05,.07,8500,tt+dur/2,musicG);if(e%2===0)tone(2637,.06,'triangle',.03,null,tt,musicG)}}
 function sched(){if(!AC||AC.state!=='running')return;if(nextNote<AC.currentTime)nextNote=AC.currentTime+.05;while(nextNote<AC.currentTime+.2){playStep(step,nextNote);nextNote+=60/SONG[zIdx%4].bpm/2;step++}}
-function musicStart(){if(!AC||seqT)return;nextNote=AC.currentTime+.08;seqT=setInterval(sched,40);sched()}
+function musicStart(){if(!AC||seqT||muted||!musicOn)return;nextNote=AC.currentTime+.08;seqT=setInterval(sched,40);sched()}
 function musicStop(){clearInterval(seqT);seqT=0}
 function sndUI(){const a=$('tS'),b=$('tM');a.setAttribute('aria-pressed',!muted);a.setAttribute('aria-label',muted?'Sound einschalten':'Sound ausschalten');b.setAttribute('aria-pressed',musicOn);b.setAttribute('aria-label',musicOn?'Musik ausschalten':'Musik einschalten');b.disabled=muted;
- if(AC){master.gain.setTargetAtTime(muted?0:.7,AC.currentTime,.03);musicG.gain.setTargetAtTime(musicOn?.2:0,AC.currentTime,.03)}}
+ if(AC){master.gain.setTargetAtTime(muted?0:.7,AC.currentTime,.03);musicG.gain.setTargetAtTime(musicOn?.2:0,AC.currentTime,.03)}
+ if(st==='run'){if(muted||!musicOn)musicStop();else musicStart()}}
 
 /* ---------- state ---------- */
 let st='start',t=0,spd=120,dist=0,score=0,bonus=0,shown='',dog={h:0,vy:0,air:false,dbl:false},obs=[],items=[],parts=[],pops=[],cars=[],tr={x:600},boat={x:40},plane={x:400,y:30},shoot=null;
@@ -1222,7 +1226,8 @@ function draw(){const off=dist;x.setTransform(S,0,0,S,0,0);x.imageSmoothingEnabl
 }
 
 /* ---------- flow ---------- */
-function loop(ts){const dt=Math.max(0,Math.min(.033,(ts-last)/1000));last=ts;if(st!=='run'&&st!=='dying')return;update(dt);if(st==='run'||st==='dying'){draw();raf=requestAnimationFrame(loop)}}
+const MIN_FRAME=10.5;
+function loop(ts){if(st!=='run'&&st!=='dying')return;raf=requestAnimationFrame(loop);if(ts-last<MIN_FRAME)return;const dt=Math.max(0,Math.min(.033,(ts-last)/1000));last=ts;update(dt);if(st==='run'||st==='dying')draw()}
 function run(){st=scr.dataset.st='run';ov.hidden=true;last=performance.now();raf=requestAnimationFrame(loop);musicStart()}
 function start(){for(let i=0;i<3;i++)if(mDone[act[i]]){const pool=MK.filter(k=>!act.includes(k));act[i]=pool[rnd()*pool.length|0]}store.set('rudiMis',act);reset();step=0;zone(0);mkWalkers();run();sfx('start');const Z=ZN[0];banner(Z.n,Z.s)}
 function over(){st='dying';dieT=0;dieA=0;dieX=0;dog.vy=-240;dog.air=true;musicStop();sfx('hit');shake=6;flash=.35;for(let i=0;i<14;i++)parts.push({x:DX+18,y:dog.h-10,vx:spd*.5+Math.cos(i*.45)*70,vy:Math.sin(i*.45)*70-30,life:.6,c:i%2?'#ffd27a':'#fff'})}
@@ -1231,7 +1236,7 @@ const SB='https://jdjnncjrrreseqxyvyrp.supabase.co/rest/v1/',SBK='sb_publishable
 let myBest=Number(store.get('rudiLbBest',0))|0,lbBusy=false,nick=String(store.get('rudiNick','')||'').slice(0,14);
 let PID=String(store.get('rudiPid','')||'');if(!/^[0-9a-f-]{36}$/.test(PID)){PID=crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));store.set('rudiPid',PID)}
 const lbL=$('lbL'),lbM=$('lbM'),lbS=$('lbS'),ZNM=['Kreuzberg','Spreeufer','Tempelhofer Feld','Alexanderplatz'];
-const cleanNick=v=>String(v||'').replace(/[^A-Za-z0-9ÄÖÜäöüß .\-_]/g,'').replace(/\s+/g,' ').trim().slice(0,14);
+const cleanNick=v=>String(v||'').replace(/[^\p{L}\p{N} .\-_]/gu,'').replace(/\s+/g,' ').trim().slice(0,14);
 function lbRender(rows){lbL.textContent='';
  const el=(t,c,v)=>{const e=document.createElement(t);e.className=c;e.textContent=v;return e};
  let mine=false;rows.forEach((v,i)=>{const nm=cleanNick(v.nick)||'Rudi-Fan',pts=(Number(v.best)|0).toLocaleString('de-DE'),me=!mine&&myBest>0&&(v.best|0)===myBest&&cleanNick(v.nick)===(nick||'Rudi-Fan');if(me)mine=true;
@@ -1239,10 +1244,17 @@ function lbRender(rows){lbL.textContent='';
  for(let i=rows.length;i<10;i++){const li=el('li','free','');li.append(el('b','',String(i+1)),el('span','n',i?'noch frei':'noch frei – hol dir Platz 1!'));lbL.append(li)}}
 async function lbLoad(){try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),10000);const r=await fetch(SB+'rudi_scores?select=nick,best,zone&order=best.desc,updated_at.asc&limit=10',{headers:SBH,signal:ac.signal,cache:'no-store'});clearTimeout(t);if(!r.ok)throw 0;lbRender(await r.json());lbS.textContent='live'}catch(e){lbS.textContent='gerade nicht erreichbar'}}
 async function lbCall(sc,zone,treats){const r=await fetch(SB+'rpc/rudi_submit',{method:'POST',headers:SBH,body:JSON.stringify({p_player:PID,p_nick:nick||'Rudi-Fan',p_score:sc,p_zone:zone,p_treats:treats})});if(!r.ok)throw new Error(String(r.status));return Number(await r.json())|0}
-async function lbSubmit(sc,zone,treats){if(lbBusy||sc<=myBest)return;lbBusy=true;
- try{myBest=await lbCall(sc,zone,treats);store.set('rudiLbBest',myBest);banner('Bestenliste','Neuer persönlicher Rekord eingetragen: '+sc.toLocaleString('de-DE'));lbLoad()}
- catch(e){lbM.textContent='Dein Score konnte gerade nicht gespeichert werden ('+e.message+'). Versuch es nach der nächsten Runde noch einmal.'}
- lbBusy=false}
+/* unsent records are kept in rudiLbPend and retried on load / when back online */
+function lbQueue(sc,zone,treats){const p=store.get('rudiLbPend',null);if(!p||p.sc<sc)store.set('rudiLbPend',{sc,zone,treats})}
+async function lbSubmit(sc,zone,treats){if(sc<=myBest)return;if(lbBusy)return lbQueue(sc,zone,treats);lbBusy=true;
+ try{myBest=await lbCall(sc,zone,treats);store.set('rudiLbBest',myBest);const p=store.get('rudiLbPend',null);if(p&&p.sc<=myBest)store.set('rudiLbPend',null);lbM.textContent='';banner('Bestenliste','Neuer persönlicher Rekord eingetragen: '+sc.toLocaleString('de-DE'));lbLoad()}
+ catch(e){lbQueue(sc,zone,treats);lbM.textContent='Dein Rekord wird nachgereicht, sobald die Verbindung wieder steht.'}
+ lbBusy=false;if(myBest>=sc)lbRetry()}
+function lbRetry(){const p=store.get('rudiLbPend',null);if(p&&(Number(p.sc)|0)<=myBest){store.set('rudiLbPend',null);return}if(p&&!lbBusy&&navigator.onLine!==false)lbSubmit(Number(p.sc)|0,Number(p.zone)|0,Number(p.treats)|0)}
+/* align the local best with the server (e.g. after an entry was removed), then resend pending records */
+async function lbSync(){if(myBest>0)try{const r=await fetch(SB+'rpc/rudi_best',{method:'POST',headers:SBH,body:JSON.stringify({p_player:PID})});if(r.ok){const b=Number(await r.json())|0;if(b<myBest){myBest=b;store.set('rudiLbBest',b)}}}catch(e){}
+ lbRetry()}
+addEventListener('online',lbRetry);
 /* name prompt in game-over overlay: pend = record waiting for a name */
 const nf=$('nf'),nfI=$('nfI'),nfS=$('nfS'),nfC=$('nfC'),nfN=$('nfN'),ovMh=$('ovMh');let pend=null;
 function nfShow(){nfI.value=nick;nfS.textContent=pend?'Überspringen':'Abbrechen';nf.hidden=false;nfC.hidden=ovMh.hidden=ovM.hidden=ovC.hidden=true;if(matchMedia('(pointer:fine)').matches)nfI.focus({preventScroll:true})}
@@ -1252,10 +1264,10 @@ for(const el of [nf,nfC])el.addEventListener('pointerdown',e=>e.stopPropagation(
 nf.addEventListener('submit',async e=>{e.preventDefault();const v=cleanNick(nfI.value),ch=!!v&&v!==nick;
  if(v){nick=v;store.set('rudiNick',v);if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}
  const rename=ch&&!pend&&myBest>0;nfDone();
- if(rename&&!lbBusy){lbBusy=true;try{await lbCall(0,0,0);lbM.textContent='';lbLoad()}catch(er){lbM.textContent='Name konnte gerade nicht geändert werden – versuch es gleich nochmal.'}lbBusy=false}});
+ if(rename&&!lbBusy){lbBusy=true;for(let k=0;k<2;k++){try{await lbCall(0,0,0);lbM.textContent='';lbLoad();break}catch(er){if(k)lbM.textContent='Name konnte gerade nicht geändert werden – versuch es gleich nochmal.';else await new Promise(f=>setTimeout(f,3200))}}lbBusy=false}});
 nfS.addEventListener('click',nfDone);
 $('nfE').addEventListener('click',nfShow);
-lbS.textContent='lädt …';lbLoad();document.addEventListener('visibilitychange',()=>{if(!document.hidden)lbLoad()});
+lbS.textContent='lädt …';lbLoad();lbSync();document.addEventListener('visibilitychange',()=>{if(!document.hidden)lbLoad()});
 function finish(){st=scr.dataset.st='over';cancelAnimationFrame(raf);draw();const rec=score>best;if(score>myBest&&!nick)pend={sc:score,zone:R.zone|0,treats:R.treats|0};else lbSubmit(score,R.zone|0,R.treats|0);
  if(rec){best=score;store.set('rudiBest',best);hi.textContent='REKORD '+best}
  bank+=R.treats+mReward;store.set('rudiBank',bank);renderFits();
@@ -1263,7 +1275,7 @@ function finish(){st=scr.dataset.st='over';cancelAnimationFrame(raf);draw();cons
  ovP.textContent=score+' Punkte · '+R.treats+' Leckerlis'+(socks?' · '+socks+' Socke'+(socks>1?'n':'')+' geklaut':'')+' · bis '+ZN[zIdx%4].n+(mReward?' · +'+mReward+' Missionsbonus':'');
  renderMis();const done=act.filter(id=>mDone[id]);for(let i=0;i<3;i++)if(mDone[act[i]]){const pool=MK.filter(k=>!act.includes(k));act[i]=pool[rnd()*pool.length|0]}store.set('rudiMis',act);mDone={};done.forEach(id=>mDone[id]=0);
  ovC.textContent='Tippen für neue Runde';ov.hidden=false;lock=performance.now()+500;if(pend)nfShow();else nfDone()}
-function pause(){if(st!=='run')return;st=scr.dataset.st='pause';cancelAnimationFrame(raf);musicStop();draw();nf.hidden=nfC.hidden=true;ovT.textContent='Pause';ovP.textContent='Rudi schnüffelt kurz an einer Laterne.';renderMis();ovC.textContent='Tippen zum Weiterspielen';ov.hidden=false}
+function pause(){if(st!=='run')return;st=scr.dataset.st='pause';cancelAnimationFrame(raf);musicStop();if(AC&&AC.state==='running')AC.suspend().catch(()=>{});draw();nf.hidden=nfC.hidden=true;ovT.textContent='Pause';ovP.textContent='Rudi schnüffelt kurz an einer Laterne.';renderMis();ovC.textContent='Tippen zum Weiterspielen';ov.hidden=false}
 function press(){audioInit();if(st==='dying'||!nf.hidden)return;if(st==='pause')return run();if(st!=='run'){if(performance.now()<lock)return;return start()}jq=.12;held=true}
 
 const bJ=$('bJ'),bD=$('bD');
@@ -1272,7 +1284,7 @@ bJ.addEventListener('pointerdown',e=>{e.preventDefault();press()});
 bD.addEventListener('pointerdown',e=>{e.preventDefault();if(st!=='run')press();else tDuck=true});
 const up=()=>{held=false;tDuck=false};
 addEventListener('pointerup',up);addEventListener('pointercancel',up);
-addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;if(isMo()){if(e.code==='Escape')menuSet(false);return}if(['Space','ArrowUp','KeyW'].includes(e.code)){e.preventDefault();if(!e.repeat)press()}
+addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;if(isMo()){if(e.code==='Escape')menuSet(false);return}if(!scrVis&&st!=='run')return;if(['Space','ArrowUp','KeyW'].includes(e.code)){e.preventDefault();if(!e.repeat)press()}
  else if(['ArrowDown','KeyS'].includes(e.code)){e.preventDefault();if(st==='run')kDuck=true}
  else if(e.code==='KeyM'){muted=!muted;store.set('rudiMute',muted);sndUI()}
  else if(e.code==='KeyP'||e.code==='Escape')pause()});
@@ -1280,7 +1292,8 @@ addEventListener('keyup',e=>{if(e.target&&e.target.tagName==='INPUT')return;if([
 for(const ev of ['pointerup','touchend','click','keydown'])document.addEventListener(ev,audioInit,{capture:true,passive:true});
 document.querySelector('.hb').addEventListener('pointerdown',e=>e.stopPropagation());
 const tMenu=$('tMenu'),isMo=()=>document.body.classList.contains('mo');
-function menuSet(o){document.body.classList.toggle('mo',o);tMenu.setAttribute('aria-expanded',o);if(o){pause();lbLoad();$('mClose').focus({preventScroll:true})}else tMenu.focus({preventScroll:true})}
+const menuEl=$('menu'),cabEl=document.querySelector('.cab');
+function menuSet(o){document.body.classList.toggle('mo',o);tMenu.setAttribute('aria-expanded',o);cabEl.inert=o;if(o){menuEl.setAttribute('role','dialog');menuEl.setAttribute('aria-modal','true');menuEl.setAttribute('aria-label','Menü')}else['role','aria-modal','aria-label'].forEach(a=>menuEl.removeAttribute(a));if(o){pause();lbLoad();$('mClose').focus({preventScroll:true})}else tMenu.focus({preventScroll:true})}
 tMenu.addEventListener('click',()=>menuSet(true));$('mClose').addEventListener('click',()=>menuSet(false));
 $('tP').addEventListener('click',()=>{if(st==='run')pause();else if(st==='pause'){audioInit();run()}});
 $('tS').addEventListener('click',()=>{audioInit();muted=!muted;store.set('rudiMute',muted);sndUI()});
