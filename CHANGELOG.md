@@ -3,6 +3,21 @@
 Alle nennenswerten Änderungen an Rudi-Run. Versionen folgen [Semantic Versioning](https://semver.org/lang/de/):
 **Major** für grundlegende Umbauten, **Minor** für neue Inhalte und Features (Zonen, Outfits, Modi), **Patch** für Fehlerbehebungen und kleine Anpassungen.
 
+## [1.5.0] – 2026-12-05
+
+### Neu
+
+- Start ohne Unterbrechung: „Los geht's“ macht aus dem Lauf im Hintergrund direkt die Runde. Rudi, Kulisse und Passanten laufen einfach weiter, das Menü blendet aus, Punkte, Herzen und Level-Anzeige blenden ein
+- Hindernisse, die beim Start schon auf Rudi zukommen, springt er noch selbst (höchstens 2 Sekunden); sie kosten nie ein Leben. Das erste eigene Hindernis ist mindestens 2 Sekunden entfernt
+
+### Geändert
+
+- Handy und Tablet: Ton und Musik sitzen jetzt im Burger-Menü oben neben dem Schließen-Knopf, der Pause-Knopf unten rechts in der Ecke (in Daumennähe); oben im Spiel bleibt nur das Menü. Am Desktop (ohne Burger-Menü) bleibt alles oben rechts
+
+### Behoben
+
+- Level-Anzeige überlagerte Punktestand, Zonen-Balken, Power-up-Zeit, Rekord und Herzen; sie steht jetzt immer darunter
+
 ## [1.4.0] – 2026-12-05
 
 ### Neu

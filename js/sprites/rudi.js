@@ -430,8 +430,8 @@ function animRudi(dt, st) {
     if (hh !== lastHalf) {
       lastHalf = hh;
       prints.push(
-        { wx: dist + DX + (hh ? 16.5 : 5), r: hh ? 0 : 1 },
-        { wx: dist + DX + (hh ? 14.5 : 3.5), r: hh ? 1 : 0 },
+        { wx: dist + dOff + DX + (hh ? 16.5 : 5), r: hh ? 0 : 1 },
+        { wx: dist + dOff + DX + (hh ? 14.5 : 3.5), r: hh ? 1 : 0 },
       );
       if (prints.length > 40) prints.splice(0, prints.length - 40);
     }

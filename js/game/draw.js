@@ -275,7 +275,7 @@ function drawItem(b) {
   }
 }
 function draw() {
-  const off = dist;
+  const off = dist + dOff;
   x.setTransform(S, 0, 0, S, 0, 0);
   x.imageSmoothingEnabled = false;
   {
@@ -358,7 +358,7 @@ function draw() {
     x.drawImage(bufC, 0, 0, W, H);
     x.globalAlpha = 1;
   } else drawBG(cz, off);
-  night = Math.min(1, dist / 16000);
+  night = Math.min(1, (dist + dOff) / 16000);
   if (night > 0) {
     const Z = ZC[cz];
     x.globalCompositeOperation = 'multiply';
@@ -445,7 +445,7 @@ function draw() {
   x.globalAlpha = 1;
   x.globalCompositeOperation = 'source-over';
   LXc = lampXs(off);
-  night = Math.min(1, dist / 16000);
+  night = Math.min(1, (dist + dOff) / 16000);
   for (const p of prints) {
     const sx = hp(p.wx - off);
     if (sx < -4 || sx > W) continue;
@@ -459,7 +459,7 @@ function draw() {
   drawGPig();
   const LX = lampXs(off);
   LXc = LX;
-  night = Math.min(1, dist / 16000);
+  night = Math.min(1, (dist + dOff) / 16000);
   for (const o of obs)
     if (!OB[o.k].fly && !o.flee) {
       const w = OB[o.k].mw + 8;
