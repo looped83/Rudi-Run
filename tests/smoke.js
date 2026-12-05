@@ -107,6 +107,11 @@ async function run(label, options) {
   check((await page.textContent('#nfN')) === 'René', 'saved name is shown');
 
   if (mobile) {
+    const gap = await page.evaluate(() => {
+      const r = document.getElementById('screen').getBoundingClientRect();
+      return Math.max(r.left, r.top, innerWidth - r.right, innerHeight - r.bottom);
+    });
+    check(gap < 1, `game fills the whole screen, no margins (${gap}px)`);
     await page.tap('#tMenu');
     await page.waitForTimeout(400);
     check(await page.evaluate(() => document.body.classList.contains('mo')), 'burger menu opens');
@@ -175,6 +180,7 @@ async function offline() {
 (async () => {
   await run('Desktop 1280×800', { viewport: { width: 1280, height: 800 } });
   await run('iPhone 13', { ...devices['iPhone 13'] });
+  await run('Pixel 7 landscape', { ...devices['Pixel 7 landscape'] });
   await offline();
   console.log(failures ? `\n${failures} check(s) failed` : '\nAll checks passed');
   process.exit(failures ? 1 : 0);
