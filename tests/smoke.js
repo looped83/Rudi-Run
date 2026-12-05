@@ -27,6 +27,15 @@ const check = (ok, label) => {
   if (!ok) failures++;
 };
 
+// release version: js/core.js and the newest CHANGELOG.md entry must match
+const VERSION = fs
+  .readFileSync(path.join(ROOT, 'js/core.js'), 'utf8')
+  .match(/const VERSION = '([^']+)'/)[1];
+const LOGGED = (fs
+  .readFileSync(path.join(ROOT, 'CHANGELOG.md'), 'utf8')
+  .match(/^## \[([^\]]+)\]/m) || [])[1];
+check(VERSION === LOGGED, `version ${VERSION} matches CHANGELOG.md (${LOGGED})`);
+
 async function mockNetwork(page, posts) {
   await page.route('**/*', (route) => {
     const req = route.request();
@@ -81,6 +90,10 @@ async function run(label, options) {
   check(
     await page.evaluate(() => document.fonts.check('8px "Press Start 2P"')),
     'self-hosted pixel font loaded',
+  );
+  check(
+    (await page.textContent('#ver')) === 'Rudi-Run ' + VERSION,
+    `version ${VERSION} shown in the menu`,
   );
 
   // start a round and let Rudi run into the first obstacle

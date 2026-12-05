@@ -63,6 +63,18 @@ GitHub Pages veröffentlicht den Branch `main` (Root-Verzeichnis). Änderungen l
 
 **Service Worker:** Das Spiel kommt beim Wiederbesuch sofort aus dem Cache und wird im Hintergrund aktualisiert (stale-while-revalidate). Ein neues Release sehen wiederkehrende Spieler deshalb ab dem zweiten Aufruf nach dem Deployment. Es muss keine Version hochgezählt werden; neue Dateien aus `index.html` werden automatisch mitgecacht. Der SW ist nur unter `https` aktiv, nicht auf dem lokalen Dev-Server. `CACHE` in `sw.js` nur erhöhen, wenn man alles Gecachte verwerfen will.
 
+## Versionierung
+
+Rudi-Run folgt [Semantic Versioning](https://semver.org/lang/de/). Die Version steht in `js/core.js` (`VERSION`) und wird im Menü unter „Datenschutz“ angezeigt. So sieht man auch, ob ein Gerät noch eine ältere Version aus dem Cache zeigt.
+
+Für ein Release:
+
+1. `VERSION` in `js/core.js` erhöhen: Patch für Fehlerbehebungen, Minor für neue Inhalte und Features, Major für grundlegende Umbauten.
+2. In `CHANGELOG.md` einen Abschnitt `## [x.y.z] – JJJJ-MM-TT` oben ergänzen.
+3. Nach dem Merge auf GitHub ein Release mit dem Tag `vx.y.z` anlegen.
+
+Die automatischen Prüfungen schlagen fehl, wenn `VERSION` und der oberste Changelog-Eintrag nicht übereinstimmen.
+
 ## Bestenliste (Supabase)
 
 - **Schema:** `supabase/schema.sql` einmal im SQL-Editor eines Supabase-Projekts ausführen.

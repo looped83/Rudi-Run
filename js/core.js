@@ -10,6 +10,8 @@
  *   G      ground line (y)        DX  Rudi's x position               t     game time in s
  *   st     flow state: start | run | dying | over | pause            scr   #screen element
  */
+// release version (SemVer); bump together with CHANGELOG.md, the checks compare both
+const VERSION = '1.0.0';
 const $ = (id) => document.getElementById(id);
 const cv = $('c'),
   main = cv.getContext('2d'),
