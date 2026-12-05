@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14163a">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Rudi-Run">
 <title>Rudi-Run</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600&family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -10,33 +13,38 @@
    PICTURE: das Spielfeld – Rudi rennt durch vier Berliner Kieze: U1, Spree, Tempelhofer Feld, Alex
    COLOUR and TYPE: Nachtblau, BSR-Orange, Fensterlicht-Gelb; Press Start 2P + DM Sans
    LAYOUT: kleiner Titel, Automat mit Spielfeld (hochkant oder quer), drei Knöpfe, Outfits darunter */
-:root{color-scheme:dark;--bg:#14163a;--ink:#f3eee6;--mut:#aeabd0;--acc:#f07f1d;--win:#ffd27a;--sky:#8ccfff;--case:#23265c}
+:root{color-scheme:dark;--sh:0 0 2px #0c0d26,0 0 6px #0c0d26,1px 1px 0 #0c0d26;--mut2:#d4d1ef;--bg:#14163a;--ink:#f3eee6;--mut:#aeabd0;--acc:#f07f1d;--win:#ffd27a;--sky:#8ccfff;--case:#23265c}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
-main{max-width:980px;margin:0 auto;padding:clamp(10px,3vw,40px) max(3vw,10px) 24px}
-header{display:flex;align-items:baseline;justify-content:space-between;gap:4px 16px;flex-wrap:wrap;margin-bottom:10px}
-h1{font:400 clamp(16px,3.4vw,28px)/1.2 "Press Start 2P",monospace;margin:0;color:var(--acc);text-shadow:0 0 12px rgba(240,127,29,.55),2px 2px 0 #7a2e05}
-header p{margin:0;color:var(--mut);font-size:14px}
-.cab{background:var(--case);border-radius:18px;padding:clamp(6px,1.6vw,16px);box-shadow:0 0 0 3px #0c0d26 inset,0 18px 40px -18px #000}
+html{overscroll-behavior-y:none}
+body{margin:0;background:radial-gradient(1100px 520px at 50% -8%,#2c2f78,transparent 70%),var(--bg);touch-action:manipulation;color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+main{max-width:1240px;margin:0 auto;padding:clamp(10px,2.4vw,28px) max(3vw,10px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(3vw,10px,env(safe-area-inset-left))}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.below{max-width:980px;margin:0 auto}
+.cab{background:var(--case);border-radius:18px;padding:clamp(6px,1.6vw,16px);margin-inline:auto;box-shadow:0 0 0 3px #0c0d26 inset,0 18px 40px -18px #000,0 0 80px -20px rgba(240,127,29,.28)}
 .screen::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.09) 0 1px,transparent 1px 3px);box-shadow:inset 0 0 0 2px #0c0d26,inset 0 0 28px rgba(140,207,255,.12);border-radius:10px}
 .screen{position:relative;aspect-ratio:16/9;margin-inline:auto;border-radius:10px;overflow:hidden;background:#0c0d26;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
-canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
-.hud{position:absolute;top:8px;left:10px;right:10px;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;font:400 clamp(10px,1.6vw,13px)/1.5 "Press Start 2P",monospace;text-shadow:2px 2px 0 #0c0d26;pointer-events:none}
+.screen canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+.hud{z-index:2;position:absolute;top:8px;left:10px;right:10px;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;font:400 clamp(10px,1.6vw,13px)/1.5 "Press Start 2P",monospace;text-shadow:2px 2px 0 #0c0d26;pointer-events:none}
 .hud .l{display:grid;gap:4px;justify-items:start}.hud .r{display:grid;gap:4px;justify-items:end}
 #lv{display:flex;gap:3px;padding:4px 6px}#lv svg{width:clamp(12px,2.4vw,16px);height:auto;display:block}#lv.hit{animation:lvh .5s steps(2) 2}@keyframes lvh{50%{opacity:.2}}
-.hud span{background:rgba(12,13,38,.45);border-radius:6px;padding:4px 7px}.hud span:empty{display:none}
+.hb{display:flex;gap:6px;pointer-events:auto;margin-bottom:2px}
+.ib{width:40px;height:40px;min-height:0;padding:9px;border-radius:10px;background:rgba(12,13,38,.72);color:var(--ink);box-shadow:none;border:1px solid #3a3d7a;touch-action:manipulation}
+.ib svg{display:block;width:100%;height:100%}.ib[aria-pressed=false]{color:var(--mut)}.ib[aria-pressed=true] .off,.ib[aria-pressed=false] .on{display:none}.ib:disabled{opacity:.4}
+#tP .pl,.screen[data-st=pause] #tP .pa{display:none}.screen[data-st=pause] #tP .pl{display:block}.screen:not([data-st=run]):not([data-st=pause]) #tP{display:none}
+.hud span{background:rgba(12,13,38,.72);border-radius:6px;padding:4px 7px}.hud span:empty{display:none}
 #cb{color:var(--win)}#pw{color:var(--sky);font-size:.8em}
-.ov{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:10px;background:radial-gradient(ellipse at 50% 40%,rgba(12,13,38,.35),rgba(12,13,38,.78));pointer-events:none;padding:16px;overflow:hidden}
-.ov[hidden]{display:none}
+.ov{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:10px;background:radial-gradient(ellipse at 50% 40%,rgba(12,13,38,.6),rgba(12,13,38,.88));pointer-events:none;padding:16px;overflow:hidden}
+.ov[hidden],.ov ul[hidden]{display:none}
 .ov h2{font:400 clamp(16px,3.4vw,26px)/1.35 "Press Start 2P",monospace;margin:0;color:var(--win);text-shadow:0 0 14px rgba(255,210,122,.5),3px 3px 0 #a5520f,5px 5px 0 #0c0d26}
 #hero{position:static;width:clamp(84px,22vw,128px);height:auto;aspect-ratio:32/30;justify-self:center;align-self:center;image-rendering:pixelated;filter:drop-shadow(0 6px 0 rgba(0,0,0,.35))}
-.ov p{margin:0;font-size:clamp(14px,2vw,16px);max-width:34ch;justify-self:center;text-shadow:1px 1px 0 #0c0d26}
-.ov ul{list-style:none;margin:2px auto 0;padding:10px 12px;text-align:left;font-size:14px;line-height:1.45;background:rgba(12,13,38,.6);border-radius:8px;max-width:34ch;display:grid;gap:4px}
+.ov p{margin:0;font-size:clamp(14px,2vw,16px);max-width:34ch;justify-self:center;text-shadow:var(--sh)}
+#ovC{color:var(--win);font-weight:600}
+.ov ul{list-style:none;margin:2px auto 0;padding:10px 12px;text-align:left;font-size:14px;line-height:1.45;background:rgba(12,13,38,.85);border-radius:8px;max-width:34ch;display:grid;gap:4px}
 .ov li{display:flex;gap:8px}.ov li b{color:var(--mut);font-weight:600;flex:none}.ov li.ok{color:var(--win)}.ov li.ok b{color:var(--win)}
-.ov .mh{font:400 10px/1 "Press Start 2P",monospace;color:var(--mut);margin-top:4px}
+.ov .mh{font:400 10px/1 "Press Start 2P",monospace;color:var(--mut2);text-shadow:var(--sh);margin-top:4px}
 .zb{position:absolute;left:0;right:0;top:20%;text-align:center;pointer-events:none;opacity:0;padding:0 12px}
-.zb h3{margin:0;font:400 clamp(13px,2.6vw,20px)/1.4 "Press Start 2P",monospace;color:var(--win);text-shadow:2px 2px 0 #0c0d26}
-.zb p{margin:4px 0 0;font-size:14px;text-shadow:1px 1px 0 #0c0d26}
+.zb h3{margin:0;font:400 clamp(13px,2.6vw,20px)/1.4 "Press Start 2P",monospace;color:var(--win);text-shadow:var(--sh),2px 2px 0 #0c0d26}
+.zb p{margin:4px 0 0;font-size:14px;font-weight:600;text-shadow:var(--sh)}
 .zb.show{animation:zb 2.8s ease both}
 @keyframes zb{0%{opacity:0;transform:translateY(-8px)}12%,78%{opacity:1;transform:none}100%{opacity:0}}
 .blink{animation:b 1.1s steps(2) infinite}@keyframes b{50%{opacity:0}}
@@ -48,55 +56,102 @@ button.wuff{--cd:0;background:linear-gradient(to top,rgba(12,13,38,.45) calc(var
 button:active{transform:translateY(3px);box-shadow:0 1px 0 #0003}
 button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .snd{display:flex;gap:6px}
-.ward{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
-.ward .lb{color:var(--mut);font-size:14px;margin-right:4px}
-#fits{display:flex;flex-wrap:wrap;gap:6px}
 button.chip{min-height:44px;padding:0 14px;font-size:14px;background:#0c0d26;color:var(--ink);box-shadow:none;border:1px solid #3a3d7a}
 button.chip[aria-pressed=true]{background:var(--win);color:#14163a;border-color:var(--win)}
-button.chip:disabled{opacity:.45;cursor:default}
-#bank{margin-left:auto;font-size:14px;color:var(--mut)}#bank b{color:var(--win)}
-.info{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:14px;color:var(--mut);font-size:14px}
-.info b{color:var(--ink);font-weight:600}
-kbd{font:10px/1 "Press Start 2P",monospace;background:#0c0d26;border-radius:4px;padding:3px 5px;color:var(--ink)}
-@media(pointer:coarse){.info .k{display:none}}
+button.chip:disabled{color:#9693c0;border-color:#2b2e66;cursor:default}
+kbd{display:inline-grid;place-items:center;min-width:34px;height:34px;padding:0 8px;font:400 11px/1 "Press Start 2P",monospace;background:#2e3170;border-radius:7px;color:var(--ink);box-shadow:inset 0 -4px 0 #0c0d26,0 0 0 1px #4a4e9a}
+kbd.w{min-width:96px}
+.keys{display:none;justify-content:center;gap:18px;flex-wrap:wrap;margin-top:10px;color:var(--mut);font-size:13px}.keys kbd{height:26px;min-width:26px;font-size:9px;margin-right:6px;box-shadow:inset 0 -3px 0 #0c0d26,0 0 0 1px #4a4e9a}.keys kbd.w{min-width:64px}
+.sec{margin-top:18px;background:var(--case);border-radius:14px;padding:14px clamp(12px,3vw,18px)}
+.sh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:12px}
+.sec h2{font:400 14px/1.3 "Press Start 2P",monospace;margin:0;color:var(--win)}
+#bank{font-size:14px;color:var(--mut);white-space:nowrap}#bank b{color:var(--win);font-size:16px}
+.fits{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+button.fc{display:grid;justify-items:center;gap:2px;min-height:0;padding:8px 4px 10px;border-radius:12px;background:#0c0d26;color:var(--ink);border:2px solid #2b2e66;box-shadow:none;touch-action:manipulation}
+.fc canvas{width:64px;height:60px;image-rendering:pixelated}
+.fc b{font-size:14px;font-weight:600}.fc small{font-size:12px;color:var(--mut)}
+button.fc[aria-pressed=true]{border-color:var(--win);background:#1d1a3e}.fc[aria-pressed=true] small{color:var(--win)}
+button.fc:disabled{cursor:default}.fc:disabled canvas{filter:brightness(.35) saturate(.3)}.fc:disabled b{color:#9693c0}
+.prog{display:grid;gap:6px;margin-top:12px;font-size:14px;color:var(--mut2)}
+.bar{height:10px;border-radius:5px;background:#0c0d26;overflow:hidden;box-shadow:inset 0 0 0 1px #2b2e66}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--win));transition:width .4s}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.tile{display:flex;gap:10px;align-items:center;padding:10px;border-radius:12px;background:#0c0d26}
+.tile canvas{flex:none;width:48px;height:48px;image-rendering:pixelated}
+.tile b{display:block;font-size:14px}.tile span{display:block;font-size:13px;color:var(--mut2);line-height:1.35}
+.ico{flex:none;display:grid;place-items:center;min-width:48px;height:48px;color:var(--ink)}.ico svg{width:30px;height:30px}
+.hearts{display:flex;gap:3px}.hearts svg{width:14px;height:auto}
+.tile .mini{display:inline-grid;place-items:center;height:32px;padding:0 10px;border-radius:8px;background:var(--acc);color:#14163a;font-weight:600;font-size:13px;box-shadow:0 3px 0 #a5520f}
+.kb-only{display:none}
+@media(hover:hover) and (pointer:fine){.ctl{display:none}.keys{display:flex}.kb-only{display:flex}.tc-only{display:none}}
+@media(pointer:coarse){.ib{width:44px;height:44px;padding:10px}}
+@media(max-width:600px){main{padding:0 0 max(24px,env(safe-area-inset-bottom))}.cab{border-radius:0 0 18px 18px;padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) 8px max(6px,env(safe-area-inset-left));box-shadow:0 18px 40px -18px #000}.below{padding:0 10px}
+ .fits{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:112px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px;margin-inline:-4px;padding-inline:4px}.fc{scroll-snap-align:start}}
 .board{margin-top:18px;background:var(--case);border-radius:14px;padding:14px clamp(12px,3vw,18px)}
 .lbh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .board h2{font:400 14px/1.3 "Press Start 2P",monospace;margin:0;color:var(--win)}
 #lbS{font-size:12px;color:var(--mut)}
+.pod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:8px;margin-top:12px}.pod:empty{display:none}
+.pl{display:grid;gap:4px;text-align:center}.pl .n{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pl .p{font:400 11px "Press Start 2P",monospace;color:var(--mut2)}
+.pl .blk{display:grid;place-items:center;border-radius:10px 10px 0 0;font:400 18px "Press Start 2P",monospace;color:#14163a}
+.pl.r1{order:2}.pl.r1 .blk{height:84px;background:linear-gradient(#ffe3a6,#ffd27a)}.pl.r2{order:1}.pl.r2 .blk{height:62px;background:linear-gradient(#eef0fa,#c9cde6)}.pl.r3{order:3}.pl.r3 .blk{height:46px;background:linear-gradient(#f0b98a,#d08a55)}
+.pl.me .n{color:var(--win)}
 #lbL{list-style:none;margin:12px 0;padding:0;display:grid;gap:4px}
+#lbL:empty{display:none}
 #lbL li{display:grid;grid-template-columns:2.4em minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:7px 10px;border-radius:8px;background:#0c0d26;min-height:40px}
 #lbL li b{font:400 11px "Press Start 2P",monospace;color:var(--mut)}
-#lbL li:nth-child(1) b{color:#ffd27a}#lbL li:nth-child(2) b{color:#d8dcf0}#lbL li:nth-child(3) b{color:#e0a06a}
+
 #lbL li.me{box-shadow:inset 0 0 0 1px var(--win)}
 #lbL .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #lbL .z{color:var(--mut);font-size:13px;white-space:nowrap}
 #lbL .p{font:400 11px "Press Start 2P",monospace;text-align:right;white-space:nowrap}
 #lbL li.empty{grid-template-columns:1fr;color:var(--mut);font-size:14px}
 @media(max-width:420px){#lbL .z{display:none}#lbL li{grid-template-columns:2.4em minmax(0,1fr) auto}}
-#lbF{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-#lbF label{font-size:14px;color:var(--mut)}
-#lbF input{font:16px "DM Sans",sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid #3a3d7a;background:#0c0d26;color:var(--ink);flex:1;min-width:0;max-width:240px}
-#lbF input:focus-visible{outline:2px solid var(--win);outline-offset:1px}
+.nf{display:grid;gap:6px;justify-items:center;margin:0 auto;padding:10px 12px;background:rgba(12,13,38,.9);border-radius:8px;pointer-events:auto;cursor:auto}
+.nf[hidden],.nfc[hidden]{display:none}
+.nf label{font-size:14px;font-weight:600}
+.nf div{display:flex;gap:8px}
+.nf input{font:16px "DM Sans",sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid #3a3d7a;background:#0c0d26;color:var(--ink);width:min(200px,45vw)}
+.nf input::placeholder{color:#9693c0;opacity:1}
+.nf input:focus-visible{outline:2px solid var(--win);outline-offset:1px}
+.ov .nfc{pointer-events:auto;cursor:auto;font-size:14px;color:var(--mut2)}.nfc b{color:var(--win)}
+button.lnk{min-height:32px;padding:0 6px;font-size:14px;font-weight:400;background:none;color:var(--mut2);text-shadow:var(--sh);box-shadow:none;text-decoration:underline;touch-action:manipulation}
+button.lnk:active{transform:none}
 #lbM{margin:8px 0 0;font-size:13px;color:var(--mut)}#lbM:empty{display:none}
 @media(max-height:620px),(orientation:landscape) and (max-width:900px){#hero{display:none}}
 </style></head><body>
 <main>
-<header><h1>Rudi-Run</h1><div class="snd"><button type="button" class="chip" id="tS" aria-pressed="true">Sound an</button><button type="button" class="chip" id="tM" aria-pressed="true">Musik an</button></div></header>
+<h1 class="sr">Rudi-Run</h1>
 <div class="cab">
  <div class="screen" id="screen">
   <canvas id="c" width="320" height="180"></canvas>
-  <div class="hud"><div class="l"><span id="sc">0</span><span id="cb"></span><span id="pw"></span></div><div class="r"><span id="hi">REKORD 0</span><span id="lv" aria-label="Leben"></span></div></div>
+  <div class="hud"><div class="l"><span id="sc">0</span><span id="cb"></span><span id="pw"></span></div><div class="r"><div class="hb"><button type="button" class="ib" id="tP" aria-label="Pause"><svg viewBox="0 0 10 10" shape-rendering="crispEdges" fill="currentColor"><path class="pa" d="M2 2h2v6H2zM6 2h2v6H6z"/><path class="pl" d="M3 1h1v1h1v1h1v1h1v2H6v1H5v1H4v1H3z"/></svg></button><button type="button" class="ib" id="tS" aria-pressed="true" aria-label="Sound ausschalten"><svg viewBox="0 0 10 10" shape-rendering="crispEdges" fill="currentColor"><path d="M1 4h2v2H1zM3 3h1V2h1V1h1v8H5V8H4V7H3z"/><path class="on" d="M7 3h1v4H7zM9 2h1v6H9z"/><path class="off" d="M7 3h1v1h1V3h1v1H9v1h1v1H9v1h1v1H9V7H8v1H7V7h1V6H7V5h1V4H7z"/></svg></button><button type="button" class="ib" id="tM" aria-pressed="true" aria-label="Musik ausschalten"><svg viewBox="0 0 10 10" shape-rendering="crispEdges" fill="currentColor"><path d="M5 1h1v6H5zM6 1h2v1h1v2H8V3H7V2H6zM2 6h3v1h1v1H5v1H2V8H1V7h1z"/><path class="off" d="M0 0h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H9V9H8V8H7V7H6V6H5V5H4V4H3V3H2V2H1V1H0z" fill="#ff6a6a"/></svg></button></div><span id="hi">REKORD 0</span><span id="lv" aria-label="Leben"></span></div></div>
   <div class="zb" id="zb"><h3 id="zbT"></h3><p id="zbS"></p></div>
-  <div class="ov" id="ov"><canvas id="hero" width="64" height="60"></canvas><h2 id="ovT">Rudi-Run</h2><p id="ovP">Spring und duck dich von Kreuzberg bis zum Alex.</p><div class="mh">Missionen</div><ul id="ovM"></ul><p class="blink" id="ovC">Tippen zum Starten</p></div>
+  <div class="ov" id="ov"><canvas id="hero" width="64" height="60"></canvas><h2 id="ovT">Rudi-Run</h2><p id="ovP">Spring und duck dich von Kreuzberg bis zum Alex.</p><form class="nf" id="nf" autocomplete="off" hidden><label for="nfI">Unter welchem Namen eintragen?</label><div><input id="nfI" maxlength="14" placeholder="z. B. Rudi-Fan" enterkeyhint="done"><button type="submit" class="chip">Eintragen</button></div><button type="button" class="lnk" id="nfS">Überspringen</button></form><p class="nfc" id="nfC" hidden>Eingetragen als <b id="nfN"></b> · <button type="button" class="lnk" id="nfE">ändern</button></p><div class="mh" id="ovMh">Missionen</div><ul id="ovM"></ul><p class="blink" id="ovC">Tippen zum Starten</p></div>
  </div>
  <div class="ctl"><button id="bJ" type="button">Springen</button><button id="bD" type="button" class="duck">Ducken</button></div>
+<div class="keys" aria-hidden="true"><span><kbd class="w">Leertaste</kbd>springen</span><span><kbd>↓</kbd>ducken</span><span><kbd>P</kbd>Pause</span><span><kbd>M</kbd>Ton</span></div>
 </div>
-<div class="ward"><span class="lb">Rudis Outfit</span><div id="fits"></div><span id="bank"></span></div>
-<div class="info"><span class="k">Tastatur: <kbd>␣</kbd> springen, <kbd>↓</kbd> ducken, <kbd>P</kbd> Pause, <kbd>M</kbd> Ton</span><span><b>3 Leben</b> – nach einem Treffer ist Rudi kurz unverwundbar</span><span>Lang drücken = höher springen</span><span>Bubbles: <b>Mantel</b> schützt, <b>Zoomies</b> machen unbesiegbar, <b>Wurst</b> zieht Leckerlis an, <b>Ente</b> = Doppelsprung</span></div>
+<div class="below">
 <section class="board" aria-labelledby="lbT"><div class="lbh"><h2 id="lbT">Bestenliste</h2><span id="lbS"></span></div>
-<ol id="lbL"><li class="empty">Bestenliste wird geladen …</li></ol>
-<form id="lbF" autocomplete="off"><label for="lbN">Dein Name</label><input id="lbN" maxlength="14" placeholder="z. B. Rudi-Fan" enterkeyhint="done"><button type="submit" class="chip">Speichern</button></form>
+<div class="pod" id="lbP"></div><ol id="lbL"><li class="empty">Bestenliste wird geladen …</li></ol>
 <p id="lbM"></p></section>
+<section class="sec" aria-labelledby="fitT"><div class="sh"><h2 id="fitT">Rudis Outfits</h2><span id="bank"></span></div><div class="fits" id="fits"></div><div class="prog"><div class="bar"><i id="pgB"></i></div><span id="pgT"></span></div></section>
+<section class="sec" aria-labelledby="puT"><div class="sh"><h2 id="puT">Power-ups</h2></div><div class="tiles">
+<div class="tile"><canvas data-k="mantel" width="48" height="48"></canvas><div><b>Hundemantel</b><span>fängt einen Treffer ab</span></div></div>
+<div class="tile"><canvas data-k="zoom" width="48" height="48"></canvas><div><b>Zoomies</b><span>kurz unbesiegbar und schneller</span></div></div>
+<div class="tile"><canvas data-k="mag" width="48" height="48"></canvas><div><b>Fleischwurst</b><span>zieht Leckerlis an</span></div></div>
+<div class="tile"><canvas data-k="dbl" width="48" height="48"></canvas><div><b>Quietsche-Ente</b><span>Doppelsprung in der Luft</span></div></div>
+<div class="tile"><canvas data-k="herz" width="48" height="48"></canvas><div><b>Herz</b><span>ein Extra-Leben</span></div></div>
+</div></section>
+<section class="sec" aria-labelledby="howT"><div class="sh"><h2 id="howT">So spielst du</h2></div><div class="tiles">
+<div class="tile kb-only"><span class="ico"><kbd class="w">Leertaste</kbd></span><div><b>Springen</b><span>länger halten = höher</span></div></div>
+<div class="tile kb-only"><span class="ico"><kbd>↓</kbd></span><div><b>Ducken</b><span>unter Hindernissen durch</span></div></div>
+<div class="tile kb-only"><span class="ico"><kbd>P</kbd></span><div><b>Pause</b><span>M schaltet den Ton</span></div></div>
+<div class="tile tc-only"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3" fill="currentColor"/><circle cx="12" cy="12" r="7" opacity=".6"/><circle cx="12" cy="12" r="11" opacity=".3"/></svg></span><div><b>Tippen = Springen</b><span>länger halten = höher</span></div></div>
+<div class="tile tc-only"><span class="ico"><span class="mini">Ducken</span></span><div><b>Ducken</b><span>Button gedrückt halten</span></div></div>
+<div class="tile"><span class="ico hearts"><svg viewBox="0 0 7 6" shape-rendering="crispEdges"><path fill="#0c0d26" d="M0 1h1V0h2v1h1V0h2v1h1v2H6v1H5v1H4v1H3V5H2V4H1V3H0z"/><path fill="#ff4a5a" d="M1 1h2v1h1V1h2v2H5v1H4v1H3V4H2V3H1z"/><path fill="#ffb0b8" d="M1 1h1v1H1z"/></svg><svg viewBox="0 0 7 6" shape-rendering="crispEdges"><path fill="#0c0d26" d="M0 1h1V0h2v1h1V0h2v1h1v2H6v1H5v1H4v1H3V5H2V4H1V3H0z"/><path fill="#ff4a5a" d="M1 1h2v1h1V1h2v2H5v1H4v1H3V4H2V3H1z"/><path fill="#ffb0b8" d="M1 1h1v1H1z"/></svg><svg viewBox="0 0 7 6" shape-rendering="crispEdges"><path fill="#0c0d26" d="M0 1h1V0h2v1h1V0h2v1h1v2H6v1H5v1H4v1H3V5H2V4H1V3H0z"/><path fill="#ff4a5a" d="M1 1h2v1h1V1h2v2H5v1H4v1H3V4H2V3H1z"/><path fill="#ffb0b8" d="M1 1h1v1H1z"/></svg></span><div><b>3 Leben</b><span>nach Treffer kurz unverwundbar</span></div></div>
+</div></section>
+</div>
 </main>
 <script>
 {
@@ -523,11 +578,12 @@ function initGL(){try{
  return {gc,resize,render}}catch(e){return null}}
 
 function layout(){
- const port=innerHeight>innerWidth*1.1;
- scr.style.maxWidth=port?'':Math.max(280,(innerHeight-190)*16/9)+'px';
+ const port=innerHeight>innerWidth*1.1,cab=scr.parentNode,chrome=cab.offsetHeight-scr.offsetHeight,avail=innerHeight-chrome-cab.offsetTop-(innerWidth>600?20:0);
  let w=320,h=180;
- if(port){w=216;const cw=scr.clientWidth||300,avail=Math.max(320,innerHeight-(matchMedia('(pointer:coarse)').matches?165:230));h=Math.round(Math.min(470,Math.max(300,w*avail/cw)))}
+ if(port){cab.style.maxWidth='';w=216;h=Math.round(Math.min(470,Math.max(300,w*avail/(scr.clientWidth||300))))}
+ else cab.style.maxWidth=Math.max(280,avail*16/9)+cab.offsetWidth-scr.offsetWidth+'px';
  if(w===W&&h===H)return;
+ if(st==='run')pause();
  W=w;H=h;PORT=port;G=port?H-58:H-22;DX=port?22:34;maxSpd=port?200:235;
  cv.width=W*S;cv.height=H*S;main.imageSmoothingEnabled=false;if(GLP)GLP.resize(W*S,H*S);scr.style.aspectRatio=W+'/'+H;
  build();if(st!=='run')draw();
@@ -881,7 +937,15 @@ const MK=Object.keys(MS);
 if(!Array.isArray(act)||act.length!==3||act.some(k=>!MS[k]))act=['t15','z1','sc5'];
 const FITS=[['none','Ohne',0],['muetze','Mütze',100],['schal','Schal',250],['brille','Sonnenbrille',500],['krone','Krone',1000]];
 if(!FITS.some(f=>f[0]===fit&&bank>=f[2]))fit='none';
-function renderFits(){$('fits').innerHTML=FITS.map(([id,n,c])=>'<button type="button" class="chip" data-f="'+id+'" aria-pressed="'+(fit===id)+'"'+(bank<c?' disabled':'')+'>'+n+(bank<c?' · ab '+c:'')+'</button>').join('');$('bank').innerHTML='Leckerli-Konto: <b>'+bank+'</b>'}
+const FART={muetze:'zur Mütze',schal:'zum Schal',brille:'zur Sonnenbrille',krone:'zur Krone'};
+function fitThumb(c,f){const g=c.getContext('2d'),m=x,of=fit,ot=t;g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,32,30);x=g;fit=f;t=1.3;rudi(7,29,'sit');t=ot;fit=of;x=m}
+function renderFits(){const el=$('fits');
+ if(!el.firstChild){el.innerHTML=FITS.map(([id,n])=>'<button type="button" class="fc" data-f="'+id+'"><canvas width="64" height="60"></canvas><b>'+n+'</b><small></small></button>').join('');el.querySelectorAll('canvas').forEach((c,i)=>fitThumb(c,FITS[i][0]))}
+ FITS.forEach(([id,,c],i)=>{const b=el.children[i],lk=bank<c;b.disabled=lk;b.setAttribute('aria-pressed',fit===id);b.lastChild.textContent=lk?'ab '+c+' Leckerlis':fit===id?'Angezogen':'Freigeschaltet'});
+ $('bank').innerHTML='Konto: <b>'+bank+'</b> Leckerlis';
+ const ni=FITS.findIndex(f=>f[2]>bank),pr=ni>0?FITS[ni-1][2]:0;
+ $('pgB').style.width=(ni<0?100:(bank-pr)/(FITS[ni][2]-pr)*100)+'%';$('pgT').textContent=ni<0?'Alle Outfits freigeschaltet!':'Noch '+(FITS[ni][2]-bank)+' Leckerlis bis '+FART[FITS[ni][0]]}
+function puIcons(){const m=x,ot=t;t=0;document.querySelectorAll('canvas[data-k]').forEach(c=>{const g=c.getContext('2d');g.setTransform(3,0,0,3,0,0);g.imageSmoothingEnabled=false;x=g;drawItem({x:4,y:4-G,k:c.dataset.k})});x=m;t=ot}
 let ht=0;function hero(){const hc=$('hero'),hg=hc.getContext('2d'),m=x;hg.setTransform(2,0,0,2,0,0);hg.clearRect(0,0,32,30);x=hg;const ot=t;t=ht;rudi(7,29,'sit',0);t=ot;x=m}
 setInterval(()=>{if(ov.hidden||document.hidden)return;ht+=.1;hero();if(st==='start'){t=ht;draw()}else if(st==='over'){t+=.1;draw()}},100);
 const HEART=(on)=>'<svg viewBox="0 0 7 6" shape-rendering="crispEdges"><path fill="#0c0d26" d="M0 1h1V0h2v1h1V0h2v1h1v2H6v1H5v1H4v1H3V5H2V4H1V3H0z"/><path fill="'+(on?'#ff4a5a':'#3a3d6a')+'" d="M1 1h2v1h1V1h2v2H5v1H4v1H3V4H2V3H1z"/>'+(on?'<path fill="#ffb0b8" d="M1 1h1v1H1z"/>':'')+'</svg>';
@@ -941,7 +1005,7 @@ function playStep(i,tt){const sg=SONG[zIdx%4],bar=(i>>3)%8,e=i%8,dur=60/sg.bpm/2
 function sched(){if(!AC||AC.state!=='running')return;if(nextNote<AC.currentTime)nextNote=AC.currentTime+.05;while(nextNote<AC.currentTime+.2){playStep(step,nextNote);nextNote+=60/SONG[zIdx%4].bpm/2;step++}}
 function musicStart(){if(!AC||seqT)return;nextNote=AC.currentTime+.08;seqT=setInterval(sched,40);sched()}
 function musicStop(){clearInterval(seqT);seqT=0}
-function sndUI(){const a=$('tS'),b=$('tM');a.setAttribute('aria-pressed',!muted);a.textContent=muted?'Sound aus':'Sound an';b.setAttribute('aria-pressed',musicOn);b.textContent=musicOn?'Musik an':'Musik aus';b.disabled=muted;
+function sndUI(){const a=$('tS'),b=$('tM');a.setAttribute('aria-pressed',!muted);a.setAttribute('aria-label',muted?'Sound einschalten':'Sound ausschalten');b.setAttribute('aria-pressed',musicOn);b.setAttribute('aria-label',musicOn?'Musik ausschalten':'Musik einschalten');b.disabled=muted;
  if(AC){master.gain.setTargetAtTime(muted?0:.7,AC.currentTime,.03);musicG.gain.setTargetAtTime(musicOn?.2:0,AC.currentTime,.03)}}
 
 /* ---------- state ---------- */
@@ -1156,38 +1220,48 @@ function draw(){const off=dist;x.setTransform(S,0,0,S,0,0);x.imageSmoothingEnabl
 
 /* ---------- flow ---------- */
 function loop(ts){const dt=Math.max(0,Math.min(.033,(ts-last)/1000));last=ts;if(st!=='run'&&st!=='dying')return;update(dt);if(st==='run'||st==='dying'){draw();raf=requestAnimationFrame(loop)}}
-function run(){st='run';ov.hidden=true;last=performance.now();raf=requestAnimationFrame(loop);musicStart()}
+function run(){st=scr.dataset.st='run';ov.hidden=true;last=performance.now();raf=requestAnimationFrame(loop);musicStart()}
 function start(){for(let i=0;i<3;i++)if(mDone[act[i]]){const pool=MK.filter(k=>!act.includes(k));act[i]=pool[rnd()*pool.length|0]}store.set('rudiMis',act);reset();step=0;zone(0);mkWalkers();run();sfx('start');const Z=ZN[0];banner(Z.n,Z.s)}
 function over(){st='dying';dieT=0;dieA=0;dieX=0;dog.vy=-240;dog.air=true;musicStop();sfx('hit');shake=6;flash=.35;for(let i=0;i<14;i++)parts.push({x:DX+18,y:dog.h-10,vx:spd*.5+Math.cos(i*.45)*70,vy:Math.sin(i*.45)*70-30,life:.6,c:i%2?'#ffd27a':'#fff'})}
 /* ---------- shared leaderboard (Supabase) ---------- */
 const SB='https://jdjnncjrrreseqxyvyrp.supabase.co/rest/v1/',SBK='sb_publishable_q9kQ-4MEhCpaHnJZtimiZw_NQ8ZVIKu',SBH={apikey:SBK,'Content-Type':'application/json'};
 let myBest=Number(store.get('rudiLbBest',0))|0,lbBusy=false,nick=String(store.get('rudiNick','')||'').slice(0,14);
 let PID=String(store.get('rudiPid','')||'');if(!/^[0-9a-f-]{36}$/.test(PID)){PID=crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));store.set('rudiPid',PID)}
-const lbL=$('lbL'),lbM=$('lbM'),lbS=$('lbS'),lbN=$('lbN'),ZNM=['Kreuzberg','Spreeufer','Tempelhofer Feld','Alexanderplatz'];lbN.value=nick;
+const lbL=$('lbL'),lbP=$('lbP'),lbM=$('lbM'),lbS=$('lbS'),ZNM=['Kreuzberg','Spreeufer','Tempelhofer Feld','Alexanderplatz'];
 const cleanNick=v=>String(v||'').replace(/[^A-Za-z0-9ÄÖÜäöüß .\-_]/g,'').replace(/\s+/g,' ').trim().slice(0,14);
-function lbRender(rows){lbL.textContent='';if(!rows.length){const li=document.createElement('li');li.className='empty';li.textContent='Noch keine Einträge – lauf los und hol dir Platz 1!';lbL.append(li);return}
- let mine=false;rows.forEach((v,i)=>{const li=document.createElement('li');if(!mine&&myBest>0&&(v.best|0)===myBest&&cleanNick(v.nick)===(nick||'Rudi-Fan')){li.className='me';mine=true}const r=document.createElement('b');r.textContent=String(i+1);
-  const n=document.createElement('span');n.className='n';n.textContent=cleanNick(v.nick)||'Rudi-Fan';const z=document.createElement('span');z.className='z';z.textContent=ZNM[((Number(v.zone)|0)%4+4)%4];
-  const p=document.createElement('span');p.className='p';p.textContent=(Number(v.best)|0).toLocaleString('de-DE');li.append(r,n,z,p);lbL.append(li)})}
+function lbRender(rows){lbL.textContent='';lbP.textContent='';if(!rows.length){const li=document.createElement('li');li.className='empty';li.textContent='Noch keine Einträge – lauf los und hol dir Platz 1!';lbL.append(li);return}
+ const el=(t,c,v)=>{const e=document.createElement(t);e.className=c;e.textContent=v;return e};
+ let mine=false;rows.forEach((v,i)=>{const nm=cleanNick(v.nick)||'Rudi-Fan',pts=(Number(v.best)|0).toLocaleString('de-DE'),me=!mine&&myBest>0&&(v.best|0)===myBest&&cleanNick(v.nick)===(nick||'Rudi-Fan');if(me)mine=true;
+  if(i<3){const d=el('div','pl r'+(i+1)+(me?' me':''),'');d.append(el('span','n',nm),el('span','p',pts),el('div','blk',String(i+1)));lbP.append(d);return}
+  const li=el('li',me?'me':'','');li.append(el('b','',String(i+1)),el('span','n',nm),el('span','z',ZNM[((Number(v.zone)|0)%4+4)%4]),el('span','p',pts));lbL.append(li)})}
 async function lbLoad(){try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),10000);const r=await fetch(SB+'rudi_scores?select=nick,best,zone&order=best.desc,updated_at.asc&limit=10',{headers:SBH,signal:ac.signal,cache:'no-store'});clearTimeout(t);if(!r.ok)throw 0;lbRender(await r.json());lbS.textContent='live'}catch(e){lbS.textContent='gerade nicht erreichbar'}}
 async function lbCall(sc,zone,treats){const r=await fetch(SB+'rpc/rudi_submit',{method:'POST',headers:SBH,body:JSON.stringify({p_player:PID,p_nick:nick||'Rudi-Fan',p_score:sc,p_zone:zone,p_treats:treats})});if(!r.ok)throw new Error(String(r.status));return Number(await r.json())|0}
 async function lbSubmit(sc,zone,treats){if(lbBusy||sc<=myBest)return;lbBusy=true;
- try{myBest=await lbCall(sc,zone,treats);store.set('rudiLbBest',myBest);if(!nick)lbM.textContent='Tipp: Trag unten deinen Namen ein, dann steht er in der Bestenliste.';banner('Bestenliste','Neuer persönlicher Rekord eingetragen: '+sc.toLocaleString('de-DE'));lbLoad()}
+ try{myBest=await lbCall(sc,zone,treats);store.set('rudiLbBest',myBest);banner('Bestenliste','Neuer persönlicher Rekord eingetragen: '+sc.toLocaleString('de-DE'));lbLoad()}
  catch(e){lbM.textContent='Dein Score konnte gerade nicht gespeichert werden ('+e.message+'). Versuch es nach der nächsten Runde noch einmal.'}
  lbBusy=false}
-$('lbF').addEventListener('submit',async e=>{e.preventDefault();const v=cleanNick(lbN.value);lbN.value=v;nick=v;store.set('rudiNick',v);lbN.blur();
- if(myBest>0&&!lbBusy){lbBusy=true;try{await lbCall(0,0,0);lbM.textContent='Name gespeichert.';lbLoad()}catch(er){lbM.textContent='Name konnte gerade nicht gespeichert werden – versuch es gleich nochmal.'}lbBusy=false}
- else lbM.textContent=v?'Name gespeichert – er erscheint mit deinem nächsten Rekord.':''});
+/* name prompt in game-over overlay: pend = record waiting for a name */
+const nf=$('nf'),nfI=$('nfI'),nfS=$('nfS'),nfC=$('nfC'),nfN=$('nfN'),ovMh=$('ovMh');let pend=null;
+function nfShow(){nfI.value=nick;nfS.textContent=pend?'Überspringen':'Abbrechen';nf.hidden=false;nfC.hidden=ovMh.hidden=ovM.hidden=ovC.hidden=true;if(matchMedia('(pointer:fine)').matches)nfI.focus({preventScroll:true})}
+function nfDone(){nf.hidden=true;nfI.blur();nfN.textContent=nick;nfC.hidden=!nick;ovMh.hidden=ovM.hidden=ovC.hidden=false;lock=Math.max(lock,performance.now()+400);
+ if(pend){const p=pend;pend=null;lbSubmit(p.sc,p.zone,p.treats)}}
+for(const el of [nf,nfC])el.addEventListener('pointerdown',e=>e.stopPropagation());
+nf.addEventListener('submit',async e=>{e.preventDefault();const v=cleanNick(nfI.value),ch=!!v&&v!==nick;
+ if(v){nick=v;store.set('rudiNick',v);if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}
+ const rename=ch&&!pend&&myBest>0;nfDone();
+ if(rename&&!lbBusy){lbBusy=true;try{await lbCall(0,0,0);lbM.textContent='';lbLoad()}catch(er){lbM.textContent='Name konnte gerade nicht geändert werden – versuch es gleich nochmal.'}lbBusy=false}});
+nfS.addEventListener('click',nfDone);
+$('nfE').addEventListener('click',nfShow);
 lbS.textContent='lädt …';lbLoad();document.addEventListener('visibilitychange',()=>{if(!document.hidden)lbLoad()});
-function finish(){st='over';cancelAnimationFrame(raf);draw();const rec=score>best;lbSubmit(score,R.zone|0,R.treats|0);
+function finish(){st=scr.dataset.st='over';cancelAnimationFrame(raf);draw();const rec=score>best;if(score>myBest&&!nick)pend={sc:score,zone:R.zone|0,treats:R.treats|0};else lbSubmit(score,R.zone|0,R.treats|0);
  if(rec){best=score;store.set('rudiBest',best);hi.textContent='REKORD '+best}
  bank+=R.treats+mReward;store.set('rudiBank',bank);renderFits();
  ovT.textContent=rec?'Neuer Rekord!':['Rudi ist gestolpert!','Autsch, Rudi!','Platt wie \'ne Stulle!','Rudi braucht \'ne Pause.'][rnd()*4|0];
  ovP.textContent=score+' Punkte · '+R.treats+' Leckerlis'+(socks?' · '+socks+' Socke'+(socks>1?'n':'')+' geklaut':'')+' · bis '+ZN[zIdx%4].n+(mReward?' · +'+mReward+' Missionsbonus':'');
  renderMis();const done=act.filter(id=>mDone[id]);for(let i=0;i<3;i++)if(mDone[act[i]]){const pool=MK.filter(k=>!act.includes(k));act[i]=pool[rnd()*pool.length|0]}store.set('rudiMis',act);mDone={};done.forEach(id=>mDone[id]=0);
- ovC.textContent='Tippen für neue Runde';ov.hidden=false;lock=performance.now()+500}
-function pause(){if(st!=='run')return;st='pause';cancelAnimationFrame(raf);musicStop();draw();ovT.textContent='Pause';ovP.textContent='Rudi schnüffelt kurz an einer Laterne.';renderMis();ovC.textContent='Tippen zum Weiterspielen';ov.hidden=false}
-function press(){audioInit();if(st==='dying')return;if(st==='pause')return run();if(st!=='run'){if(performance.now()<lock)return;return start()}jq=.12;held=true}
+ ovC.textContent='Tippen für neue Runde';ov.hidden=false;lock=performance.now()+500;if(pend)nfShow();else nfDone()}
+function pause(){if(st!=='run')return;st=scr.dataset.st='pause';cancelAnimationFrame(raf);musicStop();draw();nf.hidden=nfC.hidden=true;ovT.textContent='Pause';ovP.textContent='Rudi schnüffelt kurz an einer Laterne.';renderMis();ovC.textContent='Tippen zum Weiterspielen';ov.hidden=false}
+function press(){audioInit();if(st==='dying'||!nf.hidden)return;if(st==='pause')return run();if(st!=='run'){if(performance.now()<lock)return;return start()}jq=.12;held=true}
 
 const bJ=$('bJ'),bD=$('bD');
 scr.addEventListener('pointerdown',e=>{e.preventDefault();press()});
@@ -1201,15 +1275,17 @@ addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;if
  else if(e.code==='KeyP'||e.code==='Escape')pause()});
 addEventListener('keyup',e=>{if(e.target&&e.target.tagName==='INPUT')return;if(['Space','ArrowUp','KeyW'].includes(e.code))held=false;if(['ArrowDown','KeyS'].includes(e.code))kDuck=false});
 for(const ev of ['pointerup','touchend','click','keydown'])document.addEventListener(ev,audioInit,{capture:true,passive:true});
+document.querySelector('.hb').addEventListener('pointerdown',e=>e.stopPropagation());
+$('tP').addEventListener('click',()=>{if(st==='run')pause();else if(st==='pause'){audioInit();run()}});
 $('tS').addEventListener('click',()=>{audioInit();muted=!muted;store.set('rudiMute',muted);sndUI()});
 $('tM').addEventListener('click',()=>{audioInit();musicOn=!musicOn;store.set('rudiMusic',musicOn);sndUI()});
 $('fits').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b||b.disabled)return;fit=b.dataset.f;store.set('rudiFit',fit);renderFits();hero();if(st!=='run')draw()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 addEventListener('blur',pause);
-let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(st==='run')pause();layout()},150)});
+let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(layout,150)});
 
 GLP=initGL();if(GLP){cv.after(GLP.gc);cv.style.visibility='hidden'}
-reset();layout();reset();renderFits();renderMis();sndUI();draw();
+reset();layout();reset();renderFits();puIcons();renderMis();sndUI();draw();
 document.fonts&&document.fonts.load('8px "Press Start 2P"').then(()=>{if(st!=='run')draw()});
 }
 </script>
