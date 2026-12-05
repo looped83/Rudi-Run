@@ -15,6 +15,28 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Rudi-Run" />
     <title>Rudi-Run</title>
+    <meta
+      name="description"
+      content="Pixel-Endless-Runner durch Berlin: Spring mit Rudi durch zehn Zonen von Kreuzberg bis zum Ku'damm. Kostenlos im Browser, ohne Anmeldung."
+    />
+    <link rel="canonical" href="https://looped83.github.io/Rudi-Run/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:site_name" content="Rudi-Run" />
+    <meta property="og:title" content="Rudi-Run – mit Rudi durch Berlin" />
+    <meta
+      property="og:description"
+      content="Pixel-Endless-Runner durch Berlin: Spring mit Rudi durch zehn Zonen von Kreuzberg bis zum Ku'damm. Kostenlos im Browser, ohne Anmeldung."
+    />
+    <meta property="og:url" content="https://looped83.github.io/Rudi-Run/" />
+    <meta property="og:image" content="https://looped83.github.io/Rudi-Run/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Rudi, ein Pixel-Hund, vor der nächtlichen Kreuzberger Hochbahn"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
     <link
       rel="preload"
       href="fonts/press-start-2p-latin-400-normal.woff2"
@@ -30,13 +52,31 @@
       crossorigin
     />
     <link rel="stylesheet" href="css/style.css" />
+    <!-- classic scripts sharing one global scope: the order matters (see README) -->
     <script src="js/core.js" defer></script>
-    <script src="js/zones-more.js" defer></script>
+    <script src="js/zones/helpers.js" defer></script>
+    <script src="js/zones/kreuzberg.js" defer></script>
+    <script src="js/zones/spreeufer.js" defer></script>
+    <script src="js/zones/tempelhof.js" defer></script>
+    <script src="js/zones/alexanderplatz.js" defer></script>
+    <script src="js/zones/brandenburger-tor.js" defer></script>
+    <script src="js/zones/museumsinsel.js" defer></script>
+    <script src="js/zones/east-side-gallery.js" defer></script>
+    <script src="js/zones/mauerpark.js" defer></script>
+    <script src="js/zones/potsdamer-platz.js" defer></script>
+    <script src="js/zones/kudamm.js" defer></script>
     <script src="js/scenery.js" defer></script>
     <script src="js/view.js" defer></script>
-    <script src="js/sprites.js" defer></script>
+    <script src="js/sprites/pixel.js" defer></script>
+    <script src="js/sprites/rudi.js" defer></script>
+    <script src="js/sprites/obstacles.js" defer></script>
+    <script src="js/sprites/creatures.js" defer></script>
     <script src="js/audio.js" defer></script>
-    <script src="js/game.js" defer></script>
+    <script src="js/game/hud.js" defer></script>
+    <script src="js/game/update.js" defer></script>
+    <script src="js/game/world.js" defer></script>
+    <script src="js/game/draw.js" defer></script>
+    <script src="js/game/flow.js" defer></script>
     <script src="js/leaderboard.js" defer></script>
     <script src="js/ui.js" defer></script>
   </head>
@@ -242,6 +282,14 @@
             ><label><input type="radio" name="fps" value="120" /><span>120 Hz</span></label>
           </fieldset>
           <p>120 Hz läuft flüssiger auf schnellen Displays, 60 Hz schont den Akku.</p>
+          <div id="vibF" hidden>
+            <fieldset class="seg">
+              <legend>Vibration</legend>
+              <label><input type="radio" name="vib" value="1" /><span>Vibration an</span></label
+              ><label><input type="radio" name="vib" value="0" /><span>Aus</span></label>
+            </fieldset>
+            <p>Kurzes Vibrieren bei Treffern und Power-ups.</p>
+          </div>
         </section>
         <section class="sec priv" aria-labelledby="privT">
           <div class="sh"><h2 id="privT">Datenschutz</h2></div>

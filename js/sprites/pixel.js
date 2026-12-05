@@ -1,0 +1,483 @@
+/*
+ * Rudi-Run – sprite pipeline: vector rigs rendered to crisp 2× pixel art (hd/pixelize),
+ * per-pixel lighting with generated normal maps and the night tint.
+ */
+/* ---------- HD sprite pipeline: vector rig -> crisp 2x pixel art ---------- */
+const V = {
+  el(g, x0, y0, rx, ry, c, r) {
+    g.fillStyle = c;
+    g.beginPath();
+    g.ellipse(x0, y0, Math.max(0.1, rx), Math.max(0.1, ry), r || 0, 0, 7);
+    g.fill();
+  },
+  rr(g, x0, y0, w, h, r, c) {
+    g.fillStyle = c;
+    g.beginPath();
+    if (g.roundRect) g.roundRect(x0, y0, w, h, r);
+    else g.rect(x0, y0, w, h);
+    g.fill();
+  },
+  ln(g, p, w, c) {
+    g.strokeStyle = c;
+    g.lineWidth = w;
+    g.lineCap = 'round';
+    g.lineJoin = 'round';
+    g.beginPath();
+    g.moveTo(p[0], p[1]);
+    for (let i = 2; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]);
+    g.stroke();
+  },
+  po(g, p, c) {
+    g.fillStyle = c;
+    g.beginPath();
+    g.moveTo(p[0], p[1]);
+    for (let i = 2; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]);
+    g.closePath();
+    g.fill();
+  },
+  qc(g, a, b, cx, cy, c2, d, w, c) {
+    g.strokeStyle = c;
+    g.lineWidth = w;
+    g.lineCap = 'round';
+    g.beginPath();
+    g.moveTo(a, b);
+    g.quadraticCurveTo(cx, cy, c2, d);
+    g.stroke();
+  },
+  ci(g, x0, y0, r, w, c) {
+    g.strokeStyle = c;
+    g.lineWidth = w;
+    g.beginPath();
+    g.arc(x0, y0, r, 0, 7);
+    g.stroke();
+  },
+};
+const h2 = (a, b) => {
+  let n = Math.imul((a * 374761393 + b * 668265263) | 0, 1274126177);
+  n ^= n >>> 13;
+  return ((n >>> 0) % 1000) / 1000;
+};
+const HDC = new Map();
+function pixelize(w, h, ax, ay, pal, fn, opt) {
+  const W2 = w * 2,
+    H2 = h * 2,
+    c = document.createElement('canvas');
+  c.width = W2;
+  c.height = H2;
+  const g = c.getContext('2d');
+  g.scale(2, 2);
+  g.translate(ax, ay);
+  fn(g);
+  const id = g.getImageData(0, 0, W2, H2),
+    d = id.data,
+    n = W2 * H2,
+    op = new Uint8Array(n),
+    ix = new Int16Array(n),
+    out = new Uint8ClampedArray(d.length);
+  const P = pal.map((c) => [
+    parseInt(c.slice(1, 3), 16),
+    parseInt(c.slice(3, 5), 16),
+    parseInt(c.slice(5, 7), 16),
+  ]);
+  for (let i = 0; i < n; i++) {
+    if (d[i * 4 + 3] < 120) continue;
+    op[i] = 1;
+    const r = d[i * 4],
+      gg = d[i * 4 + 1],
+      b = d[i * 4 + 2];
+    let bd = 1e9,
+      bi = 0;
+    for (let k = 0; k < P.length; k++) {
+      const p = P[k],
+        dd = (p[0] - r) * (p[0] - r) + (p[1] - gg) * (p[1] - gg) + (p[2] - b) * (p[2] - b);
+      if (dd < bd) {
+        bd = dd;
+        bi = k;
+      }
+    }
+    ix[i] = bi;
+  }
+  const fur = opt.fur || [],
+    flat = opt.flat || [],
+    ol = opt.ol || [36, 21, 16],
+    sd = opt.seed || 1;
+  for (let y = 0; y < H2; y++)
+    for (let x0 = 0; x0 < W2; x0++) {
+      const i = y * W2 + x0,
+        o = i * 4;
+      if (op[i]) {
+        let [r, gg, b] = P[ix[i]],
+          f = 0;
+        const k = ix[i];
+        if (!flat.includes(k)) {
+          if (y === 0 || !op[i - W2]) f = 0.3;
+          else if (y > 1 && !op[i - 2 * W2] && ix[i - W2] === k) f = 0.12;
+          else if (y === H2 - 1 || !op[i + W2]) f = -0.32;
+          else if (x0 === W2 - 1 || !op[i + 1]) f = -0.16;
+          else if (x0 > 0 && !op[i - 1]) f = 0.08;
+        }
+        if (fur.includes(k)) {
+          const q = h2(x0 + sd, y);
+          if (q < 0.12) f -= 0.18;
+          else if (q > 0.94) f += 0.14;
+        }
+        if (f > 0) {
+          r += (255 - r) * f;
+          gg += (255 - gg) * f;
+          b += (255 - b) * f;
+        } else if (f < 0) {
+          r *= 1 + f;
+          gg *= 1 + f;
+          b *= 1 + f;
+        }
+        out[o] = r;
+        out[o + 1] = gg;
+        out[o + 2] = b;
+        out[o + 3] = 255;
+      } else if (
+        (x0 > 0 && op[i - 1]) ||
+        (x0 < W2 - 1 && op[i + 1]) ||
+        (y > 0 && op[i - W2]) ||
+        (y < H2 - 1 && op[i + W2])
+      ) {
+        out[o] = ol[0];
+        out[o + 1] = ol[1];
+        out[o + 2] = ol[2];
+        out[o + 3] = 255;
+      } else if (
+        (x0 > 0 && y > 0 && op[i - W2 - 1]) ||
+        (x0 < W2 - 1 && y < H2 - 1 && op[i + W2 + 1]) ||
+        (x0 > 0 && y < H2 - 1 && op[i + W2 - 1]) ||
+        (x0 < W2 - 1 && y > 0 && op[i - W2 + 1])
+      ) {
+        out[o] = ol[0];
+        out[o + 1] = ol[1];
+        out[o + 2] = ol[2];
+        out[o + 3] = 110;
+      }
+    }
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.clearRect(0, 0, W2, H2);
+  g.putImageData(new ImageData(out, W2, H2), 0, 0);
+  c.lw = w;
+  c.lh = h;
+  c.ax = ax;
+  c.ay = ay;
+  return c;
+}
+function hd(key, w, h, ax, ay, pal, fn, opt) {
+  let c = HDC.get(key);
+  if (!c) {
+    c = pixelize(w, h, ax, ay, pal, fn, opt || {});
+    HDC.set(key, c);
+  }
+  return c;
+}
+function drawHD(c, X, Y) {
+  x.drawImage(c, X - c.ax, Y - c.ay, c.lw, c.lh);
+}
+function halo(c) {
+  const w = c.width,
+    h = c.height,
+    o = document.createElement('canvas');
+  o.width = w;
+  o.height = h;
+  const g = o.getContext('2d'),
+    s = c.getContext('2d').getImageData(0, 0, w, h).data,
+    id = g.createImageData(w, h),
+    d = id.data;
+  for (let y = 0; y < h; y++)
+    for (let x0 = 0; x0 < w; x0++) {
+      const i = y * w + x0;
+      if (s[i * 4 + 3] > 100) continue;
+      let n = 0;
+      for (const [dx, dy] of [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+        [1, 1],
+        [-1, -1],
+        [1, -1],
+        [-1, 1],
+      ]) {
+        const xx = x0 + dx,
+          yy = y + dy;
+        if (xx >= 0 && yy >= 0 && xx < w && yy < h && s[(yy * w + xx) * 4 + 3] > 100) {
+          n = 1;
+          break;
+        }
+      }
+      if (n) {
+        d[i * 4] = 255;
+        d[i * 4 + 1] = 244;
+        d[i * 4 + 2] = 214;
+        d[i * 4 + 3] = 255;
+      }
+    }
+  g.putImageData(id, 0, 0);
+  return o;
+}
+function drawOb(c, X, Y) {
+  if (c._v === undefined) c._v = 1;
+  if (!c.halo) c.halo = halo(c);
+  x.globalAlpha = 0.75;
+  x.drawImage(c.halo, X - c.ax, Y - c.ay, c.lw, c.lh);
+  x.globalAlpha = 1;
+  litDraw(c, X, Y);
+}
+/* per-pixel lighting with auto-generated normal maps */
+const NMC = new WeakMap(),
+  LIMG = {};
+function normalsFor(c) {
+  let e = NMC.get(c);
+  if (e && e.v === c._v) return e;
+  const w = c.width,
+    h = c.height,
+    d = c.getContext('2d').getImageData(0, 0, w, h).data,
+    n = w * h;
+  if (!e || e.w !== w || e.h !== h)
+    e = {
+      w,
+      h,
+      base: new Uint8ClampedArray(n * 4),
+      nx: new Float32Array(n),
+      ny: new Float32Array(n),
+      nz: new Float32Array(n),
+      m: new Uint8Array(n),
+      a: new Float32Array(n),
+      b: new Float32Array(n),
+    };
+  e.base.set(d);
+  const a = e.a,
+    b = e.b,
+    m = e.m;
+  for (let i = 0; i < n; i++) {
+    const al = d[i * 4 + 3];
+    const halo = al > 150 && al < 230 && d[i * 4] === 255 && d[i * 4 + 1] === 244;
+    m[i] = al >= 230 ? 1 : halo ? 2 : 0;
+    a[i] = m[i] === 1 ? 1 : 0;
+  }
+  for (let pass = 0; pass < 2; pass++) {
+    for (let y = 0; y < h; y++)
+      for (let x0 = 0; x0 < w; x0++) {
+        const i = y * w + x0;
+        let s_ = 0,
+          c_ = 0;
+        for (let dy = -1; dy <= 1; dy++) {
+          const yy = y + dy;
+          if (yy < 0 || yy >= h) continue;
+          for (let dx = -1; dx <= 1; dx++) {
+            const xx = x0 + dx;
+            if (xx < 0 || xx >= w) continue;
+            s_ += a[yy * w + xx];
+            c_++;
+          }
+        }
+        b[i] = s_ / c_;
+      }
+    a.set(b);
+  }
+  for (let y = 0; y < h; y++)
+    for (let x0 = 0; x0 < w; x0++) {
+      const i = y * w + x0;
+      if (m[i] !== 1) continue;
+      const hx = (x0 > 0 ? a[i - 1] : 0) - (x0 < w - 1 ? a[i + 1] : 0),
+        hy = (y > 0 ? a[i - w] : 0) - (y < h - 1 ? a[i + w] : 0),
+        q = h2(x0 * 7 + 3, y * 13 + 1) - 0.5,
+        q2 = h2(x0 * 3 + 11, y * 5 + 7) - 0.5;
+      let X_ = hx * 2.2 + q * 0.22,
+        Y_ = hy * 2.2 + q2 * 0.22,
+        Z_ = 1;
+      const L = Math.hypot(X_, Y_, Z_);
+      e.nx[i] = X_ / L;
+      e.ny[i] = Y_ / L;
+      e.nz[i] = Z_ / L;
+    }
+  e.v = c._v;
+  NMC.set(c, e);
+  return e;
+}
+const MOON = (() => {
+  const v = [0.45, -0.55, 0.7],
+    l = Math.hypot(...v);
+  return v.map((q) => q / l);
+})();
+const AMBC = [
+    [0.62, 0.5, 0.62],
+    [0.48, 0.55, 0.78],
+    [0.52, 0.56, 0.74],
+    [0.66, 0.54, 0.48],
+    [0.68, 0.56, 0.5],
+    [0.62, 0.54, 0.6],
+    [0.58, 0.48, 0.7],
+    [0.5, 0.54, 0.74],
+    [0.52, 0.5, 0.78],
+    [0.66, 0.52, 0.6],
+  ],
+  MOONC = [
+    [0.4, 0.42, 0.62],
+    [0.45, 0.55, 0.85],
+    [0.48, 0.55, 0.85],
+    [0.38, 0.4, 0.6],
+    [0.42, 0.44, 0.64],
+    [0.42, 0.46, 0.72],
+    [0.44, 0.4, 0.78],
+    [0.46, 0.55, 0.85],
+    [0.44, 0.48, 0.88],
+    [0.42, 0.42, 0.66],
+  ];
+function litDraw(c, X, Y, far) {
+  if (far || x !== main || !c.width || c.width > 200 || c.height > 200)
+    return litTint(c, X, Y, far);
+  const e = normalsFor(c),
+    w = e.w,
+    h = e.h,
+    key = w + 'x' + h;
+  let img = LIMG[key];
+  if (!img) img = LIMG[key] = new ImageData(w, h);
+  const o = img.data,
+    bs = e.base;
+  const left = X - c.ax,
+    top = Y - c.ay,
+    Z = ZC[zIdx % NZ],
+    ly0 = Z && Z.lampY ? Z.lampY : G - 40,
+    cx = left + c.lw / 2;
+  let best = null,
+    bd = 1e9;
+  for (const p of LXc) {
+    const dd = cx - p;
+    if (Math.abs(dd) < Math.abs(bd)) {
+      bd = dd;
+      best = p;
+    }
+  }
+  const I = best === null ? 0 : Math.max(0, 1 - Math.abs(bd) / 110),
+    lx = best === null ? 0 : (best - left) * 2,
+    ly = (ly0 - top) * 2,
+    lz = 70,
+    am = AMBC[zIdx % NZ],
+    mc = MOONC[zIdx % NZ],
+    dk = 1 - night * 0.3;
+  for (let y = 0; y < h; y++)
+    for (let x0 = 0; x0 < w; x0++) {
+      const i = y * w + x0,
+        q = i * 4,
+        mm = e.m[i];
+      if (mm !== 1) {
+        o[q] = bs[q];
+        o[q + 1] = bs[q + 1];
+        o[q + 2] = bs[q + 2];
+        o[q + 3] = mm === 2 ? bs[q + 3] : bs[q + 3];
+        continue;
+      }
+      const nx = e.nx[i],
+        ny = e.ny[i],
+        nz = e.nz[i],
+        md = Math.max(0, nx * MOON[0] + ny * MOON[1] + nz * MOON[2]);
+      let lr = 0,
+        lg = 0,
+        lb = 0,
+        sp = 0;
+      if (I > 0) {
+        let Lx = lx - x0,
+          Ly = ly - y,
+          Lz = lz;
+        const dist = Math.hypot(Lx, Ly, Lz);
+        Lx /= dist;
+        Ly /= dist;
+        Lz /= dist;
+        const ld = Math.max(0, nx * Lx + ny * Ly + nz * Lz),
+          att = I * Math.max(0, 1 - dist / 420);
+        lr = ld * att * 1.05;
+        lg = ld * att * 0.82;
+        lb = ld * att * 0.5;
+        const hz = Lz + 1,
+          hl = Math.hypot(Lx, Ly, hz),
+          sd = Math.max(0, (nx * Lx + ny * Ly + nz * hz) / hl);
+        sp = Math.pow(sd, 14) * att * 70;
+      }
+      const fr = am[0] * dk + md * mc[0] + lr,
+        fg = am[1] * dk + md * mc[1] + lg,
+        fb = am[2] * dk + md * mc[2] + lb;
+      o[q] = bs[q] * fr + sp;
+      o[q + 1] = bs[q + 1] * fg + sp * 0.9;
+      o[q + 2] = bs[q + 2] * fb + sp * 0.7;
+      o[q + 3] = 255;
+    }
+  ltx.globalCompositeOperation = 'source-over';
+  ltx.clearRect(0, 0, w, h);
+  ltx.putImageData(img, 0, 0);
+  x.drawImage(LT, 0, 0, w, h, left, top, c.lw, c.lh);
+}
+const LT = document.createElement('canvas');
+LT.width = LT.height = 200;
+const ltx = LT.getContext('2d');
+const AMB = [
+  [255, 110, 170, 0.12],
+  [110, 150, 255, 0.16],
+  [150, 170, 255, 0.14],
+  [255, 170, 90, 0.16],
+  [120, 160, 255, 0.18],
+  [110, 230, 200, 0.16],
+  [255, 90, 190, 0.18],
+  [255, 160, 90, 0.18],
+  [80, 220, 255, 0.18],
+  [255, 110, 140, 0.18],
+];
+let night = 0,
+  LXc = [];
+function litTint(c, X, Y, far) {
+  if (x !== main || !c.width) {
+    drawHD(c, X, Y);
+    return;
+  }
+  const w = c.width,
+    h = c.height;
+  if (w > 160 || h > 160) {
+    drawHD(c, X, Y);
+    return;
+  }
+  ltx.globalCompositeOperation = 'source-over';
+  ltx.clearRect(0, 0, w, h);
+  ltx.drawImage(c, 0, 0);
+  ltx.globalCompositeOperation = 'source-atop';
+  ltx.fillStyle = 'rgba(14,14,46,' + ((far ? 0.32 : 0.16) + 0.18 * night) + ')';
+  ltx.fillRect(0, 0, w, h);
+  const cx = X - c.ax + c.lw / 2;
+  let best = null,
+    bd = 1e9;
+  for (const p of LXc) {
+    const d = cx - p;
+    if (Math.abs(d) < Math.abs(bd)) {
+      bd = d;
+      best = p;
+    }
+  }
+  if (best !== null && Math.abs(bd) < 80) {
+    const I = 1 - Math.abs(bd) / 80,
+      fromL = bd > 0,
+      gr = ltx.createLinearGradient(fromL ? 0 : w, 0, fromL ? w : 0, 0);
+    gr.addColorStop(0, 'rgba(255,205,140,' + 0.55 * I + ')');
+    gr.addColorStop(0.6, 'rgba(255,205,140,' + 0.12 * I + ')');
+    gr.addColorStop(1, 'rgba(255,205,140,0)');
+    ltx.fillStyle = gr;
+    ltx.fillRect(0, 0, w, h);
+    const gv = ltx.createLinearGradient(0, 0, 0, h);
+    gv.addColorStop(0, 'rgba(255,220,160,' + 0.35 * I + ')');
+    gv.addColorStop(0.5, 'rgba(255,220,160,0)');
+    ltx.fillStyle = gv;
+    ltx.fillRect(0, 0, w, h);
+  }
+  const a = AMB[zIdx % NZ],
+    ga = ltx.createLinearGradient(w, 0, w * 0.4, 0);
+  ga.addColorStop(
+    0,
+    'rgba(' + a[0] + ',' + a[1] + ',' + a[2] + ',' + a[3] * (1 + night * 0.6) + ')',
+  );
+  ga.addColorStop(1, 'rgba(0,0,0,0)');
+  ltx.fillStyle = ga;
+  ltx.fillRect(0, 0, w, h);
+  ltx.globalCompositeOperation = 'source-over';
+  x.drawImage(LT, 0, 0, w, h, X - c.ax, Y - c.ay, c.lw, c.lh);
+}

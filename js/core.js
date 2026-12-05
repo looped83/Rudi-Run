@@ -1,7 +1,7 @@
 /*
  * Rudi-Run – core: DOM handles, shared state, storage helper and drawing primitives.
  *
- * All js/*.js files are classic scripts loaded with `defer` in a fixed order (see index.html).
+ * All files under js/ are classic scripts loaded with `defer` in a fixed order (see index.html).
  * They share one global scope, so top-level names are visible across files; keep names unique.
  *
  * Short names used throughout the engine:

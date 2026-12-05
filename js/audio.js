@@ -1,7 +1,14 @@
 /*
  * Rudi-Run – audio: Web Audio sound effects and the chiptune sequencer.
- * Music is only scheduled while sound and music are on (saves CPU/battery).
+ * Music is only scheduled while sound and music are on (saves CPU/battery). Also haptics (buzz).
  */
+/* ---------- haptics ---------- */
+// short vibrations on hits and power-ups; Android only (iOS Safari has no Vibration API)
+const canBuzz = typeof navigator.vibrate === 'function' && matchMedia('(pointer: coarse)').matches;
+let vib = store.get('rudiVib', 1);
+function buzz(p) {
+  if (canBuzz && vib) navigator.vibrate(p);
+}
 /* ---------- audio ---------- */
 let AC = null,
   master,

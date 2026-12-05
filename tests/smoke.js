@@ -4,6 +4,8 @@
 const fs = require('fs');
 const path = require('path');
 const missing = [];
+// lets context.route() also answer requests made by the service worker (offline check)
+process.env.PW_EXPERIMENTAL_SERVICE_WORKER_NETWORK_EVENTS = '1';
 const { chromium, devices } = require('playwright');
 
 const ROOT = path.resolve(__dirname, '..');
@@ -58,7 +60,7 @@ async function mockNetwork(page, posts) {
 async function run(label, options) {
   console.log(`\n— ${label}`);
   const browser = await chromium.launch();
-  const context = await browser.newContext(options);
+  const context = await browser.newContext({ ...options, serviceWorkers: 'block' });
   const page = await context.newPage();
   const errors = [];
   const external = [];
@@ -127,9 +129,53 @@ async function run(label, options) {
   await browser.close();
 }
 
+// Offline: first visit installs the service worker, then every request fails and the game
+// must still load completely from its cache.
+async function offline() {
+  console.log('\n— Offline (service worker)');
+  const browser = await chromium.launch();
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const errors = [];
+  let online = true;
+  await context.route('**/*', (route) => {
+    const url = new URL(route.request().url());
+    if (!online || url.origin !== HOST) return route.abort('internetdisconnected');
+    const file = path.join(ROOT, url.pathname.slice(1) || 'index.html');
+    return fs.existsSync(file) ? route.fulfill({ path: file }) : route.fulfill({ status: 404 });
+  });
+  const page = await context.newPage();
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(`${HOST}/`);
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  check(
+    await page.evaluate(async () => (await caches.keys()).length === 1),
+    'service worker installed',
+  );
+  online = false;
+  await page.reload();
+  await page.waitForTimeout(800);
+  check(
+    await page.evaluate(() => typeof draw === 'function' && typeof ZN === 'object'),
+    'game loads offline',
+  );
+  check(
+    await page.evaluate(() => document.fonts.check('8px "Press Start 2P"')),
+    'pixel font loads offline',
+  );
+  await page.keyboard.press('Space');
+  await page.waitForTimeout(400);
+  check(
+    (await page.evaluate(() => document.getElementById('screen').dataset.st)) === 'run',
+    'round starts offline',
+  );
+  check(errors.length === 0, `no JavaScript errors ${errors.join(' | ')}`);
+  await browser.close();
+}
+
 (async () => {
   await run('Desktop 1280×800', { viewport: { width: 1280, height: 800 } });
   await run('iPhone 13', { ...devices['iPhone 13'] });
+  await offline();
   console.log(failures ? `\n${failures} check(s) failed` : '\nAll checks passed');
   process.exit(failures ? 1 : 0);
 })();
