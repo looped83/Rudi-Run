@@ -163,8 +163,9 @@ function rudiVec(g, P) {
   const [nx, ny] = H(6.6, -2.6);
   V.el(g, nx + 0.4, ny - 0.2, 3, 3.2, F.F, -0.6 + (P.ha || 0));
   V.el(g, nx + 1.1, ny + 1.6, 1.6, 2.4, F.L, -0.3);
-  V.ln(g, [nx - 1, ny - 2.4, nx + 0.2, ny + 1.6], 1.2, F.R);
-  V.el(g, nx + 0.5 + P.beard * 0.3, ny + 2.1, 0.6, 0.6, F.G);
+  // collar sits a bit behind the head so the head does not hide it
+  V.ln(g, [nx - 1.7, ny - 2.1, nx - 0.4, ny + 1.9], 1.3, F.R);
+  V.el(g, nx + P.beard * 0.3, ny + 2.3, 0.6, 0.6, F.G);
   rudiHead(g, P.hx, P.hy, P.ha, P.ear, P.jaw, P.lid, P.tongue, P.beard);
   leg(g, ffx, ffy, P.l[0][0], P.l[0][1], 3.3, 3.6, 2.3, 1.9, F.F, F.L, F.B);
   leg(g, hfx, hfy, P.l[2][0], P.l[2][1], 3.4, 3.6, 3.1, 1.9, F.F, F.L, F.B);
@@ -209,11 +210,14 @@ function rudiSitVec(g, P) {
   V.el(g, 5.6, -3.6, 4.3, 3.4, F.F);
   V.el(g, 4.6, -4.6, 2.6, 1.6, F.S);
   V.el(g, 8.4, -0.6, 2, 0.8, F.L);
+  // neck: bridges body and head so the nape has no notch
+  V.el(g, 12.2, -13.4 + b, 2.7, 3.6, F.F, 0.45);
   V.el(g, 11.6, -9.6 + b, 2.1, 3.2 + b * 0.2, F.L);
   V.ln(g, [12.6, -8.5, 12.9, -0.8], 1.7, F.F);
   V.el(g, 13.5, -0.5, 1.2, 0.7, F.B);
-  V.ln(g, [12.2, -15.4 + b, 13, -11.6 + b], 1.3, F.R);
-  V.el(g, 13.2, -11.1 + b, 0.6, 0.6, F.G);
+  // collar: a band around the neck with the tag hanging in front
+  V.ln(g, [10.7, -14.1 + b, 12.3, -13.1 + b, 14.3, -12.2 + b], 1.1, F.R);
+  V.el(g, 14, -11.2 + b, 0.6, 0.6, F.G);
   rudiHead(g, P.hx, P.hy, P.ha, P.ear, P.jaw, P.lid, P.tongue, P.beard);
 }
 
