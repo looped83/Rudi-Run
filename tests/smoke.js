@@ -163,6 +163,19 @@ async function run(label, options) {
     'app icon follows light/dark mode',
   );
 
+  // calm picture: follows the system's reduce-motion until chosen in the menu, then sticks
+  const calm = () => page.evaluate(() => document.documentElement.classList.contains('calm'));
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.reload();
+  check(await calm(), 'calm picture follows reduce-motion');
+  await page.evaluate(() => document.querySelector('input[name=calm][value="0"]').click());
+  check(!(await calm()), 'calm picture can be switched off in the menu');
+  await page.reload();
+  check(
+    !(await calm()) && (await page.isChecked('input[name=calm][value="0"]')),
+    'calm setting is kept',
+  );
+
   check(external.length === 0, `no third-party requests ${external.join(', ')}`);
   check(missing.length === 0, `all files found ${missing.join(', ')}`);
   check(errors.length === 0, `no JavaScript errors ${errors.join(' | ')}`);

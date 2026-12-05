@@ -387,22 +387,22 @@ main {
     opacity: 0;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .blink {
-    animation: none;
+/* calm picture: menu setting, defaults to the system's reduce-motion (js/core.js) */
+.calm .blink,
+.calm #lv.hit {
+  animation: none;
+}
+.calm .zb.show {
+  animation: zbf 2.8s both;
+}
+@keyframes zbf {
+  0%,
+  100% {
+    opacity: 0;
   }
-  .zb.show {
-    animation: zbf 2.8s both;
-  }
-  @keyframes zbf {
-    0%,
-    100% {
-      opacity: 0;
-    }
-    10%,
-    80% {
-      opacity: 1;
-    }
+  10%,
+  80% {
+    opacity: 1;
   }
 }
 button {
@@ -814,10 +814,8 @@ button.fc:disabled {
     display: none;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .below {
-    transition: none !important;
-  }
+.calm .below {
+  transition: none !important;
 }
 .board {
   margin-top: 18px;
@@ -958,6 +956,15 @@ button.fc:disabled {
   outline: 2px solid var(--win);
   outline-offset: 1px;
 }
+/* new release ready (sw.js): reload offer in the overlay */
+.ov #upd {
+  pointer-events: auto;
+  justify-self: center;
+  border-color: var(--win);
+}
+.ov #upd[hidden] {
+  display: none;
+}
 .ov .nfc {
   pointer-events: auto;
   cursor: auto;
@@ -1047,5 +1054,5 @@ button.lnk:active {
 }
 .priv .ver {
   font-size: 11px;
-  opacity: 0.7;
+  color: var(--mut);
 }

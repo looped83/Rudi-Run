@@ -5,7 +5,8 @@
  * cache at once while every file is revalidated in the background (ETag → usually a 304), so a
  * new release shows up on the next visit without bumping a version. On install it reads
  * index.html and precaches every local file it references, so new scripts need no list here.
- * Cross-origin requests (Supabase) are never touched.
+ * Cross-origin requests (Supabase) are never touched. When the revalidated js/core.js carries
+ * another VERSION than the cached one, the page is told, so it can offer a reload.
  *
  * Bump CACHE only to throw away everything cached, e.g. after changing this strategy.
  */
@@ -52,9 +53,14 @@ self.addEventListener('fetch', (e) => {
     (async () => {
       const cache = await caches.open(CACHE);
       const hit = await cache.match(key, { ignoreSearch: req.mode === 'navigate' });
+      // the page reads hit, so keep a copy for the version check
+      const old = hit && req.url.endsWith('/js/core.js') ? hit.clone() : null;
       const update = fetch(req.mode === 'navigate' ? './' : req.url, { cache: 'no-cache' })
-        .then((res) => {
-          if (res.ok) cache.put(key, res.clone());
+        .then(async (res) => {
+          if (res.ok) {
+            cache.put(key, res.clone());
+            if (old) await announce(e.clientId, old, res.clone());
+          }
           return res;
         })
         .catch(() => hit || Response.error());
@@ -66,3 +72,10 @@ self.addEventListener('fetch', (e) => {
     })(),
   );
 });
+
+const ver = async (res) => (await res.text()).match(/const VERSION = '([^']+)'/)?.[1];
+
+async function announce(id, old, res) {
+  const [a, b] = await Promise.all([ver(old), ver(res)]);
+  if (a && b && a !== b) (await self.clients.get(id))?.postMessage({ update: b });
+}

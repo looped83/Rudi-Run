@@ -332,7 +332,7 @@ function draw() {
   x.globalCompositeOperation = 'source-over';
   const cz = zIdx % NZ;
   x.save();
-  if (shake > 0) x.translate(((rnd() - 0.5) * shake) | 0, ((rnd() - 0.5) * shake) | 0);
+  if (shake > 0 && !calm) x.translate(((rnd() - 0.5) * shake) | 0, ((rnd() - 0.5) * shake) | 0);
   if (zt < 1 && prevZ !== null) {
     drawBG(prevZ, off);
     const m = x;
@@ -549,7 +549,7 @@ function draw() {
     x.globalAlpha = 1;
     x.globalCompositeOperation = 'source-over';
   }
-  if (P_.zoom > 0) {
+  if (P_.zoom > 0 && !calm) {
     x.globalAlpha = 0.5;
     for (let i = 0; i < 10; i++) {
       const ly = ((i * 37 + t * 900) % H) | 0,
@@ -560,7 +560,7 @@ function draw() {
   }
   di(vig, 0, 0);
   if (flash > 0) {
-    x.globalAlpha = Math.min(0.5, flash);
+    x.globalAlpha = calm ? Math.min(0.12, flash * 0.3) : Math.min(0.5, flash);
     rect(0, 0, W, H, '#fff6e0');
     x.globalAlpha = 1;
   }

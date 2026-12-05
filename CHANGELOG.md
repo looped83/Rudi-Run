@@ -3,6 +3,17 @@
 Alle nennenswerten Änderungen an Rudi-Run. Versionen folgen [Semantic Versioning](https://semver.org/lang/de/):
 **Major** für grundlegende Umbauten, **Minor** für neue Inhalte und Features (Zonen, Outfits, Modi), **Patch** für Fehlerbehebungen und kleine Anpassungen.
 
+## [1.1.0] – 2026-12-05
+
+### Neu
+
+- Hinweis „Neue Version laden“, sobald eine neue Version bereitsteht, statt erst beim übernächsten Öffnen
+- Einstellung „Darstellung: Ruhig“: kein Bildschirmwackeln, keine Tempo-Streifen, kein Blinken, nur sanfte Blitze. Richtet sich anfangs nach der Systemeinstellung „Bewegung reduzieren“
+
+### Geändert
+
+- Versionsnummer im Menü besser lesbar
+
 ## [1.0.0] – 2026-12-05
 
 Erste versionierte Fassung.

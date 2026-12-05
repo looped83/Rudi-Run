@@ -125,6 +125,14 @@ if (canBuzz) {
     });
   }
 }
+for (const el of document.querySelectorAll('input[name=calm]')) {
+  el.checked = +el.value === calm;
+  el.addEventListener('change', () => {
+    calm = +el.value;
+    store.set('rudiCalm', calm);
+    document.documentElement.classList.toggle('calm', !!calm);
+  });
+}
 // app icon in the system's light/dark mode: home screens copy the icon once when the app is
 // added (iOS never updates it), so the mode at that moment decides between day and night
 const darkMQ = matchMedia('(prefers-color-scheme: dark)');
@@ -135,9 +143,16 @@ function appIcons() {
 }
 appIcons();
 darkMQ.addEventListener('change', appIcons);
-// offline play and instant repeat visits; only on https (GitHub Pages), never on a local dev server
-if ('serviceWorker' in navigator && location.protocol === 'https:')
+// offline play and instant repeat visits; only on https (GitHub Pages), never on a local dev server.
+// The worker reports a new release once it has fetched it; a reload then starts it.
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
   addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  navigator.serviceWorker.addEventListener('message', (e) => {
+    if (e.data?.update) $('upd').hidden = false;
+  });
+}
+$('upd').addEventListener('pointerdown', (e) => e.stopPropagation());
+$('upd').addEventListener('click', () => location.reload());
 $('ver').textContent = 'Rudi-Run ' + VERSION;
 renderFits();
 puIcons();

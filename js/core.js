@@ -11,7 +11,7 @@
  *   st     flow state: start | run | dying | over | pause            scr   #screen element
  */
 // release version (SemVer); bump together with CHANGELOG.md, the checks compare both
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 const $ = (id) => document.getElementById(id);
 const cv = $('c'),
   main = cv.getContext('2d'),
@@ -84,6 +84,10 @@ let best = +store.get('rudiBest', 0) || 0,
   bank = +store.get('rudiBank', 0) || 0,
   fit = store.get('rudiFit', 'none'),
   act = store.get('rudiMis', null);
+// calm picture (menu setting): no screen shake or speed lines, soft flashes, no blinking;
+// follows the system's reduce-motion setting until chosen in the menu
+let calm = store.get('rudiCalm', +matchMedia('(prefers-reduced-motion: reduce)').matches);
+document.documentElement.classList.toggle('calm', !!calm);
 hi.textContent = 'REKORD ' + best;
 
 let seed = 7;
