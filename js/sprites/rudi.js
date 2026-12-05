@@ -638,6 +638,44 @@ function outfit(cx, cy) {
     rect(cx + 0.5, cy - 4, 1, 0.5, '#d8343a');
     rect(cx - 2.5, cy - 4.5, 5.5, 0.5, '#fff0b0');
     if (((t * 3) | 0) % 4 === 0) rect(cx + 3, cy - 7, 0.5, 0.5, '#fff');
+  } else if (fit === 'fliege') {
+    rect(cx - 2.5, cy + 3, 2, 2.5, '#7a4cff');
+    rect(cx + 0.5, cy + 3, 2, 2.5, '#7a4cff');
+    rect(cx - 2.5, cy + 3, 2, 0.5, '#a88bff');
+    rect(cx + 0.5, cy + 3, 2, 0.5, '#a88bff');
+    rect(cx - 0.5, cy + 3.5, 1, 1.5, '#4a2aa8');
+  } else if (fit === 'kopfhoerer') {
+    rect(cx - 3, cy - 5.5, 6, 1, '#2a2d3a');
+    rect(cx - 3, cy - 5.5, 6, 0.5, '#4a4e66');
+    rect(cx - 3.5, cy - 5, 1, 2, '#2a2d3a');
+    rect(cx - 4.5, cy - 3.5, 2.5, 3, '#ff5f9f');
+    rect(cx - 4.5, cy - 3.5, 2.5, 0.5, '#ffa0c8');
+    // a small note drifts up now and then
+    const nt = (t * 0.8) % 2;
+    if (nt < 1) {
+      const nx = hpx(cx + 4 + nt * 2),
+        ny = hpx(cy - 7 - nt * 4);
+      x.globalAlpha = 1 - nt;
+      rect(nx, ny, 1, 1, '#ffd27a');
+      rect(nx + 1, ny - 2, 0.5, 2.5, '#ffd27a');
+      rect(nx + 1.5, ny - 2, 1, 0.5, '#ffd27a');
+      x.globalAlpha = 1;
+    }
+  } else if (fit === 'partyhut') {
+    const cols = ['#5fd3ff', '#ffd27a'];
+    for (let i = 0; i < 5; i++) rect(cx - 2.5 + i * 0.5, cy - 5 - i, 5 - i, 1, cols[i % 2]);
+    rect(cx - 1.5 + w * 0.5, cy - 11, 2, 1.5, '#ff5f9f');
+    rect(cx - 1 + w * 0.5, cy - 11, 1, 0.5, '#ffb0d0');
+  } else if (fit === 'schein') {
+    const by = hpx(cy - 9 + Math.sin(t * 2.5) * 0.5);
+    x.globalAlpha = 0.35;
+    rect(cx - 4.5, by - 1, 9, 2.5, '#fff0b0');
+    x.globalAlpha = 1;
+    rect(cx - 3, by - 0.5, 6, 0.5, '#ffe27a');
+    rect(cx - 3, by + 1, 6, 0.5, '#ffe27a');
+    rect(cx - 4, by, 1, 1, '#ffe27a');
+    rect(cx + 3, by, 1, 1, '#ffe27a');
+    if (((t * 3) | 0) % 5 === 0) rect(cx + 4, by - 1.5, 0.5, 0.5, '#fff');
   }
 }
 let snowAcc = 0,

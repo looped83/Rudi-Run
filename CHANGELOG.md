@@ -3,6 +3,20 @@
 Alle nennenswerten Änderungen an Rudi-Run. Versionen folgen [Semantic Versioning](https://semver.org/lang/de/):
 **Major** für grundlegende Umbauten, **Minor** für neue Inhalte und Features (Zonen, Outfits, Modi), **Patch** für Fehlerbehebungen und kleine Anpassungen.
 
+## [1.2.0] – 2026-12-05
+
+### Neu
+
+- Jede Zone hat eine eigene Besonderheit, angekündigt beim Betreten: Ballsaison am Spreeufer, Rückenwind auf dem Tempelhofer Feld, Rushhour am Alex, Touristengruppen am Brandenburger Tor, goldene Leckerlis auf der Museumsinsel, Leckerli-Kunst an der East Side Gallery, Socken-Flohmarkt im Mauerpark, Gegenwind am Potsdamer Platz und Power-up-Shopping am Ku'damm
+- Doppel-Hindernisse: zwei Hindernisse direkt hintereinander, immer mit genug Platz zum Landen und Abspringen
+- Fortschrittsbalken im HUD bis zur nächsten Zone
+- Vier neue Outfits: Fliege, Kopfhörer, Partyhut und Heiligenschein (bis 7000 Leckerlis)
+- 14 neue Missionen, z. B. eine ganze Runde durch Berlin, Läufe ohne Treffer, Socken, Bälle und Doppelsprünge; schwerere Missionen bringen mehr Leckerlis
+
+### Geändert
+
+- Das Spiel wird auch nach dem Tempolimit noch schwerer: ab dem Brandenburger Tor kommen Hindernisse dichter, jede weitere Runde durch Berlin ist etwas schneller
+
 ## [1.1.2] – 2026-12-05
 
 ### Geändert

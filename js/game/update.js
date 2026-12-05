@@ -85,7 +85,23 @@ function reset() {
   comboT = 0;
   mReward = 0;
   mDone = {};
-  R = { treats: 0, scooter: 0, zone: 0, near: 0, power: 0, combo: 0, rider: 0, score: 0 };
+  R = {
+    treats: 0,
+    scooter: 0,
+    zone: 0,
+    near: 0,
+    power: 0,
+    combo: 0,
+    rider: 0,
+    score: 0,
+    ball: 0,
+    sock: 0,
+    smash: 0,
+    pair: 0,
+    dj: 0,
+    hits: 0,
+    clean: 0,
+  };
   P_ = { shield: false, zoom: 0, mag: 0, dbl: 0, inv: 0 };
   sc.textContent = '0';
   cb.textContent = '';
@@ -132,10 +148,11 @@ function check(k) {
   for (const id of act) {
     const [txt, kk, n] = MS[id];
     if (kk === k && !mDone[id] && R[k] >= n) {
+      const rw = MS[id][3] || 50;
       mDone[id] = true;
-      mReward += 50;
+      mReward += rw;
       sfx('mission');
-      banner('Mission geschafft!', txt + ' · +50 aufs Konto');
+      banner('Mission geschafft!', txt + ' · +' + rw + ' aufs Konto');
     }
   }
 }
@@ -147,6 +164,8 @@ function smash(o) {
   o.fvy = -140;
   o.spin = 1;
   bonus += 5;
+  R.smash++;
+  check('smash');
   for (let i = 0; i < 6; i++)
     parts.push({
       x: o.x + 4,
@@ -157,28 +176,50 @@ function smash(o) {
       c: ['#ff5f5f', '#ffd25f', '#5fd3ff', '#b6ff5f'][i % 4],
     });
 }
-function spawnObs() {
-  const Z = ZN[zIdx % NZ],
-    ent = Object.entries(Z.ob).filter(([k]) => dist >= (OB[k].min || 0));
+// effects of the current zone (ZN[].fx): gravity, spacing, pairs, item odds
+const zfx = () => ZN[zIdx % NZ].fx || FX0;
+// difficulty once the speed cap is near: tension grows from zone 4 to zone 10, every new lap
+// through Berlin adds more; the spacing never drops below what one jump can handle
+const lap = () => Math.min(3, Math.floor(zIdx / NZ));
+const tension = () => Math.min(1, Math.max(0, (dist - 3 * ZLEN) / (6 * ZLEN))) + lap() * 0.25;
+// static ground obstacles: the only ones used for back-to-back pairs
+const lowGround = (k) => !OB[k].fly && !OB[k].sp;
+function pickObs(ent) {
   let tot = 0;
   for (const [, w] of ent) tot += w;
-  let r = rnd() * tot,
-    k = ent[0][0];
-  for (const [kk, w] of ent)
-    if ((r -= w) < 0) {
-      k = kk;
-      break;
-    }
-  const o = { k, x: W + 12, fy: 0, gap: 99 };
+  let r = rnd() * tot;
+  for (const [k, w] of ent) if ((r -= w) < 0) return k;
+  return ent[0][0];
+}
+function spawnObs() {
+  const Z = ZN[zIdx % NZ],
+    fx = zfx(),
+    ent = Object.entries(Z.ob).filter(([k]) => dist >= (OB[k].min || 0)),
+    k = pickObs(ent),
+    tn = tension(),
+    gap = Math.max(0.7, (1 - 0.22 * Math.min(1, tn) - 0.05 * lap()) * (fx.gap || 1)),
+    o = { k, x: W + 12, fy: 0, gap: 99 };
   OB[k].init && OB[k].init(o);
   obs.push(o);
-  nextObs = dist + spd * 0.85 + rnd() * spd * 0.9 + 40 + (OB[k].sp || 0) * 0.7;
-  if (!OB[k].fly && !OB[k].sp && rnd() < 0.3)
+  let extra = 0;
+  const low = lowGround(k) && ent.filter(([kk]) => lowGround(kk));
+  if (low && low.length && rnd() < 0.18 * Math.min(1, tn) + 0.06 * lap() + (fx.pair || 0)) {
+    // second obstacle with just enough room to land and jump again (longer on floaty gravity)
+    const k2 = pickObs(low),
+      off = OB[k].mw + spd * 0.6 * Math.max(1, 1 / (fx.g || 1)) + 26,
+      o2 = { k: k2, x: W + 12 + off, fy: 0, gap: 99, pair: 1 };
+    OB[k2].init && OB[k2].init(o2);
+    obs.push(o2);
+    extra = off;
+  }
+  nextObs = dist + extra + (spd * 0.85 + rnd() * spd * 0.9) * gap + 40 + (OB[k].sp || 0) * 0.7;
+  if (!extra && !OB[k].fly && !OB[k].sp && rnd() < (fx.row || 0.3))
     for (let i = 0; i < 5; i++)
       items.push({
         x: W + 12 + OB[k].mw / 2 - 20 + i * 10,
         y: -16 - Math.sin((i / 4) * Math.PI) * 24,
         k: 'treat',
+        gold: fx.gold,
       });
 }
 
@@ -231,7 +272,8 @@ function updDying(dt) {
 function update(dt) {
   if (st === 'dying') return updDying(dt);
   t += dt;
-  const base = Math.min(maxSpd, 120 + dist / 140);
+  // every lap through Berlin raises the top speed a little
+  const base = Math.min(maxSpd * (1 + 0.07 * lap()), 120 + dist / 140);
   spd = base * (P_.zoom > 0 ? 1.35 : 1);
   dist += spd * dt;
   const zi = Math.floor(dist / ZLEN);
@@ -240,12 +282,16 @@ function update(dt) {
     zIdx = zi;
     zt = 0;
     R.zone = Math.max(R.zone, zi);
+    if (!R.hits) R.clean = zi;
     const Z = ZN[zi % NZ];
     banner(Z.n, Z.s, (zi % NZ) + 1);
+    if (Z.fx) banner(Z.fx.t, Z.fx.d);
+    zpName();
     setTimeout(mkWalkers, 1400);
     sfx('zone');
     flash = 0.4;
     check('zone');
+    check('clean');
     zone((zi + 1) % NZ);
   }
   if (zt < 1) zt = Math.min(1, zt + dt / 1.4);
@@ -279,6 +325,8 @@ function update(dt) {
       sfx('jump');
     } else if (P_.dbl > 0 && !dog.dbl) {
       dog.dbl = true;
+      R.dj++;
+      check('dj');
       sfx('dbl');
       dog.vy = -235;
       holdT = 0.12;
@@ -295,9 +343,10 @@ function update(dt) {
     }
   }
   if (dog.air) {
-    let g = 900;
+    const gm = zfx().g || 1;
+    let g = 900 * gm;
     if (held && dog.vy < 0 && holdT < 0.2) {
-      g = 380;
+      g = 380 * gm;
       holdT += dt;
     }
     dog.vy += g * dt;
@@ -340,11 +389,13 @@ function update(dt) {
     });
   if (dist >= nextObs) spawnObs();
   if (dist >= nextItem) {
-    const near = obs.some((o) => o.x > W - 50);
+    const near = obs.some((o) => o.x > W - 50),
+      fx = zfx();
     items.push({
       x: W + 10,
       y: near || rnd() < 0.4 ? -40 : -13,
-      k: rnd() < 0.025 ? 'socke' : rnd() < 0.15 ? 'ball' : 'treat',
+      k: rnd() < (fx.sock || 0.025) ? 'socke' : rnd() < (fx.ball || 0.15) ? 'ball' : 'treat',
+      gold: fx.gold,
     });
     nextItem = dist + 180 + rnd() * 280;
   }
@@ -354,7 +405,7 @@ function update(dt) {
       y: -36,
       k: lives < 3 && rnd() < 0.35 ? 'herz' : ['mantel', 'zoom', 'mag', 'dbl'][(rnd() * 4) | 0],
     });
-    nextPow = dist + 1600 + rnd() * 1600;
+    nextPow = dist + (1600 + rnd() * 1600) * (zfx().pow || 1);
   }
   for (const o of obs) {
     o.x -= (spd + (o.flee ? 0 : OB[o.k].sp || 0)) * dt;
@@ -434,7 +485,7 @@ function update(dt) {
   }
   for (const c of cars) c.x -= (spd + c.v) * dt;
   cars = cars.filter((c) => c.x > -80);
-  obs = obs.filter((o) => o.x > -40 && o.x < W + 80 && o.fy > -H);
+  obs = obs.filter((o) => o.x > -40 && o.x < W + 400 && o.fy > -H);
   parts = parts.filter((p) => p.life > 0);
   pops = pops.filter((p) => p.life > 0);
   const d = dogBox();
@@ -480,10 +531,21 @@ function update(dt) {
     comboT = 1.8;
     R.combo = Math.max(R.combo, combo);
     check('combo');
-    if (b.k === 'socke') socks++;
+    if (b.k === 'socke') {
+      socks++;
+      R.sock++;
+      check('sock');
+    } else if (b.k === 'ball') {
+      R.ball++;
+      check('ball');
+    }
     sfx(b.k === 'treat' ? 'treat' : 'ball', combo);
     chompT = 0.14;
-    const v = (b.k === 'socke' ? 100 : b.k === 'ball' ? 50 : 25) * combo * (P_.zoom > 0 ? 2 : 1);
+    const v =
+      (b.k === 'socke' ? 100 : b.k === 'ball' ? 50 : 25) *
+      combo *
+      (P_.zoom > 0 ? 2 : 1) *
+      (b.gold ? 2 : 1);
     bonus += v;
     R.treats++;
     check('treats');
@@ -536,6 +598,10 @@ function update(dt) {
         R.scooter++;
         check('scooter');
       }
+      if (o.pair) {
+        R.pair++;
+        check('pair');
+      }
       if (o.k === 'rad' || o.k === 'skater') {
         R.rider++;
         check('rider');
@@ -550,6 +616,7 @@ function update(dt) {
     }
   }
   animRudi(dt, dog.air ? 'air' : 'run');
+  zpUpd();
   score = Math.floor(dist / 10) + bonus;
   R.score = score;
   const s = String(score);

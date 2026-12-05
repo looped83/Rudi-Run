@@ -222,6 +222,30 @@ main {
   font-size: clamp(18px, 4.6vw, 24px);
   padding: 6px 9px;
 }
+#zp {
+  display: grid;
+  gap: 4px;
+  font-size: 0.72em;
+  color: var(--mut);
+  min-width: 9em;
+}
+#zp i {
+  display: block;
+  height: 4px;
+  background: #2b2e66;
+  border-radius: 2px;
+  overflow: hidden;
+}
+#zp u {
+  display: block;
+  height: 100%;
+  background: var(--win);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.screen:not([data-st='run']):not([data-st='pause']) #zp {
+  display: none;
+}
 #cb {
   color: var(--win);
 }

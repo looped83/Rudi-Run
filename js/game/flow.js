@@ -49,6 +49,7 @@ function start() {
   reset();
   step = 0;
   zone(0);
+  zpName();
   mkWalkers();
   run();
   sfx('start');
