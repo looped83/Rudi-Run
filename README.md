@@ -2,8 +2,6 @@
 
 Ein Pixel-Endless-Runner durch Berlin: Rudi springt durch zehn Zonen: von Kreuzberg über Spreeufer, Tempelhofer Feld, Alex, Brandenburger Tor, Museumsinsel, East Side Gallery, Mauerpark und Potsdamer Platz bis zum Ku'damm – danach geht's wieder von vorn los. Mit gemeinsamer Top-10-Bestenliste, Missionen, Outfits und Power-ups.
 
-**Spielen:** https://looped83.github.io/Rudi-Run/ – auf dem Handy über „Zum Home-Bildschirm“ auch als Vollbild-App.
-
 ## Projektstruktur
 
 | Pfad | Inhalt |
