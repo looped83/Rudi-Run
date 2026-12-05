@@ -204,7 +204,6 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 $('upd').addEventListener('pointerdown', (e) => e.stopPropagation());
 $('upd').addEventListener('click', () => location.reload());
 $('ver').textContent = 'Rudi Runs ' + VERSION;
-$('verB').textContent = 'v' + VERSION;
 renderFits();
 puIcons();
 renderMis();

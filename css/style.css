@@ -1429,8 +1429,7 @@ button.lnk:active {
 .priv a {
   color: var(--win);
 }
-.priv .ver,
-.vb {
+.priv .ver {
   display: inline-block;
   padding: 4px 8px;
   border-radius: 4px;
@@ -1443,7 +1442,4 @@ button.lnk:active {
 }
 .priv .ver {
   margin-top: 4px;
-}
-.vb {
-  margin-left: 8px;
 }
