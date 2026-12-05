@@ -3,7 +3,15 @@
 Alle nennenswerten Änderungen an Rudi-Run. Versionen folgen [Semantic Versioning](https://semver.org/lang/de/):
 **Major** für grundlegende Umbauten, **Minor** für neue Inhalte und Features (Zonen, Outfits, Modi), **Patch** für Fehlerbehebungen und kleine Anpassungen.
 
-## [1.3.2] – 2026-12-05
+## [1.4.0] – 2026-12-05
+
+### Neu
+
+- Sechstes Power-up: Hundepfeife, alles läuft 6 Sekunden in Zeitlupe
+
+### Geändert
+
+- Power-ups und „So spielst du“ im Menü: Überschrift und Text jeweils einzeilig; auf dem Handy 2 Spalten mit Icon über dem Text, ab Tablet-Breite 3 Spalten
 
 ### Behoben
 

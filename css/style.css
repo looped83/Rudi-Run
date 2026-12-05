@@ -780,31 +780,57 @@ button.fc:disabled {
   background: linear-gradient(90deg, var(--acc), var(--win));
   transition: width 0.4s;
 }
+/* tiles: 2 columns on phones, 3 from tablet width (6 power-ups = 3 x 2), one line each */
 .tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
+}
+@media (min-width: 640px) {
+  .tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 .tile {
   display: flex;
-  gap: 10px;
+  gap: 8px;
   align-items: center;
-  padding: 10px;
+  padding: 8px 10px 8px 8px;
   border-radius: 12px;
   background: #0c0d26;
 }
+.tile > div {
+  min-width: 0;
+}
+/* narrow phones: icon above the text, so both lines get the full tile width */
+@media (max-width: 519px) {
+  .tile {
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px 8px;
+    text-align: center;
+  }
+  .tile > div {
+    width: 100%;
+  }
+}
 .tile canvas {
   flex: none;
-  width: 48px;
-  height: 48px;
+  width: 40px;
+  height: 40px;
   image-rendering: pixelated;
 }
-.tile b {
+.tile b,
+.tile span {
   display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tile b {
   font-size: 14px;
 }
 .tile span {
-  display: block;
   font-size: 13px;
   color: var(--mut2);
   line-height: 1.35;
@@ -813,8 +839,8 @@ button.fc:disabled {
   flex: none;
   display: grid;
   place-items: center;
-  min-width: 48px;
-  height: 48px;
+  min-width: 40px;
+  height: 40px;
   color: var(--ink);
 }
 .ico svg {
@@ -823,6 +849,8 @@ button.fc:disabled {
 }
 .hearts {
   display: flex;
+  align-items: center;
+  justify-content: center;
   gap: 3px;
 }
 .hearts svg {
