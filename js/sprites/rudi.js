@@ -645,14 +645,14 @@ function outfit(cx, cy) {
     rect(cx + 0.5, cy + 3, 2, 0.5, '#a88bff');
     rect(cx - 0.5, cy + 3.5, 1, 1.5, '#4a2aa8');
   } else if (fit === 'cap') {
-    rect(cx - 3, cy - 6, 6, 2, '#ff8a2a');
-    rect(cx - 2.5, cy - 6.5, 5, 0.5, '#ff8a2a');
-    rect(cx - 2.5, cy - 6.5, 3, 0.5, '#ffb066');
-    rect(cx + 0.5, cy - 5.5, 2, 1, '#f2f2f2');
-    rect(cx - 3, cy - 4.5, 6, 0.5, '#c25a12');
-    rect(cx + 3, cy - 4.5, 3, 1, '#ff8a2a');
-    rect(cx + 3, cy - 4, 3, 0.5, '#c25a12');
-    rect(cx - 0.5, cy - 7, 1, 0.5, '#c25a12');
+    rect(cx - 3, cy - 4.5, 6, 2, '#ff8a2a');
+    rect(cx - 2.5, cy - 5, 5, 0.5, '#ff8a2a');
+    rect(cx - 2.5, cy - 5, 3, 0.5, '#ffb066');
+    rect(cx + 0.5, cy - 4, 2, 1, '#f2f2f2');
+    rect(cx - 3, cy - 3, 6, 0.5, '#c25a12');
+    rect(cx + 3, cy - 3, 3, 1, '#ff8a2a');
+    rect(cx + 3, cy - 2.5, 3, 0.5, '#c25a12');
+    rect(cx - 0.5, cy - 5.5, 1, 0.5, '#c25a12');
   } else if (fit === 'kopfhoerer') {
     rect(cx - 3, cy - 5.5, 6, 1, '#2a2d3a');
     rect(cx - 3, cy - 5.5, 6, 0.5, '#4a4e66');
