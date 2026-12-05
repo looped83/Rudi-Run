@@ -8,6 +8,7 @@ Alle nennenswerten Änderungen an Rudi-Run. Versionen folgen [Semantic Versionin
 ### Neu
 
 - Sechstes Power-up: Hundepfeife, alles läuft 6 Sekunden in Zeitlupe
+- Zehntes Outfit: Basecap für 2000 Leckerlis, damit das Outfit-Raster auf dem Desktop voll ist (5 × 2)
 
 ### Geändert
 
