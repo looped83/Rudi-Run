@@ -91,7 +91,7 @@
     <main>
       <h1 class="sr">Rudi-Run</h1>
       <div class="cab">
-        <div class="screen" id="screen">
+        <div class="screen" id="screen" data-st="start">
           <canvas id="c" width="320" height="180"></canvas>
           <div class="hud">
             <div class="l">
@@ -159,11 +159,36 @@
             <p id="zbS"></p>
           </div>
           <div class="ov" id="ov">
-            <canvas id="hero" width="64" height="60"></canvas>
-            <h2 id="ovT">Rudi-Run</h2>
-            <p id="ovP">
-              Von Kreuzberg bis zum Ku'damm: tippen zum Springen, halten springt höher.
-            </p>
+            <div class="logo">
+              <canvas id="hero" width="64" height="60"></canvas>
+              <div>
+                <h2 id="ovT">
+                  Rudi<svg
+                    class="tv"
+                    viewBox="0 0 11 26"
+                    shape-rendering="crispEdges"
+                    aria-hidden="true"
+                  >
+                    <path fill="#ff5f5f" d="M5 0h1v2H5z" />
+                    <path
+                      fill="#c9cde8"
+                      d="M5 2h1v5H5zM3 7h5v1H3zM2 8h7v1H2zM1 9h9v2H1zM2 11h7v1H2zM3 12h5v1H3zM4 13h3v11H4zM3 24h5v2H3z"
+                    />
+                    <path fill="#ffd27a" d="M2 9h1v1H2zM5 9h1v1H5zM8 9h1v1H8z" />
+                    <path fill="#8e93bf" d="M6 13h1v11H6zM1 10h9v1H1z" /></svg
+                  >Run
+                </h2>
+                <p class="tag">Von Kreuzberg bis zum Ku'damm</p>
+              </div>
+            </div>
+            <p id="ovP">Tippen zum Springen, halten springt höher.</p>
+            <div class="stats" id="ovS">
+              <span><small>Rekord</small><b id="stB">0</b></span
+              ><span><small>Leckerlis</small><b id="stK">0</b></span
+              ><span class="nx"
+                ><small id="stN"></small><i><u id="stP"></u></i
+              ></span>
+            </div>
             <form class="nf" id="nf" autocomplete="off" hidden>
               <label for="nfI">Unter welchem Namen eintragen?</label>
               <div>
@@ -183,7 +208,7 @@
             <div class="mh" id="ovMh">Missionen</div>
             <ul id="ovM"></ul>
             <button type="button" class="chip" id="upd" hidden>Neue Version laden</button>
-            <p class="blink" id="ovC">Tippen zum Starten</p>
+            <button type="button" class="cta" id="ovC">Los geht's</button>
           </div>
         </div>
         <div class="keys" aria-hidden="true">

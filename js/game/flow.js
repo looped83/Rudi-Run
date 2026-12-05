@@ -8,11 +8,61 @@ if (window.IntersectionObserver)
   new IntersectionObserver((e) => {
     scrVis = e[0].isIntersecting;
   }).observe(scr);
+/* attract mode: behind the start screen Rudi runs through Kreuzberg by himself. Runs at ~30 fps,
+   only while the start screen is visible, never in the calm picture; silent, no missions. */
+let draf = 0,
+  dlast = 0;
+const demoOK = () =>
+  st === 'start' &&
+  !ov.hidden &&
+  !document.hidden &&
+  scrVis &&
+  !document.body.classList.contains('mo') &&
+  !document.documentElement.classList.contains('calm');
+function demoStart() {
+  demo = true;
+  reset();
+  mkWalkers();
+  dlast = performance.now();
+  draf = requestAnimationFrame(demoLoop);
+}
+function demoStop() {
+  if (!demo) return;
+  demo = false;
+  cancelAnimationFrame(draf);
+  reset();
+}
+// jumps shortly before each obstacle and holds the jump for wide or tall ones
+function demoBot() {
+  let nx = null;
+  for (const o of obs) if (!o.flee && o.x + OB[o.k].mw > DX && (!nx || o.x < nx.x)) nx = o;
+  const d = nx ? nx.x - (DX + 23) : 99;
+  held = d < spd * 0.16 + 4 && (OB[nx.k].mw > 11 || OB[nx.k].box.some((b) => b[1] < -16));
+  if (d < spd * 0.13 + 3) jq = 0.12;
+}
+function demoLoop(ts) {
+  if (!demoOK()) return demoStop();
+  draf = requestAnimationFrame(demoLoop);
+  if (ts - dlast < 31) return;
+  const dt = Math.min(0.034, (ts - dlast) / 1000);
+  dlast = ts;
+  demoBot();
+  update(dt);
+  // stays in Kreuzberg: a soft flash hides the jump back to the start of the zone
+  if (dist > ZLEN - 300) {
+    reset();
+    mkWalkers();
+    flash = 0.7;
+  }
+  draw();
+}
 setInterval(() => {
   if (ov.hidden || document.hidden || !scrVis || document.body.classList.contains('mo')) return;
   ht += 0.1;
   hero();
   if (st === 'start') {
+    if (demo) return;
+    if (demoOK()) return demoStart();
     t = ht;
     draw();
   } else if (st === 'over') {
@@ -40,6 +90,7 @@ function run() {
   musicStart();
 }
 function start() {
+  demoStop();
   for (let i = 0; i < 3; i++)
     if (mDone[act[i]]) {
       const pool = MK.filter((k) => !act.includes(k));
@@ -92,6 +143,7 @@ function finish() {
     best = score;
     store.set('rudiBest', best);
     hi.textContent = 'REKORD ' + best;
+    $('stB').textContent = best;
   }
   bank += R.treats + mReward;
   store.set('rudiBank', bank);
@@ -120,7 +172,7 @@ function finish() {
   store.set('rudiMis', act);
   mDone = {};
   done.forEach((id) => (mDone[id] = 0));
-  ovC.textContent = 'Tippen für neue Runde';
+  ovC.textContent = 'Nochmal laufen';
   ov.hidden = false;
   lock = performance.now() + 500;
   if (pend) nfShow();
@@ -137,7 +189,7 @@ function pause() {
   ovT.textContent = 'Pause';
   ovP.textContent = 'Rudi schnüffelt kurz an einer Laterne.';
   renderMis();
-  ovC.textContent = 'Tippen zum Weiterspielen';
+  ovC.textContent = 'Weiterspielen';
   ov.hidden = false;
 }
 function press() {

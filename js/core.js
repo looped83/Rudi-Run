@@ -11,7 +11,7 @@
  *   st     flow state: start | run | dying | over | pause            scr   #screen element
  */
 // release version (SemVer); bump together with CHANGELOG.md, the checks compare both
-const VERSION = '1.2.0';
+const VERSION = '1.3.0';
 const $ = (id) => document.getElementById(id);
 const cv = $('c'),
   main = cv.getContext('2d'),
@@ -89,6 +89,9 @@ let best = +store.get('rudiBest', 0) || 0,
 let calm = store.get('rudiCalm', +matchMedia('(prefers-reduced-motion: reduce)').matches);
 document.documentElement.classList.toggle('calm', !!calm);
 hi.textContent = 'REKORD ' + best;
+$('stB').textContent = best;
+// attract mode: Rudi runs by himself behind the start screen (js/game/flow.js)
+let demo = false;
 
 let seed = 7;
 const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;

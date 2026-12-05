@@ -99,11 +99,17 @@ function renderFits() {
   $('bank').innerHTML = 'Konto: <b>' + bank + '</b> Leckerlis';
   const ni = FITS.findIndex((f) => f[2] > bank),
     pr = ni > 0 ? FITS[ni - 1][2] : 0;
-  $('pgB').style.width = (ni < 0 ? 100 : ((bank - pr) / (FITS[ni][2] - pr)) * 100) + '%';
+  const pc = ni < 0 ? 100 : ((bank - pr) / (FITS[ni][2] - pr)) * 100;
+  $('pgB').style.width = pc + '%';
   $('pgT').textContent =
     ni < 0
       ? 'Alle Outfits freigeschaltet!'
       : 'Noch ' + (FITS[ni][2] - bank) + ' Leckerlis bis ' + FART[FITS[ni][0]];
+  // start screen: treat account and the next outfit
+  $('stK').textContent = bank;
+  $('stN').textContent =
+    ni < 0 ? 'Alle Outfits' : 'Noch ' + (FITS[ni][2] - bank) + ' bis ' + FART[FITS[ni][0]];
+  $('stP').style.transform = 'scaleX(' + pc / 100 + ')';
 }
 function puIcons() {
   const m = x,
@@ -200,7 +206,9 @@ function renderMis() {
         (mDone[id] ? '✓' : '○') +
         '</b><span>' +
         MS[id][0] +
-        '</span></li>',
+        '</span><em>+' +
+        (MS[id][3] || 50) +
+        '</em></li>',
     )
     .join('');
 }

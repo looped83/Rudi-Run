@@ -489,8 +489,8 @@ function draw() {
   const s = dog.air ? 'air' : 'run';
   if (st === 'dying' || st === 'over')
     rudiRot(DX + 13 + dieX, G + dog.h - 10 + (3 * dieA) / Math.PI, dieA);
-  else if (st === 'start') rudi(DX, G, 'sit', 0);
-  else if (!(P_.inv > 0 && ((t * 12) | 0) % 2)) rudi(DX, hp(G + dog.h), s);
+  else if ((st !== 'start' || demo) && !(P_.inv > 0 && ((t * 12) | 0) % 2))
+    rudi(DX, hp(G + dog.h), s);
   if (P_.dbl > 0 && !dog.dbl) rect(DX + 8, (G + dog.h - 26) | 0, 3, 2, '#ffd25f');
   if (st === 'over')
     for (let i = 0; i < 3; i++) {

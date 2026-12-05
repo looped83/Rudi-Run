@@ -297,9 +297,154 @@ main {
   justify-self: center;
   text-shadow: var(--sh);
 }
-#ovC {
+/* start button (also "play again" and "continue") */
+.ov .cta {
+  pointer-events: auto;
+  justify-self: center;
+  min-height: 0;
+  margin-top: 4px;
+  padding: 14px 26px;
+  font:
+    400 clamp(13px, 1.8vw, 16px)/1 'Press Start 2P',
+    monospace;
+  color: #2a1606;
+  touch-action: manipulation;
+  box-shadow:
+    0 4px 0 #a5520f,
+    0 10px 22px rgba(0, 0, 0, 0.4);
+  animation: cta 1.6s ease-in-out infinite;
+}
+.ov .cta:active {
+  animation: none;
+  box-shadow: 0 1px 0 #a5520f;
+}
+.ov .cta[hidden] {
+  display: none;
+}
+@keyframes cta {
+  50% {
+    transform: scale(1.05);
+  }
+}
+.calm .ov .cta {
+  animation: none;
+}
+/* start screen: logo with Rudi, stats, missions, button, then the controls hint */
+.screen[data-st='start'] :is(#sc, #hi, #lv),
+.screen[data-st='over'] :is(#sc, #hi, #lv) {
+  display: none;
+}
+.screen[data-st='start'] .ov {
+  background: radial-gradient(
+    ellipse 62% 72% at 50% 46%,
+    rgba(12, 13, 38, 0.74),
+    rgba(12, 13, 38, 0.22)
+  );
+}
+.logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 14px;
+}
+.logo > div {
+  display: grid;
+  gap: 8px;
+}
+@media (orientation: landscape) {
+  .logo {
+    flex-direction: row;
+  }
+}
+.screen[data-st='start'] .ov h2 {
+  font-size: clamp(28px, 6.4vw, 58px);
+  line-height: 1.1;
+  white-space: nowrap;
+  text-shadow:
+    -3px 0 0 #0c0d26,
+    3px 0 0 #0c0d26,
+    0 -3px 0 #0c0d26,
+    0 4px 0 #e0892a,
+    0 7px 0 #7a3a10,
+    0 10px 0 #0c0d26,
+    0 0 28px rgba(255, 190, 90, 0.45);
+  animation: bob 2.4s steps(2) infinite;
+}
+@keyframes bob {
+  50% {
+    transform: translateY(-2px);
+  }
+}
+.calm .screen .ov h2 {
+  animation: none;
+}
+.ov .tv {
+  display: inline-block;
+  height: 1.25em;
+  width: auto;
+  margin: 0 0.1em;
+  vertical-align: -0.12em;
+  filter: drop-shadow(0 0 6px rgba(140, 207, 255, 0.45)) drop-shadow(2px 2px 0 #0c0d26);
+}
+.ov .tag {
+  font:
+    400 clamp(9px, 1.2vw, 11px)/1.4 'Press Start 2P',
+    monospace;
+  color: var(--mut2);
+  max-width: none;
+}
+.screen:not([data-st='start']) .tag {
+  display: none;
+}
+.screen[data-st='start'] #ovP {
+  order: 10;
+  font-size: 13px;
+  color: var(--mut);
+}
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.ov .stats[hidden],
+.screen:not([data-st='start']):not([data-st='over']) .stats {
+  display: none;
+}
+.stats > span {
+  display: grid;
+  gap: 4px;
+  align-content: center;
+  text-align: left;
+  padding: 7px 12px;
+  border-radius: 10px;
+  background: rgba(12, 13, 38, 0.82);
+  border: 1px solid #2b2e66;
+}
+.stats small {
+  font-size: 12px;
+  color: var(--mut);
+}
+.stats b {
+  font:
+    400 14px/1 'Press Start 2P',
+    monospace;
   color: var(--win);
-  font-weight: 600;
+}
+.stats i {
+  display: block;
+  height: 5px;
+  border-radius: 3px;
+  background: #2b2e66;
+  overflow: hidden;
+}
+.stats u {
+  display: block;
+  height: 100%;
+  background: var(--win);
+  transform: scaleX(0);
+  transform-origin: left;
 }
 .ov ul {
   list-style: none;
@@ -309,8 +454,10 @@ main {
   font-size: 14px;
   line-height: 1.45;
   background: rgba(12, 13, 38, 0.85);
-  border-radius: 8px;
-  max-width: 34ch;
+  border-radius: 10px;
+  border: 1px solid #2b2e66;
+  max-width: 40ch;
+  width: 100%;
   display: grid;
   gap: 4px;
 }
@@ -322,6 +469,14 @@ main {
   color: var(--mut);
   font-weight: 600;
   flex: none;
+}
+.ov li em {
+  margin-left: auto;
+  padding-left: 10px;
+  font-style: normal;
+  font-weight: 600;
+  color: var(--win);
+  opacity: 0.85;
 }
 .ov li.ok {
   color: var(--win);
@@ -834,8 +989,18 @@ button.fc:disabled {
     padding: 6px 10px;
     gap: 2px;
   }
-  .ov .mh {
+  .ov .mh,
+  .screen[data-st='start'] #ovP {
     display: none;
+  }
+  .screen[data-st='start'] .ov h2 {
+    font-size: 26px;
+  }
+  .stats > span {
+    padding: 4px 10px;
+  }
+  .ov .cta {
+    padding: 10px 20px;
   }
 }
 .calm .below {
@@ -1023,7 +1188,7 @@ button.lnk:active {
 }
 @media (max-height: 620px), (orientation: landscape) and (max-width: 900px) {
   #hero {
-    display: none;
+    width: 56px;
   }
 }
 .seg {

@@ -133,6 +133,7 @@ function pop(txt, px, py, c) {
 let zbUntil = 0;
 // zone banners carry a small "LEVEL n/10" kicker; other banners wait until it has faded
 function banner(a, b, lvl) {
+  if (demo) return;
   const wait = zbUntil - performance.now();
   if (!lvl && wait > 0) return setTimeout(() => banner(a, b), wait);
   zbK.textContent = lvl ? 'LEVEL ' + lvl + '/' + NZ : '';
@@ -145,6 +146,7 @@ function banner(a, b, lvl) {
   if (lvl) zbUntil = performance.now() + 2400;
 }
 function check(k) {
+  if (demo) return;
   for (const id of act) {
     const [txt, kk, n] = MS[id];
     if (kk === k && !mDone[id] && R[k] >= n) {
@@ -577,7 +579,7 @@ function update(dt) {
         smash(o);
         continue;
       }
-      if (P_.inv > 0) continue;
+      if (P_.inv > 0 || demo) continue;
       if (P_.shield) {
         sfx('shield');
         buzz(30);

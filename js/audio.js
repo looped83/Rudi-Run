@@ -7,7 +7,7 @@
 const canBuzz = typeof navigator.vibrate === 'function' && matchMedia('(pointer: coarse)').matches;
 let vib = store.get('rudiVib', 1);
 function buzz(p) {
-  if (canBuzz && vib) navigator.vibrate(p);
+  if (canBuzz && vib && !demo) navigator.vibrate(p);
 }
 /* ---------- audio ---------- */
 let AC = null,
@@ -172,7 +172,7 @@ const SFX = {
   },
 };
 function sfx(n, a) {
-  if (AC && !muted && AC.state === 'running') SFX[n](a);
+  if (AC && !muted && !demo && AC.state === 'running') SFX[n](a);
 }
 /* music: original 8-bar chiptune, one mood per kiez */
 const MEL = [
