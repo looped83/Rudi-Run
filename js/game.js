@@ -134,12 +134,10 @@ const HEART = (on) =>
   '" d="M1 1h2v1h1V1h2v2H5v1H4v1H3V4H2V3H1z"/>' +
   (on ? '<path fill="#ffb0b8" d="M1 1h1v1H1z"/>' : '') +
   '</svg>';
-// 3 lives at start; extra hearts stack up to MAXL
-const MAXL = 5;
 let lives = 3;
 function renderLives(hit) {
   const lv = $('lv');
-  lv.innerHTML = Array.from({ length: Math.max(3, lives) }, (_, i) => HEART(i < lives)).join('');
+  lv.innerHTML = [0, 1, 2].map((i) => HEART(i < lives)).join('');
   if (hit) {
     lv.classList.remove('hit');
     void lv.offsetWidth;
@@ -551,10 +549,7 @@ function update(dt) {
     items.push({
       x: W + 10,
       y: -36,
-      k:
-        lives < MAXL && rnd() < (lives < 3 ? 0.35 : 0.15)
-          ? 'herz'
-          : ['mantel', 'zoom', 'mag', 'dbl'][(rnd() * 4) | 0],
+      k: lives < 3 && rnd() < 0.35 ? 'herz' : ['mantel', 'zoom', 'mag', 'dbl'][(rnd() * 4) | 0],
     });
     nextPow = dist + 1600 + rnd() * 1600;
   }
@@ -658,7 +653,7 @@ function update(dt) {
         dbl: 'Quietsche-Ente!',
       }[b.k];
       if (b.k === 'herz') {
-        lives = Math.min(MAXL, lives + 1);
+        lives = Math.min(3, lives + 1);
         renderLives();
         sfx('life');
       } else if (b.k === 'mantel') P_.shield = true;
