@@ -118,7 +118,13 @@ async function run(label, options) {
     await ev('pointerdown', 300);
     await ev('pointerup', 302);
   } else await page.keyboard.press('Space');
-  await page.waitForTimeout(400);
+  // the HUD switches to 'run' once the overlay has faded out (320 ms timer): wait for it, so a
+  // slow CI runner does not fail here
+  await page
+    .waitForFunction(() => document.getElementById('screen').dataset.st === 'run', null, {
+      timeout: 3000,
+    })
+    .catch(() => {});
   check((await state()) === 'run', 'round starts');
 
   await page.click('#tP');
