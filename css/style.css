@@ -26,7 +26,7 @@
    LAYOUT: kleiner Titel, Automat mit Spielfeld (hochkant oder quer), drei Knöpfe, Outfits darunter */
 :root {
   color-scheme: dark;
-  --sh: 0 0 2px #0c0d26, 0 0 6px #0c0d26, 1px 1px 0 #0c0d26;
+  --sh: 0 0 2px var(--panel), 0 0 6px var(--panel), 1px 1px 0 var(--panel);
   --mut2: #d4d1ef;
   --bg: #14163a;
   --ink: #f3eee6;
@@ -35,6 +35,16 @@
   --win: #ffd27a;
   --sky: #8ccfff;
   --case: #23265c;
+  /* surfaces: --panel for cards and fields, --glass over the game, --glass2 for overlay boxes */
+  --panel: #0c0d26;
+  --glass: rgba(12, 13, 38, 0.72);
+  --glass2: rgba(12, 13, 38, 0.85);
+  /* lines: --line around cards, --line2 around controls (buttons, fields); --dis for disabled */
+  --line: #2b2e66;
+  --line2: #3a3d7a;
+  --dis: #9693c0;
+  /* scales – type (DM Sans): 12 caption · 14 text · 16 body; pixel font: 8 · 10 · 14 + headings;
+     radius: 4 badge · 8 control · 12 card · 16 section; spacing on a 4 px grid */
 }
 * {
   box-sizing: border-box;
@@ -84,11 +94,11 @@ main {
 }
 .cab {
   background: var(--case);
-  border-radius: 18px;
-  padding: clamp(6px, 1.6vw, 16px);
+  border-radius: 16px;
+  padding: clamp(8px, 1.6vw, 16px);
   margin-inline: auto;
   box-shadow:
-    0 0 0 3px #0c0d26 inset,
+    0 0 0 3px var(--panel) inset,
     0 18px 40px -18px #000,
     0 0 80px -20px rgba(240, 127, 29, 0.28);
 }
@@ -99,17 +109,17 @@ main {
   pointer-events: none;
   background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.09) 0 1px, transparent 1px 3px);
   box-shadow:
-    inset 0 0 0 2px #0c0d26,
+    inset 0 0 0 2px var(--panel),
     inset 0 0 28px rgba(140, 207, 255, 0.12);
-  border-radius: 10px;
+  border-radius: 8px;
 }
 .screen {
   position: relative;
   aspect-ratio: 16/9;
   margin-inline: auto;
-  border-radius: 10px;
+  border-radius: 8px;
   overflow: hidden;
-  background: #0c0d26;
+  background: var(--panel);
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
@@ -127,8 +137,8 @@ main {
   z-index: 2;
   position: absolute;
   top: 8px;
-  left: 10px;
-  right: 10px;
+  left: 12px;
+  right: 12px;
   /* grid: the score and the buttons alone set the outer columns, so the zone line in the
      middle runs from the score to the menu; the rows below span into the middle column */
   display: grid;
@@ -138,7 +148,7 @@ main {
   font:
     400 clamp(10px, 1.6vw, 13px)/1.5 'Press Start 2P',
     monospace;
-  text-shadow: 2px 2px 0 #0c0d26;
+  text-shadow: 2px 2px 0 var(--panel);
   pointer-events: none;
 }
 .hud :is(.l, .r) {
@@ -170,8 +180,7 @@ main {
 }
 #lv {
   display: flex;
-  gap: 3px;
-  padding: 4px 6px;
+  gap: 4px;
 }
 #lv svg {
   width: clamp(12px, 2.4vw, 16px);
@@ -188,20 +197,19 @@ main {
 }
 .hb {
   display: flex;
-  gap: 6px;
+  gap: 8px;
   pointer-events: auto;
-  margin-bottom: 2px;
 }
 .ib {
   width: 40px;
   height: 40px;
   min-height: 0;
-  padding: 9px;
-  border-radius: 10px;
-  background: rgba(12, 13, 38, 0.72);
+  padding: 8px;
+  border-radius: 8px;
+  background: var(--glass);
   color: var(--ink);
   box-shadow: none;
-  border: 1px solid #3a3d7a;
+  border: 1px solid var(--line2);
   touch-action: manipulation;
 }
 .ib svg {
@@ -230,16 +238,15 @@ main {
   display: none;
 }
 .hud span {
-  background: rgba(12, 13, 38, 0.72);
-  border-radius: 6px;
-  padding: 4px 7px;
+  background: var(--glass);
+  border-radius: 8px;
+  padding: 6px 8px;
 }
 .hud span:empty {
   display: none;
 }
 #sc {
   font-size: clamp(18px, 4.6vw, 24px);
-  padding: 6px 9px;
 }
 /* progress to the next zone: a thin line with a marker between the score and the menu,
    centred on the score box (same height as #sc) */
@@ -248,20 +255,20 @@ main {
   display: flex;
   align-items: center;
   height: calc(clamp(18px, 4.6vw, 24px) * 1.5 + 12px);
-  padding: 0 6px;
+  padding: 0 8px;
   background: none;
 }
 #zp i {
   position: relative;
   flex: 1;
   height: 3px;
-  border-radius: 2px;
+  border-radius: 99px;
   background: rgba(255, 255, 255, 0.18);
 }
 #zp u {
   display: block;
   height: 100%;
-  border-radius: 2px;
+  border-radius: 99px;
   background: var(--win);
   transform: scaleX(0);
   transform-origin: left;
@@ -269,16 +276,16 @@ main {
 #zp i::after {
   content: '';
   position: absolute;
-  left: var(--p, 0%);
+  /* --f: 0…1, the marker stays on the line from start to end */
+  left: calc((100% - 9px) * var(--f, 0));
   top: -3px;
   width: 9px;
   height: 9px;
-  margin-left: -4px;
-  border-radius: 1px;
   background: var(--win);
-  box-shadow: 0 0 0 2px #0c0d26;
+  box-shadow: 0 0 0 2px var(--panel);
 }
-.screen:not([data-st='run']):not([data-st='pause']) #zp {
+/* only in a round: the zone line, combo and power-up time (they would linger after a fall) */
+.screen:not([data-st='run']):not([data-st='pause']) :is(#zp, #cb, #pw) {
   display: none;
 }
 #cb {
@@ -286,7 +293,6 @@ main {
 }
 #pw {
   color: var(--sky);
-  font-size: 0.8em;
 }
 .ov {
   position: absolute;
@@ -294,7 +300,7 @@ main {
   display: grid;
   place-content: center;
   text-align: center;
-  gap: 10px;
+  gap: 12px;
   background: radial-gradient(ellipse at 50% 40%, rgba(12, 13, 38, 0.6), rgba(12, 13, 38, 0.88));
   pointer-events: none;
   padding: 16px;
@@ -346,7 +352,7 @@ main {
   text-shadow:
     0 0 14px rgba(255, 210, 122, 0.5),
     3px 3px 0 #a5520f,
-    5px 5px 0 #0c0d26;
+    5px 5px 0 var(--panel);
 }
 #hero {
   position: static;
@@ -371,7 +377,7 @@ main {
   justify-self: center;
   min-height: 0;
   margin-top: 4px;
-  padding: 14px 26px;
+  padding: 16px 24px;
   font:
     400 clamp(13px, 1.8vw, 16px)/1 'Press Start 2P',
     monospace;
@@ -426,7 +432,7 @@ main {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px 14px;
+  gap: 8px 16px;
 }
 @media (orientation: landscape) {
   .logo .row {
@@ -454,12 +460,12 @@ main {
   line-height: 1;
   white-space: nowrap;
   text-shadow:
-    -3px 0 0 #0c0d26,
-    3px 0 0 #0c0d26,
-    0 -3px 0 #0c0d26,
+    -3px 0 0 var(--panel),
+    3px 0 0 var(--panel),
+    0 -3px 0 var(--panel),
     0 4px 0 #e0892a,
     0 7px 0 #7a3a10,
-    0 10px 0 #0c0d26,
+    0 10px 0 var(--panel),
     0 0 28px rgba(255, 190, 90, 0.45);
   animation: bob 2.4s steps(2) infinite;
 }
@@ -477,7 +483,7 @@ main {
 }
 .ov .tag {
   font:
-    400 clamp(9px, 1.2vw, 11px)/1.4 'Press Start 2P',
+    400 clamp(8px, 1.2vw, 10px)/1.4 'Press Start 2P',
     monospace;
   color: var(--mut2);
   max-width: none;
@@ -488,7 +494,7 @@ main {
 }
 .screen[data-st='start'] #ovP {
   order: 10;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--mut);
 }
 .stats {
@@ -496,6 +502,13 @@ main {
   flex-wrap: wrap;
   justify-content: center;
   gap: 8px;
+  width: 100%;
+  max-width: 40ch;
+  margin-inline: auto;
+  font-size: 14px;
+}
+.stats > .nx {
+  flex: 1 1 12em;
 }
 .ov .stats[hidden],
 .screen:not([data-st='start']):not([data-st='over']) .stats {
@@ -506,10 +519,10 @@ main {
   gap: 4px;
   align-content: center;
   text-align: left;
-  padding: 7px 12px;
-  border-radius: 10px;
-  background: rgba(12, 13, 38, 0.82);
-  border: 1px solid #2b2e66;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--glass2);
+  border: 1px solid var(--line);
 }
 .stats small {
   font-size: 12px;
@@ -523,9 +536,9 @@ main {
 }
 .stats i {
   display: block;
-  height: 5px;
-  border-radius: 3px;
-  background: #2b2e66;
+  height: 6px;
+  border-radius: 99px;
+  background: var(--line);
   overflow: hidden;
 }
 .stats u {
@@ -537,14 +550,14 @@ main {
 }
 .ov ul {
   list-style: none;
-  margin: 2px auto 0;
-  padding: 10px 12px;
+  margin: 0 auto;
+  padding: 12px;
   text-align: left;
   font-size: 14px;
   line-height: 1.45;
-  background: rgba(12, 13, 38, 0.85);
-  border-radius: 10px;
-  border: 1px solid #2b2e66;
+  background: var(--glass2);
+  border-radius: 12px;
+  border: 1px solid var(--line);
   max-width: 40ch;
   width: 100%;
   display: grid;
@@ -561,7 +574,7 @@ main {
 }
 .ov li em {
   margin-left: auto;
-  padding-left: 10px;
+  padding-left: 8px;
   font-style: normal;
   font-weight: 600;
   color: var(--win);
@@ -599,7 +612,7 @@ main {
   color: var(--win);
   text-shadow:
     var(--sh),
-    2px 2px 0 #0c0d26;
+    2px 2px 0 var(--panel);
 }
 .zb p {
   margin: 4px 0 0;
@@ -609,6 +622,10 @@ main {
 }
 .zb.show {
   animation: zb 2.8s ease both;
+}
+/* the pause and game-over overlays cover the zone banner */
+.screen:not([data-st='run']) .zb {
+  visibility: hidden;
 }
 /* zone change: small, quiet label */
 #zbK {
@@ -680,7 +697,7 @@ button {
   min-height: 60px;
   border: 0;
   border-radius: 12px;
-  color: #14163a;
+  color: var(--bg);
   background: var(--win);
   touch-action: none;
   user-select: none;
@@ -698,41 +715,41 @@ button:focus-visible {
 }
 .snd {
   display: flex;
-  gap: 6px;
+  gap: 8px;
 }
 button.chip {
   min-height: 44px;
-  padding: 0 14px;
+  padding: 0 16px;
   font-size: 14px;
-  background: #0c0d26;
+  background: var(--panel);
   color: var(--ink);
   box-shadow: none;
-  border: 1px solid #3a3d7a;
+  border: 1px solid var(--line2);
 }
 button.chip[aria-pressed='true'] {
   background: var(--win);
-  color: #14163a;
+  color: var(--bg);
   border-color: var(--win);
 }
 button.chip:disabled {
-  color: #9693c0;
-  border-color: #2b2e66;
+  color: var(--dis);
+  border-color: var(--line);
   cursor: default;
 }
 kbd {
   display: inline-grid;
   place-items: center;
-  min-width: 34px;
-  height: 34px;
+  min-width: 32px;
+  height: 32px;
   padding: 0 8px;
   font:
-    400 11px/1 'Press Start 2P',
+    400 10px/1 'Press Start 2P',
     monospace;
   background: #2e3170;
-  border-radius: 7px;
+  border-radius: 8px;
   color: var(--ink);
   box-shadow:
-    inset 0 -4px 0 #0c0d26,
+    inset 0 -4px 0 var(--panel),
     0 0 0 1px #4a4e9a;
 }
 kbd.w {
@@ -741,29 +758,30 @@ kbd.w {
 .keys {
   display: none;
   justify-content: center;
-  gap: 18px;
+  gap: 16px;
   flex-wrap: wrap;
-  margin-top: 10px;
+  margin-top: 12px;
   color: var(--mut);
-  font-size: 13px;
+  font-size: 12px;
 }
 .keys kbd {
-  height: 26px;
-  min-width: 26px;
-  font-size: 9px;
-  margin-right: 6px;
+  height: 24px;
+  min-width: 24px;
+  font-size: 8px;
+  margin-right: 8px;
   box-shadow:
-    inset 0 -3px 0 #0c0d26,
+    inset 0 -3px 0 var(--panel),
     0 0 0 1px #4a4e9a;
 }
 .keys kbd.w {
   min-width: 64px;
 }
-.sec {
-  margin-top: 18px;
+.sec,
+.board {
+  margin-top: 16px;
   background: var(--case);
-  border-radius: 14px;
-  padding: 14px clamp(12px, 3vw, 18px);
+  border-radius: 16px;
+  padding: 16px clamp(12px, 3vw, 20px);
 }
 .sh {
   display: flex;
@@ -796,13 +814,13 @@ kbd.w {
 button.fc {
   display: grid;
   justify-items: center;
-  gap: 2px;
+  gap: 4px;
   min-height: 0;
-  padding: 8px 4px 10px;
+  padding: 12px 4px;
   border-radius: 12px;
-  background: #0c0d26;
+  background: var(--panel);
   color: var(--ink);
-  border: 2px solid #2b2e66;
+  border: 2px solid var(--line);
   box-shadow: none;
   touch-action: manipulation;
 }
@@ -833,27 +851,27 @@ button.fc:disabled {
   filter: brightness(0.35) saturate(0.3);
 }
 .fc:disabled b {
-  color: #9693c0;
+  color: var(--dis);
 }
 .prog {
   display: grid;
-  gap: 6px;
+  gap: 8px;
   margin-top: 12px;
   font-size: 14px;
   color: var(--mut2);
 }
+/* progress bars: one look in the menu and on the start screen */
 .bar {
-  height: 10px;
-  border-radius: 5px;
-  background: #0c0d26;
+  height: 6px;
+  border-radius: 99px;
+  background: var(--line);
   overflow: hidden;
-  box-shadow: inset 0 0 0 1px #2b2e66;
 }
 .bar i {
   display: block;
   height: 100%;
   width: 0;
-  background: linear-gradient(90deg, var(--acc), var(--win));
+  background: var(--win);
   transition: width 0.4s;
 }
 /* tiles: cards like the outfits (icon above one line of title and text); power-ups in
@@ -878,10 +896,10 @@ button.fc:disabled {
   justify-items: center;
   align-content: start;
   gap: 8px;
-  padding: 12px 6px;
+  padding: 12px 4px;
   border-radius: 12px;
-  background: #0c0d26;
-  border: 2px solid #2b2e66;
+  background: var(--panel);
+  border: 2px solid var(--line);
   text-align: center;
 }
 .tile > div {
@@ -905,8 +923,8 @@ button.fc:disabled {
   font-weight: 600;
 }
 .tile > div > span {
-  font-size: 13px;
-  color: var(--mut2);
+  font-size: 12px;
+  color: var(--mut);
   line-height: 1.35;
 }
 .ico {
@@ -956,13 +974,13 @@ button.fc:disabled {
     padding: 0 0 max(24px, env(safe-area-inset-bottom));
   }
   .cab {
-    border-radius: 0 0 18px 18px;
-    padding: max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) 8px
-      max(6px, env(safe-area-inset-left));
+    border-radius: 0 0 16px 16px;
+    padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) 8px
+      max(8px, env(safe-area-inset-left));
     box-shadow: 0 18px 40px -18px #000;
   }
   .below {
-    padding: 0 10px;
+    padding: 0 12px;
   }
   /* outfits and power-ups: one row that scrolls sideways */
   .fits,
@@ -995,8 +1013,8 @@ button.fc:disabled {
   .screen > #tP {
     position: absolute;
     z-index: 2;
-    right: max(10px, env(safe-area-inset-right));
-    bottom: max(10px, env(safe-area-inset-bottom));
+    right: max(12px, env(safe-area-inset-right));
+    bottom: max(12px, env(safe-area-inset-bottom));
   }
   .screen.hin > #tP {
     animation: hudIn 0.4s ease both;
@@ -1010,8 +1028,8 @@ button.fc:disabled {
     z-index: 20;
     max-width: none;
     margin: 0;
-    padding: 0 max(10px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom))
-      max(10px, env(safe-area-inset-left));
+    padding: 0 max(12px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom))
+      max(12px, env(safe-area-inset-left));
     background: var(--bg);
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -1037,7 +1055,7 @@ button.fc:disabled {
     justify-content: space-between;
     align-items: center;
     /* clear of the status bar, where iOS fades the content (as with the HUD) */
-    padding: calc(max(10px, env(safe-area-inset-top)) + 20px) 0 10px;
+    padding: calc(max(12px, env(safe-area-inset-top)) + 20px) 0 12px;
     background: var(--bg);
     font:
       400 14px/1 'Press Start 2P',
@@ -1046,7 +1064,7 @@ button.fc:disabled {
   }
   .below > .sec:first-of-type,
   .below > .board {
-    margin-top: 6px;
+    margin-top: 8px;
   }
 }
 /* touch devices: the game always fills the whole screen, in both orientations (no frame, no
@@ -1078,33 +1096,29 @@ button.fc:disabled {
 @media (pointer: coarse) and (orientation: portrait) {
   .hud {
     top: calc(max(8px, env(safe-area-inset-top)) + 40px);
-    left: max(10px, env(safe-area-inset-left));
-    right: max(10px, env(safe-area-inset-right));
-    font-size: 13px;
-  }
-  #hi {
+    left: max(12px, env(safe-area-inset-left));
+    right: max(12px, env(safe-area-inset-right));
     font-size: 14px;
-    padding: 6px 9px;
+  }
+  #pw {
+    font-size: 10px;
   }
   #lv svg {
     width: 20px;
-  }
-  #lv {
-    gap: 5px;
   }
 }
 /* landscape: HUD clear of the notch side and rounded corners */
 @media (pointer: coarse) and (orientation: landscape) {
   .hud {
     top: max(8px, env(safe-area-inset-top));
-    left: max(10px, env(safe-area-inset-left));
-    right: max(10px, env(safe-area-inset-right));
+    left: max(12px, env(safe-area-inset-left));
+    right: max(12px, env(safe-area-inset-right));
   }
 }
 /* phones in landscape: compact overlay so title, missions and HUD never overlap */
 @media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
   .ov {
-    gap: 6px;
+    gap: 4px;
     padding: 8px max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
   }
   .ov h2 {
@@ -1116,7 +1130,7 @@ button.fc:disabled {
     line-height: 1.35;
   }
   .ov ul {
-    padding: 6px 10px;
+    padding: 4px 8px;
     gap: 2px;
   }
   .ov .mh,
@@ -1126,21 +1140,18 @@ button.fc:disabled {
   .screen[data-st='start'] .logo {
     --fs: 22px;
   }
+  .stats {
+    font-size: 12px;
+  }
   .stats > span {
-    padding: 4px 10px;
+    padding: 4px 12px;
   }
   .ov .cta {
-    padding: 10px 20px;
+    padding: 12px 20px;
   }
 }
 .calm .below {
   transition: none !important;
-}
-.board {
-  margin-top: 18px;
-  background: var(--case);
-  border-radius: 14px;
-  padding: 14px clamp(12px, 3vw, 18px);
 }
 .lbh {
   display: flex;
@@ -1169,22 +1180,21 @@ button.fc:disabled {
 #lbL li {
   display: grid;
   grid-template-columns: 2.4em minmax(0, 1fr) auto auto;
-  gap: 10px;
+  gap: 8px;
   align-items: center;
-  padding: 7px 10px;
+  padding: 8px 12px;
   border-radius: 8px;
-  background: #0c0d26;
+  background: var(--panel);
   min-height: 40px;
 }
 #lbL li b {
   font:
-    400 11px 'Press Start 2P',
+    400 10px 'Press Start 2P',
     monospace;
   color: var(--mut);
 }
-
 #lbL li:nth-child(1) b {
-  color: #ffd27a;
+  color: var(--win);
 }
 #lbL li:nth-child(2) b {
   color: #d8dcf0;
@@ -1196,7 +1206,7 @@ button.fc:disabled {
   background: rgba(12, 13, 38, 0.45);
 }
 #lbL li.free .n {
-  color: #9693c0;
+  color: var(--dis);
   font-style: italic;
 }
 #lbL li.me {
@@ -1209,12 +1219,12 @@ button.fc:disabled {
 }
 #lbL .z {
   color: var(--mut);
-  font-size: 13px;
+  font-size: 12px;
   white-space: nowrap;
 }
 #lbL .p {
   font:
-    400 11px 'Press Start 2P',
+    400 10px 'Press Start 2P',
     monospace;
   text-align: right;
   white-space: nowrap;
@@ -1234,12 +1244,12 @@ button.fc:disabled {
 }
 .nf {
   display: grid;
-  gap: 6px;
+  gap: 8px;
   justify-items: center;
   margin: 0 auto;
-  padding: 10px 12px;
-  background: rgba(12, 13, 38, 0.9);
-  border-radius: 8px;
+  padding: 12px;
+  background: var(--glass2);
+  border-radius: 12px;
   pointer-events: auto;
   cursor: auto;
 }
@@ -1261,14 +1271,14 @@ button.fc:disabled {
     sans-serif;
   min-height: 44px;
   padding: 0 12px;
-  border-radius: 10px;
-  border: 1px solid #3a3d7a;
-  background: #0c0d26;
+  border-radius: 8px;
+  border: 1px solid var(--line2);
+  background: var(--panel);
   color: var(--ink);
   width: min(200px, 45vw);
 }
 .nf input::placeholder {
-  color: #9693c0;
+  color: var(--dis);
   opacity: 1;
 }
 .nf input:focus-visible {
@@ -1295,7 +1305,7 @@ button.fc:disabled {
 }
 button.lnk {
   min-height: 32px;
-  padding: 0 6px;
+  padding: 0 8px;
   font-size: 14px;
   font-weight: 400;
   background: none;
@@ -1310,7 +1320,7 @@ button.lnk:active {
 }
 #lbM {
   margin: 8px 0 0;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--mut);
 }
 #lbM:empty {
@@ -1323,11 +1333,11 @@ button.lnk:active {
 }
 .seg {
   display: inline-flex;
-  margin: 0 0 10px;
-  padding: 3px;
+  margin: 0 0 8px;
+  padding: 4px;
   border: 0;
-  border-radius: 10px;
-  background: #0c0d26;
+  border-radius: 12px;
+  background: var(--panel);
 }
 .seg legend {
   position: absolute;
@@ -1347,7 +1357,8 @@ button.lnk:active {
 .seg span {
   display: block;
   min-width: 84px;
-  padding: 10px 14px;
+  padding: 8px 16px;
+  line-height: 28px;
   border-radius: 8px;
   text-align: center;
   font-weight: 600;
@@ -1355,7 +1366,7 @@ button.lnk:active {
 }
 .seg input:checked + span {
   background: var(--win);
-  color: #14163a;
+  color: var(--bg);
 }
 .seg input:focus-visible + span {
   outline: 3px solid var(--ink);
@@ -1370,7 +1381,7 @@ button.lnk:active {
 .set p,
 .priv p {
   margin: 0 0 8px;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.5;
   color: var(--mut2);
 }
@@ -1380,11 +1391,11 @@ button.lnk:active {
 .priv .ver,
 .vb {
   display: inline-block;
-  padding: 4px 6px;
+  padding: 4px 8px;
   border-radius: 4px;
   border: 1px solid var(--acc);
   font:
-    400 9px/1 'Press Start 2P',
+    400 10px/1 'Press Start 2P',
     monospace;
   color: var(--acc);
   vertical-align: middle;
@@ -1393,5 +1404,5 @@ button.lnk:active {
   margin-top: 4px;
 }
 .vb {
-  margin-left: 6px;
+  margin-left: 8px;
 }
