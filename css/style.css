@@ -780,48 +780,45 @@ button.fc:disabled {
   background: linear-gradient(90deg, var(--acc), var(--win));
   transition: width 0.4s;
 }
-/* tiles: 2 columns on phones, 3 from tablet width (6 power-ups = 3 x 2), one line each */
+/* tiles: cards like the outfits (icon above one line of title and text); power-ups in
+   2 columns on phones, 3 on tablets and one row of 6 on desktops */
 .tiles {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
-@media (min-width: 640px) {
+@media (min-width: 520px) {
   .tiles {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+@media (min-width: 900px) {
+  .tiles.six {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
 .tile {
-  display: flex;
+  display: grid;
+  justify-items: center;
+  align-content: start;
   gap: 8px;
-  align-items: center;
-  padding: 8px 10px 8px 8px;
+  padding: 12px 6px;
   border-radius: 12px;
   background: #0c0d26;
+  border: 2px solid #2b2e66;
+  text-align: center;
 }
 .tile > div {
+  width: 100%;
   min-width: 0;
 }
-/* narrow phones: icon above the text, so both lines get the full tile width */
-@media (max-width: 519px) {
-  .tile {
-    flex-direction: column;
-    gap: 6px;
-    padding: 10px 8px;
-    text-align: center;
-  }
-  .tile > div {
-    width: 100%;
-  }
-}
 .tile canvas {
-  flex: none;
-  width: 40px;
-  height: 40px;
+  width: 48px;
+  height: 48px;
   image-rendering: pixelated;
 }
 .tile b,
-.tile span {
+.tile > div > span {
   display: block;
   white-space: nowrap;
   overflow: hidden;
@@ -829,32 +826,32 @@ button.fc:disabled {
 }
 .tile b {
   font-size: 14px;
+  font-weight: 600;
 }
-.tile span {
+.tile > div > span {
   font-size: 13px;
   color: var(--mut2);
   line-height: 1.35;
 }
 .ico {
-  flex: none;
   display: grid;
   place-items: center;
-  min-width: 40px;
-  height: 40px;
+  min-width: 48px;
+  height: 48px;
   color: var(--ink);
 }
 .ico svg {
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
 }
 .hearts {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 3px;
+  gap: 4px;
 }
 .hearts svg {
-  width: 14px;
+  width: 22px;
   height: auto;
 }
 .kb-only {
@@ -865,7 +862,7 @@ button.fc:disabled {
     display: flex;
   }
   .kb-only {
-    display: flex;
+    display: grid;
   }
   .tc-only {
     display: none;

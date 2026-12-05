@@ -11,7 +11,8 @@ Alle nennenswerten Änderungen an Rudi-Run. Versionen folgen [Semantic Versionin
 
 ### Geändert
 
-- Power-ups und „So spielst du“ im Menü: Überschrift und Text jeweils einzeilig; auf dem Handy 2 Spalten mit Icon über dem Text, ab Tablet-Breite 3 Spalten
+- Power-ups und „So spielst du“ im Menü als Karten im Outfit-Stil: Icon über Text, Überschrift und Text jeweils einzeilig; Handy 2 Spalten, Tablet 3, Desktop alle 6 Power-ups in einer Reihe
+- Größere Herzen in der Kachel „3 Leben“
 
 ### Behoben
 
