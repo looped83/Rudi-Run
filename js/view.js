@@ -222,13 +222,20 @@ function layout() {
     avail = innerHeight - chrome - cab.offsetTop - (innerWidth > 600 ? 20 : 0);
   let w = 320,
     h = 180;
+  scr.style.bottom = scr.style.height = '';
   if (port) {
     cab.style.maxWidth = '';
     document.documentElement.style.setProperty('--gw', 'none');
     w = 216;
     // phones: the screen is fixed to the viewport, so take its real size
-    const full = getComputedStyle(scr).position === 'fixed',
-      ratio = full ? scr.clientHeight / scr.clientWidth : avail / (scr.clientWidth || 300);
+    const full = getComputedStyle(scr).position === 'fixed';
+    // iOS home-screen app: the fixed viewport ends one status bar above the bottom edge,
+    // so size the screen to the whole display instead
+    if (full && navigator.standalone && screen.height > scr.clientHeight) {
+      scr.style.bottom = 'auto';
+      scr.style.height = screen.height + 'px';
+    }
+    const ratio = full ? scr.clientHeight / scr.clientWidth : avail / (scr.clientWidth || 300);
     h = Math.round(Math.min(520, Math.max(300, w * ratio)));
   } else {
     cab.style.maxWidth = Math.max(280, (avail * 16) / 9) + cab.offsetWidth - scr.offsetWidth + 'px';
