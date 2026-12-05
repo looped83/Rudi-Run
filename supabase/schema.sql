@@ -1,4 +1,4 @@
--- Rudi-Run: shared leaderboard (Supabase / Postgres)
+-- Rudi Runs: shared leaderboard (Supabase / Postgres)
 -- Mirrors the live database. Run once in the Supabase SQL editor of a fresh project.
 --
 -- Security model

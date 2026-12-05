@@ -1,5 +1,5 @@
 /*
- * Rudi-Run – obstacles: palettes, static HD sprites (SPR) and obstacle types (OB)
+ * Rudi Runs – obstacles: palettes, static HD sprites (SPR) and obstacle types (OB)
  * with hitboxes, spawn and update logic.
  */
 /* ---------- HD obstacles ---------- */

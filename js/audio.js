@@ -1,5 +1,5 @@
 /*
- * Rudi-Run – audio: Web Audio sound effects and the chiptune sequencer.
+ * Rudi Runs – audio: Web Audio sound effects and the chiptune sequencer.
  * Music is only scheduled while sound and music are on (saves CPU/battery). Also haptics (buzz).
  */
 /* ---------- haptics ---------- */

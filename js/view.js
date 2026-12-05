@@ -1,5 +1,5 @@
 /*
- * Rudi-Run – view: WebGL post-processing (bloom, streaks, depth of field, grading, grain)
+ * Rudi Runs – view: WebGL post-processing (bloom, streaks, depth of field, grading, grain)
  * with automatic 2D fallback, plus layout() which sizes the game to the viewport.
  */
 /* ---------- WebGL post-processing: bloom, anamorphic streaks, tilt-shift DOF, grading, grain ---------- */
@@ -35,15 +35,15 @@ function initGL() {
    float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*vn(p);p*=2.03;a*=.5;}return v;}
    vec3 lampL(vec4 L,vec2 u,float fog){if(L.z<=0.)return vec3(0.);vec2 d=(u-L.xy)*vec2(res.x/res.y,1.);float r=length(d);float dy=max(0.,L.y-u.y);float cone=smoothstep(.0,.02,dy)*exp(-abs(d.x)*14./(1.+dy*6.))*exp(-dy*2.5);return vec3(1.,.78,.5)*L.z*(exp(-r*11.)*.16+cone*.1)*(.35+fog);}
    vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
-   void main(){vec2 c=uv-.5;float r2=dot(c,c);vec3 col;col.r=texture2D(src,uv+c*r2*.012).r;col.g=texture2D(src,uv).g;col.b=texture2D(src,uv-c*r2*.012).b;
-    float dy=uv.y-laneY;float dof=smoothstep(.2,.55,dy)*.5+smoothstep(.2,.34,-dy)*.45;col=mix(col,texture2D(dofT,uv).rgb,clamp(dof,0.,.85));
+   void main(){vec2 c=uv-.5;float r2=dot(c,c);vec3 col;vec2 ca=vec2(c.x,max(c.y,0.))*r2*.012;col.r=texture2D(src,uv+ca).r;col.g=texture2D(src,uv).g;col.b=texture2D(src,uv-ca).b;
+    float dy=uv.y-laneY;float dof=smoothstep(.2,.55,dy)*.5+smoothstep(.2,.34,-dy)*.2;col=mix(col,texture2D(dofT,uv).rgb,clamp(dof,0.,.85));
     vec3 b=texture2D(blm,uv).rgb,w=texture2D(wide,uv).rgb;col+=b*bi+w*vec3(.5,.68,1.)*.55*bi;
     float l=dot(col,vec3(.299,.587,.114));col=mix(col,col*vec3(.86,.93,1.16),(1.-smoothstep(0.,.45,l))*.4);col=mix(col,col*vec3(1.08,1.,.88),smoothstep(.5,1.,l)*.3);
     col=mix(vec3(l),col,1.2);col=(col-.5)*1.08+.5;col+=tint*.03;float fz=smoothstep(laneY-.05,horiz,uv.y)*(1.-smoothstep(horiz,horiz+.25,uv.y));float fog=fbm(uv*vec2(3.,7.)+vec2(time*.03,time*.008))*fz;
     col+=vec3(.55,.5,.75)*fog*fogA*.13;col+=lampL(L0,uv,fog)+lampL(L1,uv,fog)+lampL(L2,uv,fog)+lampL(L3,uv,fog);
     if(SP.z>0.){vec2 d=(uv-SP.xy)*vec2(res.x/res.y,1.);col+=vec3(.55,.75,1.)*SP.z*exp(-length(d)*9.)*.6;}
     vec2 md=moon-uv;vec3 gr=vec3(0.);float dec=1.;for(int i=0;i<12;i++){vec2 q=uv+md*(float(i)/12.)*.55;gr+=texture2D(blm,q).rgb*dec;dec*=.86;}col+=gr*.06*(1.+night);
-    float e=max(abs(c.x),abs(c.y)*1.1);float fr=smoothstep(.41,.5,e)*smoothstep(.45,.75,fbm(uv*vec2(22.,40.)));col=mix(col,vec3(.85,.92,1.),fr*.16);
+    float e=max(abs(c.x),max(c.y,0.)*1.1);float fr=smoothstep(.41,.5,e)*smoothstep(.45,.75,fbm(uv*vec2(22.,40.)));col=mix(col,vec3(.85,.92,1.),fr*.16);
     col=mix(col,aces(col*1.2),.35);col*=1.-r2*.5;
     float n=fract(sin(dot(uv*res+time*61.7,vec2(12.9898,78.233)))*43758.5453);col+=(n-.5)*.032;gl_FragColor=vec4(clamp(col,0.,1.),1.);}`,
     };

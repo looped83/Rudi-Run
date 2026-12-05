@@ -1,5 +1,5 @@
 /*
- * Rudi-Run – round flow: main loop (frame cap), idle rendering on the start and game-over
+ * Rudi Runs – round flow: main loop (frame cap), idle rendering on the start and game-over
  * screens, start, game over, pause and input.
  */
 /* ---------- flow ---------- */

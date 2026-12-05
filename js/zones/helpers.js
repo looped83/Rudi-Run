@@ -1,5 +1,5 @@
 /*
- * Rudi-Run – shared drawing helpers for the zone backgrounds (js/zones/*.js).
+ * Rudi Runs – shared drawing helpers for the zone backgrounds (js/zones/*.js).
  * Loaded before the zone files; js/scenery.js lists all zones in ZN.
  */
 /* ---------- shared scenery helpers ---------- */

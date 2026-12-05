@@ -28,4 +28,4 @@ jobs:
           if gh release view "v$v" >/dev/null 2>&1; then echo "v$v exists"; exit 0; fi
           awk -v v="$v" 'index($0, "## [" v "]") == 1 { f = 1; next } /^## \[/ { f = 0 } f' CHANGELOG.md > notes.md
           [ -s notes.md ] || { echo "no CHANGELOG.md section for $v"; exit 1; }
-          gh release create "v$v" --target "$GITHUB_SHA" --title "Rudi-Run $v" --notes-file notes.md
+          gh release create "v$v" --target "$GITHUB_SHA" --title "Rudi Runs $v" --notes-file notes.md

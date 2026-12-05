@@ -1,7 +1,19 @@
 # Changelog
 
-Alle nennenswerten Änderungen an Rudi-Run. Versionen folgen [Semantic Versioning](https://semver.org/lang/de/):
+Alle nennenswerten Änderungen an Rudi Runs. Versionen folgen [Semantic Versioning](https://semver.org/lang/de/):
 **Major** für grundlegende Umbauten, **Minor** für neue Inhalte und Features (Zonen, Outfits, Modi), **Patch** für Fehlerbehebungen und kleine Anpassungen.
+
+## [1.6.7] – 2026-12-05
+
+### Behoben
+
+- Der untere Bildrand wirkte beschlagen: kein Frost-Rand mehr unten, weniger Unschärfe unterhalb der Straße und keine Regenbogenkanten mehr am unteren Rand
+
+## [1.6.6] – 2026-12-05
+
+### Geändert
+
+- Das Spiel heißt jetzt „Rudi Runs“: Titel, Startlogo („RUDI/RUNS“), App-Name, Menü, Vorschaubild und Links auf die neue Adresse
 
 ## [1.6.5] – 2026-12-05
 
@@ -27,7 +39,7 @@ Alle nennenswerten Änderungen an Rudi-Run. Versionen folgen [Semantic Versionin
 
 ### Geändert
 
-- Die Versionsnummer ist besser sichtbar: auf dem Handy als Badge oben im Menü neben „Rudi-Run“, am Desktop hervorgehoben unter dem Datenschutz-Hinweis
+- Die Versionsnummer ist besser sichtbar: auf dem Handy als Badge oben im Menü neben „Rudi Runs“, am Desktop hervorgehoben unter dem Datenschutz-Hinweis
 
 ## [1.6.2] – 2026-12-05
 

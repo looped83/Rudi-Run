@@ -1,4 +1,4 @@
-# Rudi-Run
+# Rudi Runs
 
 Ein Pixel-Endless-Runner durch Berlin: Rudi springt durch zehn Zonen: von Kreuzberg über Spreeufer, Tempelhofer Feld, Alex, Brandenburger Tor, Museumsinsel, East Side Gallery, Mauerpark und Potsdamer Platz bis zum Ku'damm – danach geht's wieder von vorn los. Mit gemeinsamer Top-10-Bestenliste, Missionen, Outfits und Power-ups.
 
@@ -65,7 +65,7 @@ GitHub Pages veröffentlicht den Branch `main` (Root-Verzeichnis). Änderungen l
 
 ## Versionierung
 
-Rudi-Run folgt [Semantic Versioning](https://semver.org/lang/de/). Die Version steht in `js/core.js` (`VERSION`) und wird im Menü unter „Datenschutz“ angezeigt. So sieht man auch, ob ein Gerät noch eine ältere Version aus dem Cache zeigt.
+Rudi Runs folgt [Semantic Versioning](https://semver.org/lang/de/). Die Version steht in `js/core.js` (`VERSION`) und wird im Menü unter „Datenschutz“ angezeigt. So sieht man auch, ob ein Gerät noch eine ältere Version aus dem Cache zeigt.
 
 Für ein Release:
 

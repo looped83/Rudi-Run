@@ -1,5 +1,5 @@
 /*
- * Rudi-Run – zone 1/10 (ZN[0]): Kreuzberg – under the U1 viaduct.
+ * Rudi Runs – zone 1/10 (ZN[0]): Kreuzberg – under the U1 viaduct.
  * Zone layers follow one model: far 640, mid 480, near 384, ground tile 64 (see js/scenery.js).
  */
 function zKreuz(port) {
