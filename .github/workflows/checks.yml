@@ -1,0 +1,27 @@
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.63.0 prettier@3
+          npx playwright install --with-deps chromium
+      - name: Formatting (Prettier)
+        run: npx prettier --check "js/*.js" "css/*.css" index.html manifest.webmanifest
+      - name: Smoke test (desktop + iPhone, Supabase mocked)
+        run: node tests/smoke.js

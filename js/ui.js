@@ -1,0 +1,127 @@
+/*
+ * Rudi-Run – ui: input (pointer + keyboard), HUD icons, mobile menu, resize handling and boot.
+ */
+const bJ = $('bJ'),
+  bD = $('bD');
+scr.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  press();
+});
+bJ.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  press();
+});
+bD.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  if (st !== 'run') press();
+  else tDuck = true;
+});
+const up = () => {
+  held = false;
+  tDuck = false;
+};
+addEventListener('pointerup', up);
+addEventListener('pointercancel', up);
+addEventListener('keydown', (e) => {
+  if (e.target && e.target.tagName === 'INPUT') return;
+  if (isMo()) {
+    if (e.code === 'Escape') menuSet(false);
+    return;
+  }
+  if (!scrVis && st !== 'run') return;
+  if (['Space', 'ArrowUp', 'KeyW'].includes(e.code)) {
+    e.preventDefault();
+    if (!e.repeat) press();
+  } else if (['ArrowDown', 'KeyS'].includes(e.code)) {
+    e.preventDefault();
+    if (st === 'run') kDuck = true;
+  } else if (e.code === 'KeyM') {
+    muted = !muted;
+    store.set('rudiMute', muted);
+    sndUI();
+  } else if (e.code === 'KeyP' || e.code === 'Escape') pause();
+});
+addEventListener('keyup', (e) => {
+  if (e.target && e.target.tagName === 'INPUT') return;
+  if (['Space', 'ArrowUp', 'KeyW'].includes(e.code)) held = false;
+  if (['ArrowDown', 'KeyS'].includes(e.code)) kDuck = false;
+});
+for (const ev of ['pointerup', 'touchend', 'click', 'keydown'])
+  document.addEventListener(ev, audioInit, { capture: true, passive: true });
+document.querySelector('.hb').addEventListener('pointerdown', (e) => e.stopPropagation());
+const tMenu = $('tMenu'),
+  isMo = () => document.body.classList.contains('mo');
+const menuEl = $('menu'),
+  cabEl = document.querySelector('.cab');
+function menuSet(o) {
+  document.body.classList.toggle('mo', o);
+  tMenu.setAttribute('aria-expanded', o);
+  cabEl.inert = o;
+  if (o) {
+    menuEl.setAttribute('role', 'dialog');
+    menuEl.setAttribute('aria-modal', 'true');
+    menuEl.setAttribute('aria-label', 'Menü');
+  } else ['role', 'aria-modal', 'aria-label'].forEach((a) => menuEl.removeAttribute(a));
+  if (o) {
+    pause();
+    lbLoad();
+    $('mClose').focus({ preventScroll: true });
+  } else tMenu.focus({ preventScroll: true });
+}
+tMenu.addEventListener('click', () => menuSet(true));
+$('mClose').addEventListener('click', () => menuSet(false));
+$('tP').addEventListener('click', () => {
+  if (st === 'run') pause();
+  else if (st === 'pause') {
+    audioInit();
+    run();
+  }
+});
+$('tS').addEventListener('click', () => {
+  audioInit();
+  muted = !muted;
+  store.set('rudiMute', muted);
+  sndUI();
+});
+$('tM').addEventListener('click', () => {
+  audioInit();
+  musicOn = !musicOn;
+  store.set('rudiMusic', musicOn);
+  sndUI();
+});
+$('fits').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-f]');
+  if (!b || b.disabled) return;
+  fit = b.dataset.f;
+  store.set('rudiFit', fit);
+  renderFits();
+  hero();
+  if (st !== 'run') draw();
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) pause();
+});
+addEventListener('blur', pause);
+let rt = 0;
+addEventListener('resize', () => {
+  clearTimeout(rt);
+  rt = setTimeout(layout, 150);
+});
+
+GLP = initGL();
+if (GLP) {
+  cv.after(GLP.gc);
+  cv.style.visibility = 'hidden';
+}
+reset();
+layout();
+reset();
+renderFits();
+puIcons();
+renderMis();
+sndUI();
+draw();
+document.fonts &&
+  document.fonts.load('8px "Press Start 2P"').then(() => {
+    if (st !== 'run') draw();
+  });
