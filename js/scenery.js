@@ -2243,16 +2243,6 @@ function build() {
     rg.addColorStop(1, 'rgba(6,6,24,.5)');
     g.fillStyle = rg;
     g.fillRect(0, 0, W, H);
-    if (PORT) {
-      // phones: keep the top clear, the HUD sits there
-      const tg = g.createLinearGradient(0, 0, 0, H * 0.45);
-      tg.addColorStop(0, 'rgba(0,0,0,1)');
-      tg.addColorStop(1, 'rgba(0,0,0,0)');
-      g.globalCompositeOperation = 'destination-out';
-      g.fillStyle = tg;
-      g.fillRect(0, 0, W, H * 0.45);
-      g.globalCompositeOperation = 'source-over';
-    }
   });
   ray = layer(40, 64, (g) => {
     const gr = g.createLinearGradient(0, 0, 0, 64);
