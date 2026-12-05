@@ -256,6 +256,16 @@ function drawItem(b) {
     rect(X + 3, Y + 6, 2, 1, '#ff4a5a');
     rect(X + 1, Y + 2, 1, 1, '#ffb0b8');
     rect(X + 1.5, Y + 1.5, 0.5, 0.5, '#fff');
+  } else if (b.k === 'pfeife') {
+    // silver dog whistle on a yellow ring, with two sound marks
+    rect(X, Y + 3, 2, 2, '#ffd25f');
+    rect(X + 1, Y + 5, 5, 3, '#c9cde8');
+    rect(X + 5, Y + 5, 3, 1, '#c9cde8');
+    rect(X + 2, Y + 5, 2, 1, '#5a5e8a');
+    rect(X + 1, Y + 7, 5, 1, '#8e93bf');
+    rect(X + 4, Y + 6, 1, 1, '#fff');
+    rect(X + 6, Y + 1, 1, 2, '#fff');
+    rect(X + 8, Y + 2, 1, 2, '#fff');
   } else {
     rect(X + 3, Y + 4, 5, 3, '#ffd25f');
     rect(X + 1, Y + 2, 3, 3, '#ffd25f');

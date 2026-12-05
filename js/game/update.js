@@ -39,7 +39,9 @@ let zIdx = 0,
   mReward = 0,
   mDone = {},
   R = {},
-  P_ = { shield: false, zoom: 0, mag: 0, dbl: 0, inv: 0 },
+  P_ = { shield: false, zoom: 0, mag: 0, dbl: 0, inv: 0, slow: 0 },
+  // speed without the whistle's slow motion: obstacle spacing uses it, so gaps stay fair after it
+  spdN = 120,
   pwS = '';
 function reset() {
   decos = [];
@@ -102,7 +104,8 @@ function reset() {
     hits: 0,
     clean: 0,
   };
-  P_ = { shield: false, zoom: 0, mag: 0, dbl: 0, inv: 0 };
+  P_ = { shield: false, zoom: 0, mag: 0, dbl: 0, inv: 0, slow: 0 };
+  spdN = 120;
   sc.textContent = '0';
   cb.textContent = '';
   pw.textContent = '';
@@ -208,13 +211,13 @@ function spawnObs() {
   if (low && low.length && rnd() < 0.18 * Math.min(1, tn) + 0.06 * lap() + (fx.pair || 0)) {
     // second obstacle with just enough room to land and jump again (longer on floaty gravity)
     const k2 = pickObs(low),
-      off = OB[k].mw + spd * 0.6 * Math.max(1, 1 / (fx.g || 1)) + 26,
+      off = OB[k].mw + spdN * 0.6 * Math.max(1, 1 / (fx.g || 1)) + 26,
       o2 = { k: k2, x: W + 12 + off, fy: 0, gap: 99, pair: 1 };
     OB[k2].init && OB[k2].init(o2);
     obs.push(o2);
     extra = off;
   }
-  nextObs = dist + extra + (spd * 0.85 + rnd() * spd * 0.9) * gap + 40 + (OB[k].sp || 0) * 0.7;
+  nextObs = dist + extra + (spdN * 0.85 + rnd() * spdN * 0.9) * gap + 40 + (OB[k].sp || 0) * 0.7;
   if (!extra && !OB[k].fly && !OB[k].sp && rnd() < (fx.row || 0.3))
     for (let i = 0; i < 5; i++)
       items.push({
@@ -276,7 +279,9 @@ function update(dt) {
   t += dt;
   // every lap through Berlin raises the top speed a little
   const base = Math.min(maxSpd * (1 + 0.07 * lap()), 120 + dist / 140);
-  spd = base * (P_.zoom > 0 ? 1.35 : 1);
+  spdN = base * (P_.zoom > 0 ? 1.35 : 1);
+  // dog whistle: slow motion, easing back to full speed over its last second
+  spd = spdN * (1 - 0.35 * Math.min(1, P_.slow));
   dist += spd * dt;
   const zi = Math.floor(dist / ZLEN);
   if (zi !== zIdx) {
@@ -301,7 +306,7 @@ function update(dt) {
     const nz = (zIdx + 1) % NZ;
     (window.requestIdleCallback || setTimeout)(() => zone(nz));
   }
-  for (const k of ['zoom', 'mag', 'dbl', 'inv']) P_[k] = Math.max(0, P_[k] - dt);
+  for (const k of ['zoom', 'mag', 'dbl', 'inv', 'slow']) P_[k] = Math.max(0, P_[k] - dt);
   shake = Math.max(0, shake - dt * 14);
   flash = Math.max(0, flash - dt * 1.6);
   for (const f of flakes) {
@@ -405,7 +410,10 @@ function update(dt) {
     items.push({
       x: W + 10,
       y: -36,
-      k: lives < 3 && rnd() < 0.35 ? 'herz' : ['mantel', 'zoom', 'mag', 'dbl'][(rnd() * 4) | 0],
+      k:
+        lives < 3 && rnd() < 0.35
+          ? 'herz'
+          : ['mantel', 'zoom', 'mag', 'dbl', 'pfeife'][(rnd() * 5) | 0],
     });
     nextPow = dist + (1600 + rnd() * 1600) * (zfx().pow || 1);
   }
@@ -508,6 +516,7 @@ function update(dt) {
         zoom: 'Zoomies!',
         mag: 'Fleischwurst!',
         dbl: 'Quietsche-Ente!',
+        pfeife: 'Hundepfeife!',
       }[b.k];
       if (b.k === 'herz') {
         lives = Math.min(3, lives + 1);
@@ -516,6 +525,7 @@ function update(dt) {
       } else if (b.k === 'mantel') P_.shield = true;
       else if (b.k === 'zoom') P_.zoom = 4.5;
       else if (b.k === 'mag') P_.mag = 9;
+      else if (b.k === 'pfeife') P_.slow = 6;
       else P_.dbl = 10;
       pop(nm, b.x - 10, b.y - 6, '#8ccfff');
       for (let i = 0; i < 12; i++)
@@ -634,6 +644,7 @@ function update(dt) {
     P_.zoom > 0 ? 'ZOOMIES ' + Math.ceil(P_.zoom) : '',
     P_.mag > 0 ? 'WURST ' + Math.ceil(P_.mag) : '',
     P_.dbl > 0 ? 'ENTE ' + Math.ceil(P_.dbl) : '',
+    P_.slow > 0 ? 'PFEIFE ' + Math.ceil(P_.slow) : '',
   ]
     .filter(Boolean)
     .join(' · ');

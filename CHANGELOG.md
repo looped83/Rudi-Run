@@ -3,6 +3,23 @@
 Alle nennenswerten Änderungen an Rudi-Run. Versionen folgen [Semantic Versioning](https://semver.org/lang/de/):
 **Major** für grundlegende Umbauten, **Minor** für neue Inhalte und Features (Zonen, Outfits, Modi), **Patch** für Fehlerbehebungen und kleine Anpassungen.
 
+## [1.4.0] – 2026-12-05
+
+### Neu
+
+- Sechstes Power-up: Hundepfeife, alles läuft 6 Sekunden in Zeitlupe
+- Zehntes Outfit: Basecap für 2000 Leckerlis, damit das Outfit-Raster auf dem Desktop voll ist (5 × 2)
+
+### Geändert
+
+- Power-ups und „So spielst du“ im Menü als Karten im Outfit-Stil: Icon über Text, Überschrift und Text jeweils einzeilig; Handy 2 Spalten, Tablet 3, Desktop alle 6 Power-ups in einer Reihe
+- Größere Herzen in der Kachel „3 Leben“
+- Alle Outfits überarbeitet: sitzen jetzt fest auf dem Kopf und folgen der Kopfneigung; Schal und Fliege sitzen am Halsband, Kopfhörer auf dem Ohr, Krone, Partyhut und Heiligenschein neu gezeichnet
+
+### Behoben
+
+- Menü auf dem Handy: Kopfzeile mit mehr Abstand zur Statusleiste, damit iOS dort nichts mehr überblendet
+
 ## [1.3.1] – 2026-12-05
 
 ### Behoben

@@ -780,37 +780,60 @@ button.fc:disabled {
   background: linear-gradient(90deg, var(--acc), var(--win));
   transition: width 0.4s;
 }
+/* tiles: cards like the outfits (icon above one line of title and text); power-ups in
+   2 columns on phones, 3 on tablets and one row of 6 on desktops */
 .tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
+@media (min-width: 520px) {
+  .tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 900px) {
+  .tiles.six {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
 .tile {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  padding: 10px;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 8px;
+  padding: 12px 6px;
   border-radius: 12px;
   background: #0c0d26;
+  border: 2px solid #2b2e66;
+  text-align: center;
+}
+.tile > div {
+  width: 100%;
+  min-width: 0;
 }
 .tile canvas {
-  flex: none;
   width: 48px;
   height: 48px;
   image-rendering: pixelated;
 }
-.tile b {
+.tile b,
+.tile > div > span {
   display: block;
-  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.tile span {
-  display: block;
+.tile b {
+  font-size: 14px;
+  font-weight: 600;
+}
+.tile > div > span {
   font-size: 13px;
   color: var(--mut2);
   line-height: 1.35;
 }
 .ico {
-  flex: none;
   display: grid;
   place-items: center;
   min-width: 48px;
@@ -818,15 +841,17 @@ button.fc:disabled {
   color: var(--ink);
 }
 .ico svg {
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
 }
 .hearts {
   display: flex;
-  gap: 3px;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
 }
 .hearts svg {
-  width: 14px;
+  width: 22px;
   height: auto;
 }
 .kb-only {
@@ -837,7 +862,7 @@ button.fc:disabled {
     display: flex;
   }
   .kb-only {
-    display: flex;
+    display: grid;
   }
   .tc-only {
     display: none;
@@ -920,7 +945,8 @@ button.fc:disabled {
     z-index: 1;
     justify-content: space-between;
     align-items: center;
-    padding: max(10px, env(safe-area-inset-top)) 0 8px;
+    /* clear of the status bar, where iOS fades the content (as with the HUD) */
+    padding: calc(max(10px, env(safe-area-inset-top)) + 20px) 0 10px;
     background: var(--bg);
     font:
       400 14px/1 'Press Start 2P',
