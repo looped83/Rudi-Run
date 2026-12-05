@@ -97,8 +97,27 @@ async function run(label, options) {
   );
 
   // start a round and let Rudi run into the first obstacle
-  if (mobile) await page.locator('#screen').dispatchEvent('pointerdown');
-  else await page.keyboard.press('Space');
+  if (mobile) {
+    const ev = (type, y) =>
+      page.evaluate(
+        ([type, y]) =>
+          document
+            .getElementById('screen')
+            .dispatchEvent(
+              new PointerEvent(type, { bubbles: true, pointerId: 7, clientX: 60, clientY: y }),
+            ),
+        [type, y],
+      );
+    // the iOS swipe to the home screen: a touch that is cancelled or slides away starts nothing
+    await ev('pointerdown', 300);
+    await ev('pointercancel', 300);
+    await ev('pointerdown', 300);
+    await ev('pointerup', 150);
+    await page.waitForTimeout(400);
+    check((await state()) === 'start', 'swipe up does not start a round');
+    await ev('pointerdown', 300);
+    await ev('pointerup', 302);
+  } else await page.keyboard.press('Space');
   await page.waitForTimeout(400);
   check((await state()) === 'run', 'round starts');
 
