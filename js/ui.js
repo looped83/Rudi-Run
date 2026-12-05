@@ -23,6 +23,7 @@ addEventListener('keydown', (e) => {
   } else if (e.code === 'KeyM') {
     muted = !muted;
     store.set('rudiMute', muted);
+    audioInit();
     sndUI();
   } else if (e.code === 'KeyP' || e.code === 'Escape') pause();
 });
@@ -65,9 +66,9 @@ $('tP').addEventListener('click', () => {
   }
 });
 $('tS').addEventListener('click', () => {
-  audioInit();
   muted = !muted;
   store.set('rudiMute', muted);
+  audioInit();
   sndUI();
 });
 $('tM').addEventListener('click', () => {
@@ -87,7 +88,7 @@ $('fits').addEventListener('click', (e) => {
 });
 const sleep = () => {
   pause();
-  if (AC && AC.state === 'running') AC.suspend().catch(() => {});
+  audioOff();
 };
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) sleep();

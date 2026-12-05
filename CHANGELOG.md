@@ -3,6 +3,12 @@
 Alle nennenswerten Änderungen an Rudi-Run. Versionen folgen [Semantic Versioning](https://semver.org/lang/de/):
 **Major** für grundlegende Umbauten, **Minor** für neue Inhalte und Features (Zonen, Outfits, Modi), **Patch** für Fehlerbehebungen und kleine Anpassungen.
 
+## [1.3.1] – 2026-12-05
+
+### Behoben
+
+- iPhone: Kein Musik-Player mehr auf dem Sperrbildschirm. Die Audio-Sitzung wurde bei jedem Tippen auf „Wiedergabe“ umgestellt; jetzt bleibt sie auf „Umgebung“, und der Ton wird bei Stummschaltung, Pause, gesperrtem Handy und kurz nach Spielende komplett beendet
+
 ## [1.3.0] – 2026-12-05
 
 ### Neu

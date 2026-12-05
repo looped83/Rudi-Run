@@ -133,6 +133,7 @@ function finish() {
   st = scr.dataset.st = 'over';
   cancelAnimationFrame(raf);
   draw();
+  audioIdle();
   const rec = score > best;
   if (score > myBest && !nick) {
     pend = { sc: score, zone: R.zone | 0, treats: R.treats | 0 };
@@ -182,8 +183,7 @@ function pause() {
   if (st !== 'run') return;
   st = scr.dataset.st = 'pause';
   cancelAnimationFrame(raf);
-  musicStop();
-  if (AC && AC.state === 'running') AC.suspend().catch(() => {});
+  audioOff();
   draw();
   nf.hidden = nfC.hidden = true;
   ovT.textContent = 'Pause';
