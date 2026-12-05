@@ -3,6 +3,12 @@
 Alle nennenswerten Änderungen an Rudi-Run. Versionen folgen [Semantic Versioning](https://semver.org/lang/de/):
 **Major** für grundlegende Umbauten, **Minor** für neue Inhalte und Features (Zonen, Outfits, Modi), **Patch** für Fehlerbehebungen und kleine Anpassungen.
 
+## [1.6.2] – 2026-12-05
+
+### Behoben
+
+- iPhone: Nach dem Zurückkehren vom Homescreen war das Bild verschmiert und verfärbt. Die WebGL-Effekte werden im Hintergrund jetzt freigegeben und beim Zurückkommen neu aufgebaut; hat iOS die zwischengespeicherte Grafik gelöscht, lädt das Spiel einmal neu statt kaputt weiterzulaufen
+
 ## [1.6.1] – 2026-12-05
 
 ### Behoben

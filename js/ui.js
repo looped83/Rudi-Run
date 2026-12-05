@@ -124,11 +124,25 @@ $('fits').addEventListener('click', (e) => {
 const sleep = () => {
   pause();
   audioOff();
+  glOff();
 };
+// iOS may purge the pixels of the cached canvases (scenery, sky, sprites) while the app sleeps;
+// they come back transparent and every frame smears over the last. The sky is always opaque,
+// so one pixel tells. Rebuilding every cache in place is not reliable, so the page reloads.
+function wake() {
+  if (!document.hidden && sky && sky.getContext('2d').getImageData(0, 0, 1, 1).data[3] === 0)
+    return location.reload();
+  glOn();
+  if (st !== 'run') draw();
+}
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) sleep();
+  else wake();
 });
 addEventListener('pagehide', sleep);
+addEventListener('pageshow', (e) => {
+  if (e.persisted) wake();
+});
 addEventListener('blur', pause);
 let rt = 0;
 addEventListener('resize', () => {
@@ -136,11 +150,7 @@ addEventListener('resize', () => {
   rt = setTimeout(layout, 150);
 });
 
-GLP = initGL();
-if (GLP) {
-  cv.after(GLP.gc);
-  cv.style.visibility = 'hidden';
-}
+glOn();
 if (matchMedia('(hover: hover) and (pointer: fine)').matches)
   ovP.textContent = 'Leertaste zum Springen, halten springt höher.';
 reset();
