@@ -45,7 +45,8 @@ begin
     raise exception 'invalid';
   end if;
   v_nick := btrim(v_nick);
-  if v_nick = '' then v_nick := 'Rudi-Fan'; end if;
+  -- no anonymous entries: a name is required, the old placeholder is refused
+  if v_nick = '' or v_nick = 'Rudi-Fan' then raise exception 'no_name'; end if;
   select * into v_row from public.rudi_scores where player = p_player;
   if found then
     if v_row.updated_at > now() - interval '3 seconds' then

@@ -39,13 +39,9 @@ function lbRender(rows) {
   };
   let mine = false;
   rows.forEach((v, i) => {
-    const nm = cleanNick(v.nick) || 'Rudi-Fan',
+    const nm = cleanNick(v.nick) || '–',
       pts = (Number(v.best) | 0).toLocaleString('de-DE'),
-      me =
-        !mine &&
-        myBest > 0 &&
-        (v.best | 0) === myBest &&
-        cleanNick(v.nick) === (nick || 'Rudi-Fan');
+      me = !mine && myBest > 0 && !!nick && (v.best | 0) === myBest && cleanNick(v.nick) === nick;
     if (me) mine = true;
     const li = el('li', me ? 'me' : '', '');
     li.append(
@@ -87,7 +83,7 @@ async function lbCall(sc, zone, treats) {
     headers: SBH,
     body: JSON.stringify({
       p_player: PID,
-      p_nick: nick || 'Rudi-Fan',
+      p_nick: nick,
       p_score: sc,
       p_zone: zone,
       p_treats: treats,
@@ -101,9 +97,10 @@ function lbQueue(sc, zone, treats) {
   const p = store.get('rudiLbPend', null);
   if (!p || p.sc < sc) store.set('rudiLbPend', { sc, zone, treats });
 }
+// records are only sent with a name; without one they wait locally until a name is entered
 async function lbSubmit(sc, zone, treats) {
   if (sc <= myBest) return;
-  if (lbBusy) return lbQueue(sc, zone, treats);
+  if (lbBusy || !nick) return lbQueue(sc, zone, treats);
   lbBusy = true;
   try {
     myBest = await lbCall(sc, zone, treats);
@@ -126,7 +123,7 @@ function lbRetry() {
     store.set('rudiLbPend', null);
     return;
   }
-  if (p && !lbBusy && navigator.onLine !== false)
+  if (p && nick && !lbBusy && navigator.onLine !== false)
     lbSubmit(Number(p.sc) | 0, Number(p.zone) | 0, Number(p.treats) | 0);
 }
 /* align the local best with the server (e.g. after an entry was removed), then resend pending records */
@@ -175,7 +172,7 @@ function nfDone() {
     const p = pend;
     pend = null;
     lbSubmit(p.sc, p.zone, p.treats);
-  }
+  } else lbRetry();
 }
 for (const el of [nf, nfC]) el.addEventListener('pointerdown', (e) => e.stopPropagation());
 nf.addEventListener('submit', async (e) => {
