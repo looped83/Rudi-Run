@@ -1,12 +1,27 @@
 /*
  * Rudi-Run – ui: input (pointer + keyboard), HUD icons, mobile menu, resize handling and boot.
  */
+// in a round a touch jumps at once; on the start, pause and game-over screens only a real tap
+// (released in place, not cancelled) counts, so the iOS swipe up to the home screen, which
+// begins as a touch on the game, never starts or resumes a round
+let tap = null;
 scr.addEventListener('pointerdown', (e) => {
   e.preventDefault();
-  press();
+  if (st === 'run') press();
+  else tap = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp };
 });
-const up = () => {
+const up = (e) => {
   held = false;
+  const p = tap;
+  tap = null;
+  if (
+    p &&
+    e.type === 'pointerup' &&
+    e.pointerId === p.id &&
+    Math.hypot(e.clientX - p.x, e.clientY - p.y) < 12 &&
+    e.timeStamp - p.t < 600
+  )
+    press();
 };
 addEventListener('pointerup', up);
 addEventListener('pointercancel', up);

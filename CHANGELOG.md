@@ -3,6 +3,12 @@
 Alle nennenswerten Änderungen an Rudi-Run. Versionen folgen [Semantic Versioning](https://semver.org/lang/de/):
 **Major** für grundlegende Umbauten, **Minor** für neue Inhalte und Features (Zonen, Outfits, Modi), **Patch** für Fehlerbehebungen und kleine Anpassungen.
 
+## [1.6.1] – 2026-12-05
+
+### Behoben
+
+- Handy: Wischen zum Homescreen startete eine Runde. Start und Weiterspielen reagieren jetzt nur auf einen echten Tipp (loslassen an derselben Stelle); im Spiel springt Rudi weiterhin sofort beim Berühren
+
 ## [1.6.0] – 2026-12-05
 
 ### Neu
