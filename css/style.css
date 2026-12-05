@@ -715,9 +715,11 @@ button.fc:disabled {
     background: none;
     box-shadow: none;
   }
+  /* fixed + inset 0 also covers the status-bar strip in the iOS home-screen app,
+     where 100vh/100dvh come out one status bar too short */
   .screen {
-    height: 100vh;
-    height: 100dvh;
+    position: fixed;
+    inset: 0;
     aspect-ratio: auto !important;
     border-radius: 0;
   }

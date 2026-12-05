@@ -220,7 +220,10 @@ function layout() {
     cab.style.maxWidth = '';
     document.documentElement.style.setProperty('--gw', 'none');
     w = 216;
-    h = Math.round(Math.min(520, Math.max(300, (w * avail) / (scr.clientWidth || 300))));
+    // phones: the screen is fixed to the viewport, so take its real size
+    const full = getComputedStyle(scr).position === 'fixed',
+      ratio = full ? scr.clientHeight / scr.clientWidth : avail / (scr.clientWidth || 300);
+    h = Math.round(Math.min(520, Math.max(300, w * ratio)));
   } else {
     cab.style.maxWidth = Math.max(280, (avail * 16) / 9) + cab.offsetWidth - scr.offsetWidth + 'px';
     document.documentElement.style.setProperty('--gw', cab.style.maxWidth);
