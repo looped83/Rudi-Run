@@ -920,7 +920,8 @@ button.fc:disabled {
     z-index: 1;
     justify-content: space-between;
     align-items: center;
-    padding: max(10px, env(safe-area-inset-top)) 0 8px;
+    /* clear of the status bar, where iOS fades the content (as with the HUD) */
+    padding: calc(max(10px, env(safe-area-inset-top)) + 20px) 0 10px;
     background: var(--bg);
     font:
       400 14px/1 'Press Start 2P',

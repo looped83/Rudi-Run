@@ -3,6 +3,12 @@
 Alle nennenswerten Änderungen an Rudi-Run. Versionen folgen [Semantic Versioning](https://semver.org/lang/de/):
 **Major** für grundlegende Umbauten, **Minor** für neue Inhalte und Features (Zonen, Outfits, Modi), **Patch** für Fehlerbehebungen und kleine Anpassungen.
 
+## [1.3.2] – 2026-12-05
+
+### Behoben
+
+- Menü auf dem Handy: Kopfzeile mit mehr Abstand zur Statusleiste, damit iOS dort nichts mehr überblendet
+
 ## [1.3.1] – 2026-12-05
 
 ### Behoben
