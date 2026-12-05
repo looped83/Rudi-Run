@@ -311,12 +311,19 @@ function pop(txt, px, py, c) {
     c: c || '#ffd27a',
   });
 }
-function banner(a, b) {
+let zbUntil = 0;
+// zone banners carry a small "LEVEL n/10" kicker; other banners wait until it has faded
+function banner(a, b, lvl) {
+  const wait = zbUntil - performance.now();
+  if (!lvl && wait > 0) return setTimeout(() => banner(a, b), wait);
+  zbK.textContent = lvl ? 'LEVEL ' + lvl + '/' + NZ : '';
   zbT.textContent = a;
   zbS.textContent = b;
+  zb.classList.toggle('lvl', !!lvl);
   zb.classList.remove('show');
   void zb.offsetWidth;
   zb.classList.add('show');
+  if (lvl) zbUntil = performance.now() + 2400;
 }
 function check(k) {
   for (const id of act) {
@@ -431,7 +438,7 @@ function update(dt) {
     zt = 0;
     R.zone = Math.max(R.zone, zi);
     const Z = ZN[zi % NZ];
-    banner(Z.n, Z.s);
+    banner(Z.n, Z.s, (zi % NZ) + 1);
     setTimeout(mkWalkers, 1400);
     sfx('zone');
     flash = 0.4;
@@ -1352,7 +1359,16 @@ function draw() {
   const off = dist;
   x.setTransform(S, 0, 0, S, 0, 0);
   x.imageSmoothingEnabled = false;
-  di(sky, 0, 0);
+  {
+    const cz = zIdx % NZ,
+      sk = skyOf(cz);
+    if (zt < 1 && prevZ !== null && skyOf(prevZ) !== sk) {
+      di(skyOf(prevZ), 0, 0);
+      x.globalAlpha = zt;
+      di(sk, 0, 0);
+      x.globalAlpha = 1;
+    } else di(sk, 0, 0);
+  }
   if (night > 0) {
     x.fillStyle = 'rgba(8,10,40,' + night * 0.55 + ')';
     x.fillRect(0, 0, W, G);
@@ -1690,7 +1706,7 @@ function start() {
   run();
   sfx('start');
   const Z = ZN[0];
-  banner(Z.n, Z.s);
+  banner(Z.n, Z.s, 1);
 }
 function over() {
   st = 'dying';

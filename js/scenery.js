@@ -1583,12 +1583,12 @@ const GRADE = [
   '#5a8aff',
   '#7aa8ff',
   '#ffb05a',
-  '#ffc070',
-  '#ff9a8a',
-  '#c07aff',
-  '#c890ff',
-  '#9a7aff',
-  '#ff8ab0',
+  '#6a9aff',
+  '#5ae0c0',
+  '#ff5ab0',
+  '#ffa060',
+  '#40d8ff',
+  '#ff7090',
 ];
 const FARY = [1, 0.78, 0.86, 1, 1, 1, 1, 0.9, 1, 1];
 function blurLayer(c, f, keep) {
@@ -2082,6 +2082,116 @@ function drawLife(Z, off) {
 }
 
 /* ---------- shared sky & effects ---------- */
+// per-zone night skies (zones 4–9); zones without an entry use the default dusk sky
+const SKYP = [
+  null,
+  null,
+  null,
+  null,
+  { c: ['#05082a', '#121e5e', '#2e4a98', '#8ab4ec'], m: 'big', st: 1.6 },
+  { c: ['#04121e', '#0e3040', '#2a6470', '#8ac8b4'], m: 'moon', st: 1, band: '150,230,200' },
+  { c: ['#14061e', '#3e0e50', '#9a2470', '#ff7a6a'], m: 'crescent', st: 0.5 },
+  { c: ['#0e1438', '#3a3478', '#d0705a', '#ffc070'], m: 'sun', st: 0.5 },
+  { c: ['#010814', '#06223e', '#105a78', '#40d0d0'], m: 'crescent', st: 0.8, band: '80,220,255' },
+  { c: ['#16061a', '#40122e', '#982e52', '#ffa06a'], m: 'moon', st: 0.8 },
+];
+let SKYC = [];
+function skyOf(z) {
+  if (!SKYP[z]) return sky;
+  if (!SKYC[z]) {
+    const s0 = seed;
+    seed = 31 + z * 131;
+    SKYC[z] = mkSky(SKYP[z]);
+    seed = s0;
+    for (let k = 0; k < NZ; k++)
+      if (SKYC[k] && k !== z && k !== zIdx % NZ && k !== prevZ) SKYC[k] = null;
+  }
+  return SKYC[z];
+}
+function mkSky(p) {
+  const c = p ? p.c : ['#161842', '#3f3474', '#b95a7c', '#f2a25a'],
+    m = p ? p.m : 'moon';
+  return layer(W, H, (g) => {
+    const gr = g.createLinearGradient(0, 0, 0, G);
+    gr.addColorStop(0, c[0]);
+    gr.addColorStop(0.5, c[1]);
+    gr.addColorStop(0.82, c[2]);
+    gr.addColorStop(1, c[3]);
+    g.fillStyle = gr;
+    g.fillRect(0, 0, W, H);
+    if (p && p.band) {
+      // soft glowing bands: river mist or city glow
+      for (let i = 0; i < 3; i++) {
+        const by = G * (0.25 + i * 0.12),
+          bg = g.createLinearGradient(0, by - 10, 0, by + 10);
+        bg.addColorStop(0, 'rgba(' + p.band + ',0)');
+        bg.addColorStop(0.5, 'rgba(' + p.band + ',' + (0.07 - i * 0.015) + ')');
+        bg.addColorStop(1, 'rgba(' + p.band + ',0)');
+        g.fillStyle = bg;
+        for (let xx = 0; xx < W; xx += 4)
+          g.fillRect(xx, by - 10 + Math.sin(xx * 0.03 + i * 2) * 6, 4, 20);
+      }
+    }
+    g.fillStyle = '#fff';
+    const st = [];
+    for (let i = 0; i < ((W * G) / 500) * (p ? p.st : 1); i++) {
+      const sx = ((rnd() * W * 2) | 0) / 2,
+        sy = ((rnd() * G * (m === 'sun' ? 0.6 : 1)) | 0) / 2,
+        a = 0.25 + rnd() * 0.7;
+      st.push([sx | 0, sy | 0]);
+      g.globalAlpha = a;
+      g.fillRect(sx, sy, a > 0.6 ? 1 : 0.5, a > 0.6 ? 1 : 0.5);
+    }
+    if (!p) stars = st;
+    g.globalAlpha = 1;
+    const mx = W - 52,
+      my = Math.max(30, G * 0.18) | 0;
+    if (m === 'sun') {
+      const sy = (G * 0.55) | 0,
+        rg = g.createRadialGradient(mx, sy, 6, mx, sy, 60);
+      rg.addColorStop(0, 'rgba(255,190,110,.55)');
+      rg.addColorStop(1, 'rgba(255,190,110,0)');
+      g.fillStyle = rg;
+      g.fillRect(mx - 60, sy - 60, 120, 120);
+      g.fillStyle = '#ffd08a';
+      g.beginPath();
+      g.arc(mx, sy, 14, 0, 7);
+      g.fill();
+      g.fillStyle = '#ffb060';
+      for (let k = 0; k < 4; k++) g.fillRect(mx - 14, sy + 3 + k * 3, 28, 1);
+      return;
+    }
+    const r = m === 'big' ? 13 : 9,
+      rg = g.createRadialGradient(mx, my, 4, mx, my, r * 3.4);
+    rg.addColorStop(0, 'rgba(255,233,196,' + (m === 'big' ? 0.45 : 0.35) + ')');
+    rg.addColorStop(1, 'rgba(255,233,196,0)');
+    g.fillStyle = rg;
+    g.fillRect(mx - r * 3.4, my - r * 3.4, r * 6.8, r * 6.8);
+    g.fillStyle = '#ffe9c4';
+    g.beginPath();
+    g.arc(mx, my, r, 0, 7);
+    g.fill();
+    if (m === 'crescent') {
+      g.fillStyle = c[1];
+      g.beginPath();
+      g.arc(mx + 4, my - 2, r - 1, 0, 7);
+      g.fill();
+      return;
+    }
+    const k = r / 9;
+    g.fillStyle = '#e9cf9f';
+    g.fillRect(mx - 3 * k, my - 2 * k, 3 * k, 3 * k);
+    g.fillRect(mx + 3 * k, my + 3 * k, 2 * k, 2 * k);
+    g.fillRect(mx - k, my + 5 * k, 2 * k, k);
+    g.fillStyle = '#d8bc8a';
+    g.fillRect(mx - 2.5 * k, my - 1.5 * k, 1.5 * k, 1.5 * k);
+    g.fillRect(mx + 4 * k, my - 5 * k, 1.5 * k, 1.5 * k);
+    g.fillRect(mx - 6 * k, my + 2 * k, k, k);
+    g.fillStyle = '#fff6e0';
+    g.fillRect(mx - 6 * k, my - 4 * k, 2, 0.5);
+    g.fillRect(mx - 7 * k, my - 3 * k, 0.5, 3);
+  });
+}
 function build() {
   seed = 7;
   ZC = [];
@@ -2089,48 +2199,8 @@ function build() {
   bufC.height = H * S;
   bx.setTransform(S, 0, 0, S, 0, 0);
   bx.imageSmoothingEnabled = false;
-  sky = layer(W, H, (g) => {
-    const gr = g.createLinearGradient(0, 0, 0, G);
-    gr.addColorStop(0, '#161842');
-    gr.addColorStop(0.5, '#3f3474');
-    gr.addColorStop(0.82, '#b95a7c');
-    gr.addColorStop(1, '#f2a25a');
-    g.fillStyle = gr;
-    g.fillRect(0, 0, W, H);
-    g.fillStyle = '#fff';
-    stars = [];
-    for (let i = 0; i < (W * G) / 500; i++) {
-      const sx = ((rnd() * W * 2) | 0) / 2,
-        sy = ((rnd() * G * 1) | 0) / 2,
-        a = 0.25 + rnd() * 0.7;
-      stars.push([sx | 0, sy | 0]);
-      g.globalAlpha = a;
-      g.fillRect(sx, sy, a > 0.6 ? 1 : 0.5, a > 0.6 ? 1 : 0.5);
-    }
-    g.globalAlpha = 1;
-    const mx = W - 52,
-      my = Math.max(30, G * 0.18) | 0,
-      rg = g.createRadialGradient(mx, my, 4, mx, my, 30);
-    rg.addColorStop(0, 'rgba(255,233,196,.35)');
-    rg.addColorStop(1, 'rgba(255,233,196,0)');
-    g.fillStyle = rg;
-    g.fillRect(mx - 30, my - 30, 60, 60);
-    g.fillStyle = '#ffe9c4';
-    g.beginPath();
-    g.arc(mx, my, 9, 0, 7);
-    g.fill();
-    g.fillStyle = '#e9cf9f';
-    g.fillRect(mx - 3, my - 2, 3, 3);
-    g.fillRect(mx + 3, my + 3, 2, 2);
-    g.fillRect(mx - 1, my + 5, 2, 1);
-    g.fillStyle = '#d8bc8a';
-    g.fillRect(mx - 2.5, my - 1.5, 1.5, 1.5);
-    g.fillRect(mx + 4, my - 5, 1.5, 1.5);
-    g.fillRect(mx - 6, my + 2, 1, 1);
-    g.fillStyle = '#fff6e0';
-    g.fillRect(mx - 6, my - 4, 2, 0.5);
-    g.fillRect(mx - 7, my - 3, 0.5, 3);
-  });
+  SKYC = [];
+  sky = mkSky(null);
   cloud = layer(40, 11, (g) => {
     g.fillStyle = 'rgba(98,80,150,.75)';
     g.fillRect(6, 4, 30, 6);
