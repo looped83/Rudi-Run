@@ -119,10 +119,10 @@ function puIcons() {
   t = 0;
   document.querySelectorAll('canvas[data-k]').forEach((c) => {
     const g = c.getContext('2d');
-    g.setTransform(3, 0, 0, 3, 0, 0);
+    g.setTransform(4, 0, 0, 4, 0, 0);
     g.imageSmoothingEnabled = false;
     x = g;
-    drawItem({ x: 4, y: 4 - G, k: c.dataset.k });
+    drawItem({ x: 2, y: 2 - G, k: c.dataset.k, bare: 1 });
   });
   x = m;
   t = ot;
