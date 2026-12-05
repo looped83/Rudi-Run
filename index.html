@@ -85,6 +85,7 @@
     <script src="js/game/draw.js" defer></script>
     <script src="js/game/flow.js" defer></script>
     <script src="js/leaderboard.js" defer></script>
+    <script src="js/save.js" defer></script>
     <script src="js/ui.js" defer></script>
   </head>
   <body>
@@ -334,12 +335,35 @@
             </div>
           </div>
         </section>
+        <section class="sec sv" aria-labelledby="svT">
+          <div class="sh"><h2 id="svT">Spielstand</h2></div>
+          <p>
+            Leckerlis, Rekord, Outfits und Missionen werden automatisch unter deinem Code gesichert.
+            Notier ihn dir: Damit holst du deinen Stand nach dem Neuinstallieren oder auf einem
+            anderen Gerät zurück.
+          </p>
+          <div class="svc">
+            <b id="svC"></b><button type="button" class="chip" id="svCp">Kopieren</button>
+          </div>
+          <form class="svf" id="svF" autocomplete="off">
+            <input
+              id="svI"
+              maxlength="16"
+              placeholder="RUDI-XXXX-XXXX"
+              autocapitalize="characters"
+              spellcheck="false"
+              aria-label="Spielstand-Code eingeben"
+            /><button type="submit" class="chip">Laden</button>
+          </form>
+          <p id="svM" role="status"></p>
+        </section>
         <section class="sec priv" aria-labelledby="privT">
           <div class="sh"><h2 id="privT">Datenschutz</h2></div>
           <p>
-            Keine Cookies, kein Tracking. Spielstand und Einstellungen bleiben in deinem Browser.
-            Für die Bestenliste gehen nur Name, Punkte, Zone und eine zufällige Spieler-ID an
-            Supabase (EU). Eintrag löschen lassen:
+            Keine Cookies, kein Tracking. Einstellungen bleiben in deinem Browser. Für die
+            Bestenliste gehen nur Name, Punkte, Zone und eine zufällige Spieler-ID an Supabase (EU),
+            dorthin auch die Sicherung deines Spielstands (nur über deinen Code abrufbar). Eintrag
+            löschen lassen:
             <a href="https://github.com/looped83/Rudi-Runs/issues">GitHub</a>.
           </p>
           <p class="ver" id="ver"></p>

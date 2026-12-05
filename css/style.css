@@ -1379,11 +1379,52 @@ button.lnk:active {
   column-gap: 24px;
 }
 .set p,
+.sv p,
 .priv p {
   margin: 0 0 8px;
   font-size: 14px;
   line-height: 1.5;
   color: var(--mut2);
+}
+/* cloud save: code with copy button, restore form */
+.svc,
+.svf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+.svc b {
+  font:
+    400 14px/1.4 'Press Start 2P',
+    monospace;
+  color: var(--win);
+  letter-spacing: 1px;
+}
+.svf input {
+  font:
+    16px 'DM Sans',
+    sans-serif;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--line2);
+  background: var(--panel);
+  color: var(--ink);
+  width: min(220px, 100%);
+  text-transform: uppercase;
+}
+.svf input::placeholder {
+  color: var(--dis);
+  opacity: 1;
+}
+.svf input:focus-visible {
+  outline: 2px solid var(--win);
+  outline-offset: 1px;
+}
+.sv #svM:empty {
+  display: none;
 }
 .priv a {
   color: var(--win);

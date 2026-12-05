@@ -117,6 +117,7 @@ $('fits').addEventListener('click', (e) => {
   if (!b || b.disabled) return;
   fit = b.dataset.f;
   store.set('rudiFit', fit);
+  cloudSave();
   renderFits();
   hero();
   if (st !== 'run') draw();

@@ -126,3 +126,63 @@ revoke all on function public.rudi_best(uuid) from public;
 grant execute on function public.rudi_run(uuid, text, integer, integer, integer, uuid) to anon, authenticated;
 grant execute on function public.rudi_submit(uuid, text, integer, integer, integer) to anon, authenticated;
 grant execute on function public.rudi_best(uuid) to anon, authenticated;
+
+-- ---------- cloud save: progress backed up under a private code (js/save.js) ----------
+-- The browser makes a random 8-character code and saves its progress under it. Entering that code
+-- on a new install restores the progress and the player id. Only a SHA-256 hash of the code is
+-- stored; nobody can read the table directly, only the two functions below.
+create table if not exists public.rudi_saves (
+  player     uuid        primary key,
+  code_hash  bytea       not null unique,
+  data       jsonb       not null,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.rudi_saves enable row level security;
+revoke all on public.rudi_saves from anon, authenticated;
+
+-- save the progress of a player; the code fixed on the first save must match later ones
+create or replace function public.rudi_save(p_player uuid, p_code text, p_data jsonb)
+returns boolean
+language plpgsql
+security definer
+set search_path to ''
+as $$
+declare
+  v_hash bytea;
+  v_row public.rudi_saves;
+begin
+  if p_player is null or coalesce(p_code, '') !~ '^[A-Z2-9]{8}$'
+     or jsonb_typeof(p_data) is distinct from 'object' or pg_column_size(p_data) > 4096 then
+    raise exception 'invalid';
+  end if;
+  v_hash := extensions.digest(p_code, 'sha256');
+  select * into v_row from public.rudi_saves where player = p_player;
+  if found then
+    if v_row.code_hash <> v_hash then raise exception 'forbidden'; end if;
+    if v_row.updated_at > now() - interval '3 seconds' then raise exception 'too_fast'; end if;
+    update public.rudi_saves set data = p_data, updated_at = now() where player = p_player;
+  else
+    insert into public.rudi_saves (player, code_hash, data) values (p_player, v_hash, p_data);
+  end if;
+  return true;
+end;
+$$;
+
+-- the saved progress for a code (null if unknown), with the player id under "pid"
+create or replace function public.rudi_load(p_code text)
+returns jsonb
+language sql
+stable
+security definer
+set search_path to ''
+as $$
+  select data || jsonb_build_object('pid', player)
+    from public.rudi_saves
+    where code_hash = extensions.digest(upper(coalesce(p_code, '')), 'sha256');
+$$;
+
+revoke all on function public.rudi_save(uuid, text, jsonb) from public;
+revoke all on function public.rudi_load(text) from public;
+grant execute on function public.rudi_save(uuid, text, jsonb) to anon, authenticated;
+grant execute on function public.rudi_load(text) to anon, authenticated;

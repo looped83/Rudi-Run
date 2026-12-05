@@ -213,6 +213,7 @@ function finish() {
   }
   bank += R.treats + mReward;
   store.set('rudiBank', bank);
+  cloudSave();
   renderFits();
   ovT.textContent = rec
     ? 'Neuer Rekord!'

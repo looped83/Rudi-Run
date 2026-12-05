@@ -15,7 +15,8 @@ der Git-Historie dieser Datei.
 - **Offline und Updates:** Service Worker mit Stale-while-revalidate, Hinweis „Neue Version
   laden“, sobald eine neue `VERSION` bereitsteht.
 - **Sicherheit:** Bestenliste mit RLS, Schreiben nur über `rudi_run` (Eingaben geprüft, nur Top-10-Läufe,
-  3-Sekunden-Bremse, Plausibilitätsgrenze), Spieler-ID nicht öffentlich lesbar, Namen nur per
+  3-Sekunden-Bremse, Plausibilitätsgrenze), Spieler-ID nicht öffentlich lesbar,
+  Spielstand-Sicherung nur über `rudi_save`/`rudi_load` (Code nur als Hash gespeichert), Namen nur per
   `textContent`.
 - **Qualität:** Prettier-Check und Smoke-Test (Desktop, iPhone, Android quer, Offline) in jeder
   Pull Request, Releases automatisch aus `VERSION` und CHANGELOG.
