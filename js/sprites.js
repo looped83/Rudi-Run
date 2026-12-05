@@ -311,12 +311,24 @@ const AMBC = [
     [0.48, 0.55, 0.78],
     [0.52, 0.56, 0.74],
     [0.66, 0.54, 0.48],
+    [0.68, 0.56, 0.5],
+    [0.62, 0.54, 0.6],
+    [0.58, 0.48, 0.7],
+    [0.5, 0.54, 0.74],
+    [0.52, 0.5, 0.78],
+    [0.66, 0.52, 0.6],
   ],
   MOONC = [
     [0.4, 0.42, 0.62],
     [0.45, 0.55, 0.85],
     [0.48, 0.55, 0.85],
     [0.38, 0.4, 0.6],
+    [0.42, 0.44, 0.64],
+    [0.42, 0.46, 0.72],
+    [0.44, 0.4, 0.78],
+    [0.46, 0.55, 0.85],
+    [0.44, 0.48, 0.88],
+    [0.42, 0.42, 0.66],
   ];
 function litDraw(c, X, Y, far) {
   if (far || x !== main || !c.width || c.width > 200 || c.height > 200)
@@ -331,7 +343,7 @@ function litDraw(c, X, Y, far) {
     bs = e.base;
   const left = X - c.ax,
     top = Y - c.ay,
-    Z = ZC[zIdx % 4],
+    Z = ZC[zIdx % NZ],
     ly0 = Z && Z.lampY ? Z.lampY : G - 40,
     cx = left + c.lw / 2;
   let best = null,
@@ -347,8 +359,8 @@ function litDraw(c, X, Y, far) {
     lx = best === null ? 0 : (best - left) * 2,
     ly = (ly0 - top) * 2,
     lz = 70,
-    am = AMBC[zIdx % 4],
-    mc = MOONC[zIdx % 4],
+    am = AMBC[zIdx % NZ],
+    mc = MOONC[zIdx % NZ],
     dk = 1 - night * 0.3;
   for (let y = 0; y < h; y++)
     for (let x0 = 0; x0 < w; x0++) {
@@ -409,6 +421,12 @@ const AMB = [
   [110, 150, 255, 0.16],
   [150, 170, 255, 0.14],
   [255, 170, 90, 0.16],
+  [120, 160, 255, 0.18],
+  [110, 230, 200, 0.16],
+  [255, 90, 190, 0.18],
+  [255, 160, 90, 0.18],
+  [80, 220, 255, 0.18],
+  [255, 110, 140, 0.18],
 ];
 let night = 0,
   LXc = [];
@@ -454,7 +472,7 @@ function litTint(c, X, Y, far) {
     ltx.fillStyle = gv;
     ltx.fillRect(0, 0, w, h);
   }
-  const a = AMB[zIdx % 4],
+  const a = AMB[zIdx % NZ],
     ga = ltx.createLinearGradient(w, 0, w * 0.4, 0);
   ga.addColorStop(
     0,

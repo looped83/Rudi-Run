@@ -27,6 +27,7 @@ const sc = $('sc'),
   ovM = $('ovM'),
   ovC = $('ovC'),
   zb = $('zb'),
+  zbK = $('zbK'),
   zbT = $('zbT'),
   zbS = $('zbS');
 const C = { k: '#24150c', f: '#c97a3c', l: '#e8b177', d: '#8c4a22', s: '#6b3517', e: '#120b06' },

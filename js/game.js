@@ -10,6 +10,9 @@ const MS = {
   z1: ['Lauf bis zum Spreeufer', 'zone', 1],
   z2: ['Lauf bis zum Tempelhofer Feld', 'zone', 2],
   z3: ['Lauf bis zum Alexanderplatz', 'zone', 3],
+  z4: ['Lauf bis zum Brandenburger Tor', 'zone', 4],
+  z6: ['Lauf bis zur East Side Gallery', 'zone', 6],
+  z9: ['Lauf bis zum Kurfürstendamm', 'zone', 9],
   nm3: ['Schaff 3 knappe Sprünge', 'near', 3],
   p2: ['Sammle 2 Power-ups in einer Runde', 'power', 2],
   c5: ['Erreiche Combo ×5', 'combo', 5],
@@ -308,12 +311,19 @@ function pop(txt, px, py, c) {
     c: c || '#ffd27a',
   });
 }
-function banner(a, b) {
+let zbUntil = 0;
+// zone banners carry a small "LEVEL n/10" kicker; other banners wait until it has faded
+function banner(a, b, lvl) {
+  const wait = zbUntil - performance.now();
+  if (!lvl && wait > 0) return setTimeout(() => banner(a, b), wait);
+  zbK.textContent = lvl ? 'LEVEL ' + lvl + '/' + NZ : '';
   zbT.textContent = a;
   zbS.textContent = b;
+  zb.classList.toggle('lvl', !!lvl);
   zb.classList.remove('show');
   void zb.offsetWidth;
   zb.classList.add('show');
+  if (lvl) zbUntil = performance.now() + 2400;
 }
 function check(k) {
   for (const id of act) {
@@ -345,7 +355,7 @@ function smash(o) {
     });
 }
 function spawnObs() {
-  const Z = ZN[zIdx % 4],
+  const Z = ZN[zIdx % NZ],
     ent = Object.entries(Z.ob).filter(([k]) => dist >= (OB[k].min || 0));
   let tot = 0;
   for (const [, w] of ent) tot += w;
@@ -423,21 +433,21 @@ function update(dt) {
   dist += spd * dt;
   const zi = Math.floor(dist / ZLEN);
   if (zi !== zIdx) {
-    prevZ = zIdx % 4;
+    prevZ = zIdx % NZ;
     zIdx = zi;
     zt = 0;
     R.zone = Math.max(R.zone, zi);
-    const Z = ZN[zi % 4];
-    banner(Z.n, Z.s);
+    const Z = ZN[zi % NZ];
+    banner(Z.n, Z.s, (zi % NZ) + 1);
     setTimeout(mkWalkers, 1400);
     sfx('zone');
     flash = 0.4;
     check('zone');
-    zone((zi + 1) % 4);
+    zone((zi + 1) % NZ);
   }
   if (zt < 1) zt = Math.min(1, zt + dt / 1.4);
-  if (dist > zIdx * ZLEN + ZLEN * 0.45 && !ZC[(zIdx + 1) % 4]) {
-    const nz = (zIdx + 1) % 4;
+  if (dist > zIdx * ZLEN + ZLEN * 0.45 && !ZC[(zIdx + 1) % NZ]) {
+    const nz = (zIdx + 1) % NZ;
     (window.requestIdleCallback || setTimeout)(() => zone(nz));
   }
   for (const k of ['zoom', 'mag', 'dbl', 'inv']) P_[k] = Math.max(0, P_[k] - dt);
@@ -573,7 +583,7 @@ function update(dt) {
   if (tr.x < -140) tr.x = W + 200 + rnd() * 700;
   tram.x -= (spd * 0.6 + 40) * dt;
   if (tram.x < -130) tram.x = W + 300 + rnd() * 900;
-  if (zIdx % 4 === 3 && tram.x > -60 && tram.x < W - 40 && rnd() < dt * 1.2)
+  if (zIdx % NZ === 3 && tram.x > -60 && tram.x < W - 40 && rnd() < dt * 1.2)
     spark = { x: tram.x + 56, y: G - 30, i: 1 };
   if (spark) {
     spark.i -= dt * 5;
@@ -608,7 +618,7 @@ function update(dt) {
     }
     if (f.x < -2) f.x += W + 4;
   }
-  if (PORT && ZN[zIdx % 4].b !== zSpree && ZN[zIdx % 4].b !== zFeld) {
+  if (PORT && ZN[zIdx % NZ].b !== zSpree && ZN[zIdx % NZ].b !== zFeld && !ZN[zIdx % NZ].noCars) {
     if ((carT -= dt) < 0) {
       carT = 2.5 + rnd() * 5;
       cars.push({
@@ -820,11 +830,11 @@ function drawGround(Z, off) {
   }
 }
 function Z_fg() {
-  const Z = ZC[zIdx % 4];
+  const Z = ZC[zIdx % NZ];
   return Z && Z.fg;
 }
 function tileFG(off) {
-  const Z = ZC[zIdx % 4];
+  const Z = ZC[zIdx % NZ];
   x.globalAlpha = 0.92;
   tile(Z.fg, off * 1.45, 0);
   x.globalAlpha = 1;
@@ -863,7 +873,7 @@ let walkers = [],
   gust = 0;
 function mkWalkers() {
   walkers = [];
-  const Z = ZC[zIdx % 4],
+  const Z = ZC[zIdx % NZ],
     n = (Z && Z.walk) || 0;
   for (let i = 0; i < n; i++) {
     const r = (k) => (hsh(zIdx * 97 + i * 31 + k) % 1000) / 1000;
@@ -878,7 +888,7 @@ function mkWalkers() {
       dog: r(9) < 0.25,
       umb: r(10) < 0.2,
       kid: r(11) < 0.15,
-      jog: zIdx % 4 === 2 && r(12) < 0.5,
+      jog: (zIdx % NZ === 2 || zIdx % NZ === 7) && r(12) < 0.5,
       ph: r(13) * 6,
       cv: null,
     });
@@ -1027,7 +1037,7 @@ function updCharm(dt) {
 function updWorld(dt) {
   gust = Math.pow(Math.max(0, Math.sin(t * 0.21 + 1)), 8);
   wind = 8 + gust * 90 + Math.sin(t * 0.13) * 6;
-  if (!gpig && rnd() < dt * 0.05 && zIdx % 4 !== 2)
+  if (!gpig && rnd() < dt * 0.05 && zIdx % NZ !== 2 && zIdx % NZ !== 7)
     gpig = { x: W + 30, n: 3 + ((rnd() * 3) | 0), fly: 0, ph: rnd() * 6 };
   if (gpig) {
     gpig.x -= spd * dt;
@@ -1050,7 +1060,7 @@ function updDecos(dt) {
   }
   for (const d of decos) d.x -= spd * dt;
   decos = decos.filter((d) => d.x > -30);
-  if (!fox && (zIdx % 4 === 1 || zIdx % 4 === 2) && rnd() < dt * 0.04)
+  if (!fox && [1, 2, 7].includes(zIdx % NZ) && rnd() < dt * 0.04)
     fox = { x: W + 20, v: 30 + rnd() * 20 };
   if (fox) {
     fox.x -= (spd * 0.6 + fox.v) * dt;
@@ -1159,7 +1169,7 @@ const SAY = [
   'SCHNIEKE!',
 ];
 function lampXs(off) {
-  const Z = ZC[zIdx % 4],
+  const Z = ZC[zIdx % NZ],
     L = [];
   if (!Z || !Z.lamps.length) return L;
   const o = -((off * 0.6) % 384);
@@ -1210,12 +1220,12 @@ function reflect() {
   gr.addColorStop(1, 'rgba(0,0,0,0)');
   g.fillStyle = gr;
   g.fillRect(0, 0, refC.width, rows);
-  x.globalAlpha = [0.55, 0.85, 0.4, 0.6][zIdx % 4];
+  x.globalAlpha = [0.55, 0.85, 0.4, 0.6, 0.6, 0.6, 0.55, 0.4, 0.85, 0.65][zIdx % NZ];
   x.drawImage(refC, 0, 0, refC.width, rows, 0, G, W, h);
   x.globalAlpha = 1;
 }
 function godRays(LX) {
-  const Z = ZC[zIdx % 4];
+  const Z = ZC[zIdx % NZ];
   if (!Z || !Z.lampY) return;
   x.imageSmoothingEnabled = true;
   x.globalCompositeOperation = 'lighter';
@@ -1349,7 +1359,16 @@ function draw() {
   const off = dist;
   x.setTransform(S, 0, 0, S, 0, 0);
   x.imageSmoothingEnabled = false;
-  di(sky, 0, 0);
+  {
+    const cz = zIdx % NZ,
+      sk = skyOf(cz);
+    if (zt < 1 && prevZ !== null && skyOf(prevZ) !== sk) {
+      di(skyOf(prevZ), 0, 0);
+      x.globalAlpha = zt;
+      di(sk, 0, 0);
+      x.globalAlpha = 1;
+    } else di(sk, 0, 0);
+  }
   if (night > 0) {
     x.fillStyle = 'rgba(8,10,40,' + night * 0.55 + ')';
     x.fillRect(0, 0, W, G);
@@ -1405,7 +1424,7 @@ function draw() {
   di(mrays, 0, 0);
   x.globalAlpha = 1;
   x.globalCompositeOperation = 'source-over';
-  const cz = zIdx % 4;
+  const cz = zIdx % NZ;
   x.save();
   if (shake > 0) x.translate(((rnd() - 0.5) * shake) | 0, ((rnd() - 0.5) * shake) | 0);
   if (zt < 1 && prevZ !== null) {
@@ -1687,7 +1706,7 @@ function start() {
   run();
   sfx('start');
   const Z = ZN[0];
-  banner(Z.n, Z.s);
+  banner(Z.n, Z.s, 1);
 }
 function over() {
   st = 'dying';
@@ -1737,7 +1756,7 @@ function finish() {
     ' Leckerlis' +
     (socks ? ' · ' + socks + ' Socke' + (socks > 1 ? 'n' : '') + ' geklaut' : '') +
     ' · bis ' +
-    ZN[zIdx % 4].n +
+    ZN[zIdx % NZ].n +
     (mReward ? ' · +' + mReward + ' Missionsbonus' : '');
   renderMis();
   const done = act.filter((id) => mDone[id]);

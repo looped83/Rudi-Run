@@ -333,6 +333,29 @@ main {
 .zb.show {
   animation: zb 2.8s ease both;
 }
+/* zone change: small, quiet label */
+#zbK {
+  display: block;
+  font:
+    400 8px/1.6 'Press Start 2P',
+    monospace;
+  letter-spacing: 0.2em;
+  color: var(--mut2);
+  text-shadow: var(--sh);
+}
+#zbK:empty {
+  display: none;
+}
+.zb.lvl h3 {
+  font-size: clamp(11px, 2vw, 15px);
+}
+.zb.lvl p {
+  font-size: 12px;
+  opacity: 0.8;
+}
+.zb.lvl.show {
+  animation-duration: 2.4s;
+}
 @keyframes zb {
   0% {
     opacity: 0;
