@@ -3,6 +3,12 @@
 Alle nennenswerten Änderungen an Rudi-Run. Versionen folgen [Semantic Versioning](https://semver.org/lang/de/):
 **Major** für grundlegende Umbauten, **Minor** für neue Inhalte und Features (Zonen, Outfits, Modi), **Patch** für Fehlerbehebungen und kleine Anpassungen.
 
+## [1.6.4] – 2026-12-05
+
+### Geändert
+
+- Handy: Die Power-ups stehen im Menü in einer Reihe, die man wie die Outfits seitlich wischt
+
 ## [1.6.3] – 2026-12-05
 
 ### Geändert
