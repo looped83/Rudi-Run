@@ -1,14 +1,31 @@
 {
   "name": "Rudi-Run",
   "short_name": "Rudi-Run",
-  "description": "Spring mit Rudi von Kreuzberg bis zum Alex.",
+  "description": "Spring mit Rudi durch zehn Berliner Zonen – von Kreuzberg bis zum Ku'damm.",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
   "background_color": "#14163a",
   "theme_color": "#14163a",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
-  ]
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "lang": "de"
 }

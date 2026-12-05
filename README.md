@@ -8,23 +8,33 @@ Ein Pixel-Endless-Runner durch Berlin: Rudi springt durch zehn Zonen: von Kreuzb
 
 | Pfad | Inhalt |
 |---|---|
-| `index.html` | Markup, lädt CSS und Scripts |
+| `index.html` | Markup, Meta-/Open-Graph-Tags, lädt CSS und Scripts |
 | `css/style.css` | Gesamtes Styling (Mobile-first, Desktop ab `hover:hover` + `pointer:fine`) |
 | `js/core.js` | DOM-Referenzen, gemeinsamer Zustand, `store` (localStorage), Zeichen-Grundfunktionen |
-| `js/zones-more.js` | Zonen 5–10 (Brandenburger Tor bis Ku'damm) und ihre Animationen; wird vor `scenery.js` geladen |
-| `js/scenery.js` | Die ersten vier Zonen, die Zonenliste `ZN`, Parallax-Ebenen, Himmel und Effekte |
+| `js/zones/helpers.js` | Gemeinsame Zeichenhelfer der Zonen (Skyline, Palais, Laternen, Bäume …) |
+| `js/zones/*.js` | Eine Datei pro Zone (`kreuzberg.js` … `kudamm.js`), jeweils `zXxx(port)` mit Ebenen und Animationen |
+| `js/scenery.js` | Zonenliste `ZN`, Ebenen-Aufbau und Cache, Parallax, Zonen-Dynamik, Himmel und Effekte |
 | `js/view.js` | WebGL-Nachbearbeitung mit 2D-Fallback, `layout()` |
-| `js/sprites.js` | Rudi (Vektor-Rig → Pixel-Art), Outfits, Hindernisse, Passanten |
-| `js/audio.js` | Soundeffekte und Chiptune-Sequencer (Web Audio) |
-| `js/game.js` | Missionen, Outfits, Spielzustand, Update-Schleife, Zeichnen, Rundenablauf |
+| `js/sprites/pixel.js` | Sprite-Pipeline (Vektor → Pixel-Art), Beleuchtung mit Normal-Maps |
+| `js/sprites/rudi.js` | Rudis Rig, Animation und Outfits |
+| `js/sprites/obstacles.js` | Hindernisse: Paletten, Sprites (`SPR`), Typen und Hitboxen (`OB`) |
+| `js/sprites/creatures.js` | Lebendig animierte Tiere und Passanten (`LV`) |
+| `js/audio.js` | Soundeffekte, Chiptune-Sequencer (Web Audio) und Haptik (`buzz`) |
+| `js/game/hud.js` | Missionen, Outfits, HUD und Leben |
+| `js/game/update.js` | Spielzustand, Kollisionen, Spawns, `update()` |
+| `js/game/world.js` | Straßenleben: Passanten, Hunde, Deko, Sprechblasen |
+| `js/game/draw.js` | Zeichnen: Hintergrund, Licht, Schatten, Items, `draw()` |
+| `js/game/flow.js` | Spielschleife, Leerlauf-Rendering, Start, Game Over, Pause |
 | `js/leaderboard.js` | Supabase-Bestenliste, Offline-Warteschlange, Namensabfrage |
-| `js/ui.js` | Eingaben, HUD-Icons, Mobile-Menü, Resize, Start |
+| `js/ui.js` | Eingaben, Einstellungen, Mobile-Menü, Resize, Start, Service-Worker-Registrierung |
+| `sw.js` | Service Worker: offline spielbar, schnelle Wiederholungsbesuche |
+| `og-image.jpg`, `icon-*.png` | Vorschaubild für geteilte Links, App-Icons (inkl. `icon-maskable-512.png` für Android) |
 | `fonts/` | Selbst gehostete Schriften (DM Sans, Press Start 2P, SIL OFL) |
 | `supabase/schema.sql` | Tabelle, Rechte und Funktionen der Bestenliste |
-| `tests/smoke.js` | End-to-End-Smoke-Test (Desktop + iPhone, Supabase gemockt) |
+| `tests/smoke.js` | End-to-End-Smoke-Test (Desktop, iPhone, offline; Supabase gemockt) |
 | `AUDIT.md` | Performance-, Clean-Code-, Green-Code- und Bug-Audit |
 
-Die Scripts sind klassische Scripts ohne Build-Schritt. Sie werden mit `defer` in fester Reihenfolge geladen und teilen sich einen globalen Scope. Neue Top-Level-Namen müssen daher eindeutig sein, und die Reihenfolge in `index.html` muss erhalten bleiben. Kurznamen der Engine (`x`, `t`, `W`, `H`, `G` …) sind oben in `js/core.js` erklärt.
+Die Scripts sind klassische Scripts ohne Build-Schritt. Sie werden mit `defer` in fester Reihenfolge geladen und teilen sich einen globalen Scope. Neue Top-Level-Namen müssen daher eindeutig sein, und die Reihenfolge in `index.html` muss erhalten bleiben: Top-Level-Code darf nur Namen aus früher geladenen Dateien verwenden (in Funktionen ist alles erlaubt). Eine neue Zone heißt: Datei in `js/zones/`, Script-Tag vor `scenery.js`, Eintrag in `ZN`. Kurznamen der Engine (`x`, `t`, `W`, `H`, `G` …) sind oben in `js/core.js` erklärt.
 
 ## Lokal starten
 
@@ -40,8 +50,8 @@ python3 -m http.server 8000   # oder: npx serve .
 ```bash
 npm install --no-save playwright prettier@3
 npx playwright install chromium
-npx prettier --check "js/*.js" "css/*.css" index.html   # Formatierung
-node tests/smoke.js                                       # Spiel durchspielen, Desktop + iPhone
+npx prettier --check "js/**/*.js" sw.js "css/*.css" index.html   # Formatierung
+node tests/smoke.js        # Spiel durchspielen: Desktop, iPhone, offline
 ```
 
 Beide Prüfungen laufen automatisch als GitHub-Action (`.github/workflows/checks.yml`) bei jedem Pull Request und Push auf `main`.
@@ -49,6 +59,8 @@ Beide Prüfungen laufen automatisch als GitHub-Action (`.github/workflows/checks
 ## Deployment
 
 GitHub Pages veröffentlicht den Branch `main` (Root-Verzeichnis). Änderungen laufen über Pull Requests, nach dem Merge ist die neue Version nach ca. 1 Minute live. Browser cachen die Dateien bis zu 10 Minuten.
+
+**Service Worker:** Das Spiel kommt beim Wiederbesuch sofort aus dem Cache und wird im Hintergrund aktualisiert (stale-while-revalidate). Ein neues Release sehen wiederkehrende Spieler deshalb ab dem zweiten Aufruf nach dem Deployment. Es muss keine Version hochgezählt werden; neue Dateien aus `index.html` werden automatisch mitgecacht. Der SW ist nur unter `https` aktiv, nicht auf dem lokalen Dev-Server. `CACHE` in `sw.js` nur erhöhen, wenn man alles Gecachte verwerfen will.
 
 ## Bestenliste (Supabase)
 

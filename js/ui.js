@@ -114,6 +114,20 @@ for (const el of document.querySelectorAll('input[name=fps]')) {
     store.set('rudiFps', +el.value);
   });
 }
+if (canBuzz) {
+  $('vibF').hidden = false;
+  for (const el of document.querySelectorAll('input[name=vib]')) {
+    el.checked = +el.value === vib;
+    el.addEventListener('change', () => {
+      vib = +el.value;
+      store.set('rudiVib', vib);
+      buzz(30);
+    });
+  }
+}
+// offline play and instant repeat visits; only on https (GitHub Pages), never on a local dev server
+if ('serviceWorker' in navigator && location.protocol === 'https:')
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 renderFits();
 puIcons();
 renderMis();

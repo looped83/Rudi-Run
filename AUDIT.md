@@ -90,3 +90,15 @@ Das Spiel ist technisch in gutem Zustand: keine Abhängigkeiten, 60 KB gzip, nie
 | S1 Struktur | ✅ CSS und JS in 1 + 8 Dateien, mit Prettier formatiert, Dateiköpfe und Glossar |
 | S2 README | ✅ |
 | S3 Automatische Prüfung | ✅ GitHub-Action: Prettier-Check + Smoke-Test (Desktop + iPhone) |
+
+## Nachtrag 05.12.2026: Optimierungen
+
+| # | Bereich | Umsetzung |
+|---|---|---|
+| O1 | Inhalt | Manifest-Beschreibung aktualisiert (10 Zonen bis Ku'damm), `lang: de` |
+| O2 | Reichweite | Meta-Description, Canonical, Open-Graph- und Twitter-Tags, Vorschaubild `og-image.jpg` (1200×630, 72 KB) |
+| O3 | PWA | Icons getrennt nach `any` und `maskable`; eigenes `icon-maskable-512.png` mit Motiv in der sicheren Zone |
+| O4 | Green/Perf | Service Worker `sw.js`: offline spielbar, Wiederholungsbesuche ohne Netz-Wartezeit, Revalidierung per ETag (meist 304) |
+| O5 | UX | Haptik bei Treffer, Game Over, Power-up und Schild (Android; Einstellung nur auf Touch-Geräten mit Vibration) |
+| O6 | Clean Code | `game.js`, `sprites.js`, `scenery.js`, `zones-more.js` (je 1.800–2.650 Zeilen) in 21 Dateien unter `js/game/`, `js/sprites/`, `js/zones/` aufgeteilt (max. ca. 940 Zeilen). Verhalten unverändert: alle 10 Zonen pixelgleich (Render-Fingerabdruck vor/nach), Smoke-Test grün |
+| O7 | Tests | Smoke-Test prüft zusätzlich den Offline-Start über den Service Worker |
