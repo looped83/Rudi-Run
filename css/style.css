@@ -771,6 +771,42 @@ button.fc:disabled {
     gap: 5px;
   }
 }
+/* phones in landscape: no cabinet frame, the 16:9 screen uses the full height;
+   compact overlay so title, missions and HUD never overlap */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
+  main {
+    padding: 0 max(10px, env(safe-area-inset-right)) 0 max(10px, env(safe-area-inset-left));
+  }
+  .cab {
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .screen,
+  .screen::after {
+    border-radius: 0;
+  }
+  .ov {
+    gap: 6px;
+    padding: 8px 12px;
+  }
+  .ov h2 {
+    font-size: 15px;
+  }
+  .ov p,
+  .ov ul {
+    font-size: 12px;
+    line-height: 1.35;
+  }
+  .ov ul {
+    padding: 6px 10px;
+    gap: 2px;
+  }
+  .ov .mh {
+    display: none;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .below {
     transition: none !important;

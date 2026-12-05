@@ -220,11 +220,16 @@ const IOS_APP =
   'standalone' in navigator &&
   (navigator.standalone ||
     matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches);
+const PHONE_LAND = matchMedia(
+  '(pointer: coarse) and (orientation: landscape) and (max-height: 500px)',
+);
 function layout() {
   const port = innerHeight > innerWidth * 1.1,
     cab = scr.parentNode,
     chrome = cab.offsetHeight - scr.offsetHeight,
-    avail = innerHeight - chrome - cab.offsetTop - (innerWidth > 600 ? 20 : 0);
+    // phones in landscape have no cabinet frame (see CSS), so no bottom margin either
+    edge = innerWidth > 600 && !PHONE_LAND.matches ? 20 : 0,
+    avail = innerHeight - chrome - cab.offsetTop - edge;
   let w = 320,
     h = 180;
   scr.style.bottom = scr.style.height = '';
