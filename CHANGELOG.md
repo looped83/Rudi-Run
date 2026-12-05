@@ -3,6 +3,12 @@
 Alle nennenswerten Änderungen an Rudi Runs. Versionen folgen [Semantic Versioning](https://semver.org/lang/de/):
 **Major** für grundlegende Umbauten, **Minor** für neue Inhalte und Features (Zonen, Outfits, Modi), **Patch** für Fehlerbehebungen und kleine Anpassungen.
 
+## [1.6.7] – 2026-12-05
+
+### Behoben
+
+- Der untere Bildrand wirkte beschlagen: kein Frost-Rand mehr unten, weniger Unschärfe unterhalb der Straße und keine Regenbogenkanten mehr am unteren Rand
+
 ## [1.6.6] – 2026-12-05
 
 ### Geändert
