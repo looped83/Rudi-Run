@@ -987,7 +987,7 @@ button.fc:disabled {
   .tiles.six {
     grid-template-columns: none;
     grid-auto-flow: column;
-    grid-auto-columns: 112px;
+    grid-auto-columns: 128px;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     padding-bottom: 4px;
