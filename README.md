@@ -1,6 +1,6 @@
 # Rudi-Run
 
-Ein Pixel-Endless-Runner durch Berlin: Rudi springt von Kreuzberg über Spreeufer und Tempelhofer Feld bis zum Alex. Mit gemeinsamer Top-10-Bestenliste, Missionen, Outfits und Power-ups.
+Ein Pixel-Endless-Runner durch Berlin: Rudi springt durch zehn Zonen: von Kreuzberg über Spreeufer, Tempelhofer Feld, Alex, Brandenburger Tor, Museumsinsel, East Side Gallery, Mauerpark und Potsdamer Platz bis zum Ku'damm – danach geht's wieder von vorn los. Mit gemeinsamer Top-10-Bestenliste, Missionen, Outfits und Power-ups.
 
 **Spielen:** https://looped83.github.io/Rudi-Run/ – auf dem Handy über „Zum Home-Bildschirm“ auch als Vollbild-App.
 
@@ -11,7 +11,8 @@ Ein Pixel-Endless-Runner durch Berlin: Rudi springt von Kreuzberg über Spreeufe
 | `index.html` | Markup, lädt CSS und Scripts |
 | `css/style.css` | Gesamtes Styling (Mobile-first, Desktop ab `hover:hover` + `pointer:fine`) |
 | `js/core.js` | DOM-Referenzen, gemeinsamer Zustand, `store` (localStorage), Zeichen-Grundfunktionen |
-| `js/scenery.js` | Die vier Zonen, Parallax-Ebenen, Himmel und Effekte |
+| `js/zones-more.js` | Zonen 5–10 (Brandenburger Tor bis Ku'damm) und ihre Animationen; wird vor `scenery.js` geladen |
+| `js/scenery.js` | Die ersten vier Zonen, die Zonenliste `ZN`, Parallax-Ebenen, Himmel und Effekte |
 | `js/view.js` | WebGL-Nachbearbeitung mit 2D-Fallback, `layout()` |
 | `js/sprites.js` | Rudi (Vektor-Rig → Pixel-Art), Outfits, Hindernisse, Passanten |
 | `js/audio.js` | Soundeffekte und Chiptune-Sequencer (Web Audio) |

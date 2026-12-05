@@ -135,6 +135,12 @@ function initGL() {
       [0.35, 0.5, 1],
       [0.5, 0.6, 1],
       [1, 0.6, 0.25],
+      [1, 0.7, 0.35],
+      [1, 0.5, 0.45],
+      [0.75, 0.35, 1],
+      [0.75, 0.45, 1],
+      [0.6, 0.4, 1],
+      [1, 0.45, 0.7],
     ];
     function render() {
       if (!cw) return;
@@ -155,7 +161,7 @@ function initGL() {
       pass(P.copy, F.w1, { t: F.b1.t }, {});
       pass(P.blur, F.w2, { t: F.w1.t }, { d: [6 / F.w1.w, 0] });
       pass(P.blur, F.w1, { t: F.w2.t }, { d: [14 / F.w1.w, 0] });
-      const Z = ZC[zIdx % 4],
+      const Z = ZC[zIdx % NZ],
         LL = [
           [0, 0, 0, 0],
           [0, 0, 0, 0],
@@ -184,7 +190,7 @@ function initGL() {
           bi: 0.7 + night * 0.45,
           laneY: 1 - (G - 10) / H,
           night: night,
-          tint: TINT[zIdx % 4],
+          tint: TINT[zIdx % NZ],
           res: [cw, ch],
           fogA: 0.6 + night * 0.6 + gust * 0.6,
           horiz: 1 - (G - G * 0.42) / H,

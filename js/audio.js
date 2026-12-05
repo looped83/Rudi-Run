@@ -186,11 +186,17 @@ const SONG = [
   { root: 52, sc: MIN, bpm: 108, lead: 'triangle', snare: 0, arp: 1, bells: 0 },
   { root: 55, sc: MAJ, bpm: 124, lead: 'square', snare: 1, arp: 1, bells: 0 },
   { root: 53, sc: MAJ, bpm: 136, lead: 'triangle', snare: 1, arp: 0, bells: 1 },
+  { root: 55, sc: MAJ, bpm: 116, lead: 'triangle', snare: 0, arp: 1, bells: 1 },
+  { root: 50, sc: MIN, bpm: 104, lead: 'triangle', snare: 0, arp: 1, bells: 1 },
+  { root: 57, sc: MIN, bpm: 132, lead: 'square', snare: 1, arp: 1, bells: 0 },
+  { root: 60, sc: MAJ, bpm: 120, lead: 'square', snare: 1, arp: 0, bells: 0 },
+  { root: 54, sc: MIN, bpm: 140, lead: 'square', snare: 1, arp: 1, bells: 0 },
+  { root: 58, sc: MAJ, bpm: 128, lead: 'triangle', snare: 1, arp: 0, bells: 1 },
 ];
 const mf = (m) => 440 * Math.pow(2, (m - 69) / 12),
   deg = (sg, d) => sg.root + sg.sc[((d % 7) + 7) % 7] + 12 * Math.floor(d / 7);
 function playStep(i, tt) {
-  const sg = SONG[zIdx % 4],
+  const sg = SONG[zIdx % NZ],
     bar = (i >> 3) % 8,
     e = i % 8,
     dur = 60 / sg.bpm / 2,
@@ -240,7 +246,7 @@ function sched() {
   if (nextNote < AC.currentTime) nextNote = AC.currentTime + 0.05;
   while (nextNote < AC.currentTime + 0.2) {
     playStep(step, nextNote);
-    nextNote += 60 / SONG[zIdx % 4].bpm / 2;
+    nextNote += 60 / SONG[zIdx % NZ].bpm / 2;
     step++;
   }
 }

@@ -22,7 +22,7 @@ if (!/^[0-9a-f-]{36}$/.test(PID)) {
 const lbL = $('lbL'),
   lbM = $('lbM'),
   lbS = $('lbS'),
-  ZNM = ['Kreuzberg', 'Spreeufer', 'Tempelhofer Feld', 'Alexanderplatz'];
+  ZNM = ZN.map((z) => z.n);
 const cleanNick = (v) =>
   String(v || '')
     .replace(/[^\p{L}\p{N} .\-_]/gu, '')
@@ -51,7 +51,7 @@ function lbRender(rows) {
     li.append(
       el('b', '', String(i + 1)),
       el('span', 'n', nm),
-      el('span', 'z', ZNM[(((Number(v.zone) | 0) % 4) + 4) % 4]),
+      el('span', 'z', ZNM[(((Number(v.zone) | 0) % NZ) + NZ) % NZ]),
       el('span', 'p', pts),
     );
     lbL.append(li);

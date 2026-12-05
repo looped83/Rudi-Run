@@ -1,5 +1,5 @@
 /*
- * Rudi-Run – scenery: the four Berlin zones, parallax layers, zone transitions and sky/effects.
+ * Rudi-Run – scenery: the first four Berlin zones (zones 4–9 in zones-more.js), parallax layers, zone transitions and sky/effects.
  */
 /* ---------- shared scenery helpers ---------- */
 function haze(g, w) {
@@ -1498,7 +1498,47 @@ const ZN = [
     b: zAlex,
     ob: { tourist: 3, baum: 3, becher: 2, taube: 3, tonne: 2, scooter: 2 },
   },
+  {
+    n: 'Brandenburger Tor',
+    s: 'Pariser Platz, Quadriga und Lichterbäume',
+    b: zTor,
+    ob: { tourist: 3, taube: 3, poller: 2, becher: 2, scooter: 2, rad: 2 },
+  },
+  {
+    n: 'Museumsinsel',
+    s: 'Berliner Dom und Lustgarten im Schnee',
+    b: zDom,
+    ob: { tourist: 3, taube: 3, bank: 2, poller: 2, rad: 2, kiste: 1 },
+  },
+  {
+    n: 'East Side Gallery',
+    s: 'Bunte Mauer, Spree und Currywurst',
+    b: zEsg,
+    ob: { scooter: 3, rad: 3, tonne: 2, kiste: 2, taube: 2, bake: 2 },
+  },
+  {
+    n: 'Mauerpark',
+    s: 'Schaukel, Flohmarkt und Feuertonnen',
+    b: zMauer,
+    mf: 'hill',
+    fg: 'grass',
+    noCars: 1,
+    ob: { kaninchen: 3, krahe: 2, skater: 2, rad: 2, grill: 2, tonne: 2 },
+  },
+  {
+    n: 'Potsdamer Platz',
+    s: 'Glastürme, Ampelturm und Winterwelt',
+    b: zPots,
+    ob: { scooter: 3, tourist: 2, bake: 2, poller: 2, becher: 2, taube: 2 },
+  },
+  {
+    n: 'Kurfürstendamm',
+    s: 'Gedächtniskirche und Lichterglanz',
+    b: zKudamm,
+    ob: { tourist: 3, scooter: 3, becher: 2, baum: 2, taube: 2, poller: 2 },
+  },
 ];
+const NZ = ZN.length;
 const ZLEN = 4000;
 function bloom(src) {
   const w = src.lw,
@@ -1538,8 +1578,19 @@ function bloom(src) {
   go.drawImage(c, 0, 0);
   return o;
 }
-const GRADE = ['#ff9a5a', '#5a8aff', '#7aa8ff', '#ffb05a'];
-const FARY = [1, 0.78, 0.86, 1];
+const GRADE = [
+  '#ff9a5a',
+  '#5a8aff',
+  '#7aa8ff',
+  '#ffb05a',
+  '#ffc070',
+  '#ff9a8a',
+  '#c07aff',
+  '#c890ff',
+  '#9a7aff',
+  '#ff8ab0',
+];
+const FARY = [1, 0.78, 0.86, 1, 1, 1, 1, 0.9, 1, 1];
 function blurLayer(c, f, keep) {
   const w = c.width,
     h = c.height,
@@ -1567,9 +1618,10 @@ function blurLayer(c, f, keep) {
 }
 function midFar(z) {
   if (z === 1) return null;
-  const col = z === 2 ? '#2b3458' : '#2e2a62';
+  const hill = z === 2 || ZN[z].mf === 'hill',
+    col = hill ? '#2b3458' : '#2e2a62';
   return layer(560, H, (g) => {
-    if (z === 2) {
+    if (hill) {
       const hz = G - 24;
       for (let p = 0; p < 560; p += 2) {
         const th = 5 + Math.sin(p * 0.05) * 3 + Math.sin(p * 0.17) * 2 + rnd() * 2;
@@ -1610,7 +1662,7 @@ function foreG(z) {
     for (let i = 0; i < 7; i++) {
       const p = (rnd() * 500) | 0,
         k = rnd();
-      if (z === 2) {
+      if (z === 2 || ZN[z].fg === 'grass') {
         for (let j = 0; j < 14; j++) {
           g.fillStyle = j % 2 ? dk : md;
           g.beginPath();
@@ -1691,8 +1743,8 @@ function zone(z) {
     }
     ZC[z] = Z;
     seed = s0;
-    for (let k = 0; k < 4; k++)
-      if (ZC[k] && k !== z && k !== zIdx % 4 && k !== prevZ && k !== (zIdx + 1) % 4) ZC[k] = null;
+    for (let k = 0; k < NZ; k++)
+      if (ZC[k] && k !== z && k !== zIdx % NZ && k !== prevZ && k !== (zIdx + 1) % NZ) ZC[k] = null;
   }
   return ZC[z];
 }
@@ -1887,10 +1939,12 @@ function drawLife(Z, off) {
   const o = -((off * 0.35) % 480);
   if (Z.dyn)
     for (const c of [o, o + 480])
-      for (const [k, dx, dy] of Z.dyn) {
-        const sx = c + dx;
-        if (sx < -10 || sx > W + 4) continue;
-        if (k === 'spit') {
+      for (const d of Z.dyn) {
+        const [k, dx, dy] = d,
+          sx = c + dx;
+        if (sx < -10 - (d[3] || 0) || sx > W + 4) continue;
+        if (DYN[k]) DYN[k](sx, dy, d);
+        else if (k === 'spit') {
           x.fillStyle = 'rgba(255,120,40,.35)';
           x.fillRect(sx - 1.5, dy, 1, 7);
           for (let i = 0; i < 7; i++) {
