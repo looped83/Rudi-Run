@@ -43,6 +43,15 @@
 html {
   overscroll-behavior-y: none;
 }
+/* iOS 26 home-screen app (viewport-fit=cover + black-translucent): WebKit makes the viewport
+   one status bar too short while the page is shorter than the screen, and does not paint fixed
+   content below it (WebKit bug 301108). A screen-tall document restores the full viewport; the
+   min() cap avoids extra scroll where the viewport is already full or the top inset is 0. */
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  html {
+    min-height: min(100lvh, calc(100% + env(safe-area-inset-top)));
+  }
+}
 body {
   margin: 0;
   background: radial-gradient(1100px 520px at 50% -8%, #2c2f78, transparent 70%), var(--bg);
