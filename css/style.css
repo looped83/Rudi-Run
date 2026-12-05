@@ -269,6 +269,39 @@ main {
 .ov ul[hidden] {
   display: none;
 }
+.ov.out {
+  animation: ovOut 0.32s ease-in both;
+}
+@keyframes ovOut {
+  to {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+}
+/* the round's HUD fades in once the start or game-over overlay is gone */
+.screen.hin :is(#sc, #zp, #hi, #lv) {
+  animation: hudIn 0.4s ease both;
+}
+/* the pause button grows in, so the menu button glides aside instead of jumping */
+.screen.hin #tP {
+  overflow: hidden;
+  animation: tpIn 0.35s ease both;
+}
+@keyframes tpIn {
+  from {
+    width: 0;
+    padding-inline: 0;
+    border-width: 0;
+    margin-left: -6px;
+    opacity: 0;
+  }
+}
+@keyframes hudIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
 .ov h2 {
   font:
     400 clamp(16px, 3.4vw, 26px)/1.35 'Press Start 2P',
@@ -328,6 +361,14 @@ main {
 }
 .calm .ov .cta {
   animation: none;
+}
+.calm .ov.out {
+  animation-name: ovFade;
+}
+@keyframes ovFade {
+  to {
+    opacity: 0;
+  }
 }
 /* start screen: logo with Rudi, stats, missions, button, then the controls hint */
 .screen[data-st='start'] :is(#sc, #hi, #lv),

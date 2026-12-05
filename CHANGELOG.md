@@ -3,7 +3,12 @@
 Alle nennenswerten Änderungen an Rudi-Run. Versionen folgen [Semantic Versioning](https://semver.org/lang/de/):
 **Major** für grundlegende Umbauten, **Minor** für neue Inhalte und Features (Zonen, Outfits, Modi), **Patch** für Fehlerbehebungen und kleine Anpassungen.
 
-## [1.4.1] – 2026-12-05
+## [1.5.0] – 2026-12-05
+
+### Neu
+
+- Start ohne Unterbrechung: „Los geht's“ macht aus dem Lauf im Hintergrund direkt die Runde. Rudi, Kulisse und Passanten laufen einfach weiter, das Menü blendet aus, Punkte, Herzen und Level-Anzeige blenden ein
+- Hindernisse, die beim Start schon auf Rudi zukommen, springt er noch selbst (höchstens 2 Sekunden); sie kosten nie ein Leben. Das erste eigene Hindernis ist mindestens 2 Sekunden entfernt
 
 ### Behoben
 

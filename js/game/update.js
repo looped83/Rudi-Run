@@ -24,6 +24,10 @@ let nextObs,
   nextPow,
   jq = 0,
   held = false,
+  // autopilot after the start from the attract run: jumps the obstacles that were already on
+  // screen (o.dm), with its own jump hold so it never overrides the player's input
+  botHold = false,
+  auto = false,
   holdT = 0,
   dustT = 0,
   breathT = 0,
@@ -42,16 +46,11 @@ let zIdx = 0,
   P_ = { shield: false, zoom: 0, mag: 0, dbl: 0, inv: 0, slow: 0 },
   // speed without the whistle's slow motion: obstacle spacing uses it, so gaps stay fair after it
   spdN = 120,
-  pwS = '';
-function reset() {
-  decos = [];
-  nextDeco = 600;
-  fox = null;
-  prints = [];
-  snowAcc = 0;
-  shakeR = 0;
-  thought = null;
-  thinkT = 8;
+  pwS = '',
+  // world scroll carried over from the attract run: scenery keeps its place, the round starts at 0
+  dOff = 0;
+// the counters of one round; the world (scenery, obstacles, Rudi) is left as it is
+function resetRun() {
   socks = 0;
   lives = 3;
   renderLives();
@@ -60,29 +59,10 @@ function reset() {
   dieX = 0;
   squashT = 0;
   chompT = 0;
-  spd = 120;
-  dist = 0;
-  t = 0;
   score = 0;
   bonus = 0;
   shown = '';
-  dog = { h: 0, vy: 0, air: false, dbl: false };
-  obs = [];
-  items = [];
-  parts = [];
-  pops = [];
-  cars = [];
-  tr = { x: W + 80 };
-  boat = { x: W * 0.3 };
-  plane = { x: W + 60, y: Math.max(24, G * 0.12) };
-  shoot = null;
-  nextObs = 170;
-  nextItem = 260;
-  nextPow = 900;
   jq = 0;
-  zIdx = 0;
-  prevZ = null;
-  zt = 1;
   combo = 0;
   comboT = 0;
   mReward = 0;
@@ -105,11 +85,45 @@ function reset() {
     clean: 0,
   };
   P_ = { shield: false, zoom: 0, mag: 0, dbl: 0, inv: 0, slow: 0 };
-  spdN = 120;
   sc.textContent = '0';
   cb.textContent = '';
   pw.textContent = '';
   pwS = '';
+}
+function reset() {
+  decos = [];
+  nextDeco = 600;
+  fox = null;
+  prints = [];
+  snowAcc = 0;
+  shakeR = 0;
+  thought = null;
+  thinkT = 8;
+  spd = 120;
+  spdN = 120;
+  dist = 0;
+  dOff = 0;
+  t = 0;
+  dog = { h: 0, vy: 0, air: false, dbl: false };
+  obs = [];
+  items = [];
+  parts = [];
+  pops = [];
+  cars = [];
+  tr = { x: W + 80 };
+  boat = { x: W * 0.3 };
+  plane = { x: W + 60, y: Math.max(24, G * 0.12) };
+  shoot = null;
+  nextObs = 170;
+  nextItem = 260;
+  // no power-ups in the attract run, so the round never starts with one already running
+  nextPow = demo ? Infinity : 900;
+  zIdx = 0;
+  prevZ = null;
+  zt = 1;
+  botHold = false;
+  auto = false;
+  resetRun();
 }
 const hit = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 const dogBox = () => ({ x: DX + 5, y: dog.h - 17, w: 18, h: 17 });
@@ -169,16 +183,18 @@ function check(k) {
     }
   }
 }
-function smash(o) {
+function smash(o, free) {
   sfx('smash');
   shake = Math.max(shake, 2.5);
   o.flee = true;
   o.fvx = spd + 60;
   o.fvy = -140;
   o.spin = 1;
-  bonus += 5;
-  R.smash++;
-  check('smash');
+  if (!free) {
+    bonus += 5;
+    R.smash++;
+    check('smash');
+  }
   for (let i = 0; i < 6; i++)
     parts.push({
       x: o.x + 4,
@@ -285,8 +301,9 @@ function updDying(dt) {
 function update(dt) {
   if (st === 'dying') return updDying(dt);
   t += dt;
-  // every lap through Berlin raises the top speed a little
-  const base = Math.min(maxSpd * (1 + 0.07 * lap()), 120 + dist / 140);
+  if (auto) autoBot();
+  // every lap through Berlin raises the top speed a little; the attract run keeps the start speed
+  const base = demo ? 120 : Math.min(maxSpd * (1 + 0.07 * lap()), 120 + dist / 140);
   spdN = base * (P_.zoom > 0 ? 1.35 : 1);
   // dog whistle: slow motion, easing back to full speed over its last second
   spd = spdN * (1 - 0.35 * Math.min(1, P_.slow));
@@ -360,7 +377,7 @@ function update(dt) {
   if (dog.air) {
     const gm = zfx().g || 1;
     let g = 900 * gm;
-    if (held && dog.vy < 0 && holdT < 0.2) {
+    if ((held || botHold) && dog.vy < 0 && holdT < 0.2) {
       g = 380 * gm;
       holdT += dt;
     }
@@ -371,6 +388,7 @@ function update(dt) {
       dog.vy = 0;
       dog.air = false;
       dog.dbl = false;
+      botHold = false;
       squashT = 0.1;
       if (snowAcc > 0.3 && dog.vy > 0) snowAcc *= 0.8;
       puff(DX + 10, -1, 8, SN, 1);
@@ -598,6 +616,11 @@ function update(dt) {
         continue;
       }
       if (P_.inv > 0 || demo) continue;
+      // an obstacle left over from the attract run never costs a life
+      if (o.dm) {
+        smash(o, 1);
+        continue;
+      }
       if (P_.shield) {
         sfx('shield');
         buzz(30);
@@ -612,7 +635,7 @@ function update(dt) {
       if (hurt(o)) return;
       continue;
     }
-    if (!o.counted && o.x + OB[o.k].mw < DX + 5) {
+    if (!o.counted && !o.dm && o.x + OB[o.k].mw < DX + 5) {
       o.counted = true;
       if (o.k === 'scooter') {
         R.scooter++;

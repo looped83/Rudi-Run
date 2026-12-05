@@ -40,6 +40,41 @@ function demoBot() {
   held = d < spd * 0.16 + 4 && (OB[nx.k].mw > 11 || OB[nx.k].box.some((b) => b[1] < -16));
   if (d < spd * 0.13 + 3) jq = 0.12;
 }
+// start from the attract run: the world keeps running and becomes the round. The scroll is carried
+// over, so scenery, walkers and Rudi stay where they are; distance, score and zone start at 0.
+function handover() {
+  const d = dist;
+  demo = false;
+  cancelAnimationFrame(draf);
+  dOff += d;
+  dist = 0;
+  nextObs = Math.max(nextObs - d, 170);
+  nextItem -= d;
+  nextDeco -= d;
+  nextPow = 900;
+  // what reaches Rudi within 2 s is jumped by the autopilot; the first obstacle that is the
+  // player's is at least 2 s away, about as much time as at a normal start
+  // (the second obstacle of a pair always goes with the first)
+  let prev = false;
+  for (const o of obs) prev = o.dm = o.x - DX < spd * 2 || (o.pair && prev);
+  auto = obs.some((o) => o.dm);
+  botHold = held;
+  held = false;
+  resetRun();
+}
+// autopilot for the obstacles taken over from the attract run; the player can jump at any time
+function autoBot() {
+  let nx = null;
+  for (const o of obs) if (o.dm && !o.flee && o.x + OB[o.k].mw > DX && (!nx || o.x < nx.x)) nx = o;
+  if (!nx) {
+    auto = false;
+    return;
+  }
+  if (!dog.air && nx.x - (DX + 23) < spd * 0.13 + 3) {
+    jq = 0.12;
+    botHold = OB[nx.k].mw > 11 || OB[nx.k].box.some((b) => b[1] < -16);
+  }
+}
 function demoLoop(ts) {
   if (!demoOK()) return demoStop();
   draf = requestAnimationFrame(demoLoop);
@@ -82,30 +117,57 @@ function loop(ts) {
   update(dt);
   if (st === 'run' || st === 'dying') draw();
 }
-function run() {
-  st = scr.dataset.st = 'run';
-  ov.hidden = true;
+// leaving the start or game-over screen, the overlay fades out while the round already runs;
+// the HUD and the level banner follow once it is gone
+let ovTm = 0;
+function ovDone() {
+  clearTimeout(ovTm);
+  ov.classList.remove('out');
+}
+function hudIn(then) {
+  scr.dataset.st = 'run';
+  scr.classList.add('hin');
+  setTimeout(() => scr.classList.remove('hin'), 450);
+  if (then) then();
+}
+function run(fade, then) {
+  st = 'run';
   last = performance.now();
   raf = requestAnimationFrame(loop);
   musicStart();
+  ovDone();
+  if (fade) {
+    ov.classList.add('out');
+    ovTm = setTimeout(() => {
+      ovDone();
+      if (st !== 'run') return;
+      ov.hidden = true;
+      hudIn(then);
+    }, 320);
+  } else {
+    scr.dataset.st = 'run';
+    ov.hidden = true;
+    if (then) then();
+  }
 }
 function start() {
-  demoStop();
   for (let i = 0; i < 3; i++)
     if (mDone[act[i]]) {
       const pool = MK.filter((k) => !act.includes(k));
       act[i] = pool[(rnd() * pool.length) | 0];
     }
   store.set('rudiMis', act);
-  reset();
+  if (demo) handover();
+  else {
+    reset();
+    mkWalkers();
+  }
   step = 0;
   zone(0);
   zpName();
-  mkWalkers();
-  run();
   sfx('start');
   const Z = ZN[0];
-  banner(Z.n, Z.s, 1);
+  run(true, () => banner(Z.n, Z.s, 1));
 }
 function over() {
   st = 'dying';
@@ -130,6 +192,7 @@ function over() {
     });
 }
 function finish() {
+  ovDone();
   st = scr.dataset.st = 'over';
   cancelAnimationFrame(raf);
   draw();
@@ -181,6 +244,7 @@ function finish() {
 }
 function pause() {
   if (st !== 'run') return;
+  ovDone();
   st = scr.dataset.st = 'pause';
   cancelAnimationFrame(raf);
   audioOff();
