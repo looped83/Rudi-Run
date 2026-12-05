@@ -1042,6 +1042,12 @@ button.lnk:active {
   outline: 3px solid var(--ink);
   outline-offset: 2px;
 }
+/* settings side by side where there is room (tablet, desktop), stacked on phones */
+.opts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  column-gap: 24px;
+}
 .set p,
 .priv p {
   margin: 0 0 8px;
