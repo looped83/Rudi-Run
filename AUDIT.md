@@ -71,3 +71,22 @@ Das Spiel ist technisch in gutem Zustand: keine Abhängigkeiten, 60 KB gzip, nie
 | Externe Requests beim Laden | Google Fonts (CSS + 2 Schriften), Supabase (1× Bestenliste) |
 | Interne Render-Auflösung | 640×360 (quer) bzw. 432×bis 940 (hochkant) |
 | JS-Fehler in Tests (Desktop, iPhone, iPad) | 0 |
+
+## Umsetzungsstand
+
+| Befund | Status |
+|---|---|
+| H1 Live-Stand | Pull Request nach `main` mit allen Änderungen |
+| H2 Google Fonts | ✅ Schriften selbst gehostet (`fonts/`, 41 KB, vorgeladen), keine Drittanbieter-Requests außer Supabase |
+| H3 Musik bei Stummschaltung | ✅ Sequencer läuft nur bei aktivem Ton und Musik |
+| H4 120 Hz | ✅ Frame-Begrenzung (`MIN_FRAME` 10,5 ms): 120 Hz → 60 fps, 60/90 Hz unverändert |
+| H5 Score-Verlust | ✅ Warteschlange `rudiLbPend`, erneuter Versand beim Laden und bei `online` |
+| M1 Leerlauf-Rendering | ✅ Nur bei sichtbarem Spielfeld (`IntersectionObserver`) und geschlossenem Menü |
+| M2 Lokaler Bestwert | ✅ RPC `rudi_best`, Abgleich beim Laden |
+| M3 Fake-Scores | ⏸ Bewusst zurückgestellt; Einträge bei Bedarf manuell löschen |
+| M4 Schema im Repo | ✅ `supabase/schema.sql` |
+| M5 Datenschutzhinweis | ✅ Abschnitt „Datenschutz“ unter dem Spiel bzw. im Menü |
+| N1–N8 | ✅ Alle umgesetzt |
+| S1 Struktur | ✅ CSS und JS in 1 + 8 Dateien, mit Prettier formatiert, Dateiköpfe und Glossar |
+| S2 README | ✅ |
+| S3 Automatische Prüfung | ✅ GitHub-Action: Prettier-Check + Smoke-Test (Desktop + iPhone) |

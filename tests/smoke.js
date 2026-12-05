@@ -1,0 +1,135 @@
+// Smoke test: loads the game in Chromium (desktop + phone), plays a round until game over,
+// enters a name, checks pause/sound/menu and the leaderboard. Supabase is mocked, nothing is sent.
+// Run locally: npm install --no-save playwright && npx playwright install chromium && node tests/smoke.js
+const fs = require('fs');
+const path = require('path');
+const missing = [];
+const { chromium, devices } = require('playwright');
+
+const ROOT = path.resolve(__dirname, '..');
+const HOST = 'https://rudi.test';
+const CORS = {
+  'access-control-allow-origin': '*',
+  'access-control-allow-headers': '*',
+  'access-control-allow-methods': '*',
+  'content-type': 'application/json',
+};
+const ROWS = [
+  { nick: 'Lutz', best: 15200, zone: 3 },
+  { nick: 'René', best: 9800, zone: 2 },
+];
+
+let failures = 0;
+const check = (ok, label) => {
+  console.log(`${ok ? '✓' : '✗'} ${label}`);
+  if (!ok) failures++;
+};
+
+async function mockNetwork(page, posts) {
+  await page.route('**/*', (route) => {
+    const req = route.request();
+    const url = new URL(req.url());
+    if (url.origin === HOST) {
+      const file = path.join(ROOT, url.pathname.slice(1) || 'index.html');
+      if (!fs.existsSync(file)) {
+        missing.push(url.pathname);
+        return route.fulfill({ status: 404, body: '' });
+      }
+      return route.fulfill({ path: file });
+    }
+    if (url.host.endsWith('supabase.co')) {
+      if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
+      if (url.pathname.endsWith('rudi_submit')) {
+        posts.push(req.postDataJSON());
+        return route.fulfill({
+          status: 200,
+          headers: CORS,
+          body: String(req.postDataJSON().p_score),
+        });
+      }
+      if (url.pathname.endsWith('rudi_best'))
+        return route.fulfill({ status: 200, headers: CORS, body: '0' });
+      return route.fulfill({ status: 200, headers: CORS, body: JSON.stringify(ROWS) });
+    }
+    return route.abort(); // no third-party requests expected
+  });
+}
+
+async function run(label, options) {
+  console.log(`\n— ${label}`);
+  const browser = await chromium.launch();
+  const context = await browser.newContext(options);
+  const page = await context.newPage();
+  const errors = [];
+  const external = [];
+  const posts = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('request', (r) => {
+    const h = new URL(r.url()).host;
+    if (h !== 'rudi.test' && !h.endsWith('supabase.co')) external.push(h);
+  });
+  await mockNetwork(page, posts);
+  await page.goto(`${HOST}/index.html`);
+  await page.waitForTimeout(800);
+
+  const state = () => page.evaluate(() => document.getElementById('screen').dataset.st || 'start');
+  const mobile = !!options.isMobile;
+
+  check((await page.locator('#lbL li').count()) === 10, 'Top 10 shows 10 rows');
+  check(
+    await page.evaluate(() => document.fonts.check('8px "Press Start 2P"')),
+    'self-hosted pixel font loaded',
+  );
+
+  // start a round and let Rudi run into the first obstacle
+  if (mobile) await page.locator('#bJ').dispatchEvent('pointerdown');
+  else await page.keyboard.press('Space');
+  await page.waitForTimeout(400);
+  check((await state()) === 'run', 'round starts');
+
+  await page.click('#tP');
+  check((await state()) === 'pause', 'pause icon pauses');
+  await page.click('#tS');
+  check((await page.getAttribute('#tS', 'aria-pressed')) === 'false', 'sound icon toggles');
+  await page.click('#tP');
+  check((await state()) === 'run', 'play icon resumes');
+
+  await page.waitForFunction(() => document.getElementById('screen').dataset.st === 'over', null, {
+    timeout: 90000,
+  });
+  check(await page.isVisible('#nf'), 'name prompt appears after first record');
+  await page.fill('#nfI', 'René');
+  await page.click('#nf button[type=submit]');
+  await page.waitForTimeout(600);
+  check(posts.length === 1 && posts[0].p_nick === 'René', 'record is sent with the entered name');
+  check((await page.textContent('#nfN')) === 'René', 'saved name is shown');
+
+  if (mobile) {
+    await page.tap('#tMenu');
+    await page.waitForTimeout(400);
+    check(await page.evaluate(() => document.body.classList.contains('mo')), 'burger menu opens');
+    check((await page.getAttribute('#menu', 'role')) === 'dialog', 'menu is a dialog');
+    await page.tap('#mClose');
+    await page.waitForTimeout(400);
+    check(
+      !(await page.evaluate(() => document.body.classList.contains('mo'))),
+      'burger menu closes',
+    );
+    const h = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+    check(h <= 2, `page fits the screen (overflow ${h}px)`);
+  } else {
+    check(!(await page.isVisible('#tMenu')), 'no burger menu on desktop');
+  }
+
+  check(external.length === 0, `no third-party requests ${external.join(', ')}`);
+  check(missing.length === 0, `all files found ${missing.join(', ')}`);
+  check(errors.length === 0, `no JavaScript errors ${errors.join(' | ')}`);
+  await browser.close();
+}
+
+(async () => {
+  await run('Desktop 1280×800', { viewport: { width: 1280, height: 800 } });
+  await run('iPhone 13', { ...devices['iPhone 13'] });
+  console.log(failures ? `\n${failures} check(s) failed` : '\nAll checks passed');
+  process.exit(failures ? 1 : 0);
+})();
