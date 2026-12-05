@@ -284,26 +284,32 @@
         </section>
         <section class="sec set" aria-labelledby="setT">
           <div class="sh"><h2 id="setT">Einstellungen</h2></div>
-          <fieldset class="seg">
-            <legend>Bildrate</legend>
-            <label><input type="radio" name="fps" value="60" /><span>60 Hz</span></label
-            ><label><input type="radio" name="fps" value="120" /><span>120 Hz</span></label>
-          </fieldset>
-          <p>120 Hz läuft flüssiger auf schnellen Displays, 60 Hz schont den Akku.</p>
-          <div id="vibF" hidden>
-            <fieldset class="seg">
-              <legend>Vibration</legend>
-              <label><input type="radio" name="vib" value="1" /><span>Vibration an</span></label
-              ><label><input type="radio" name="vib" value="0" /><span>Aus</span></label>
-            </fieldset>
-            <p>Kurzes Vibrieren bei Treffern und Power-ups.</p>
+          <div class="opts">
+            <div>
+              <fieldset class="seg">
+                <legend>Bildrate</legend>
+                <label><input type="radio" name="fps" value="60" /><span>60 Hz</span></label
+                ><label><input type="radio" name="fps" value="120" /><span>120 Hz</span></label>
+              </fieldset>
+              <p>120 Hz läuft flüssiger auf schnellen Displays, 60 Hz schont den Akku.</p>
+            </div>
+            <div id="vibF" hidden>
+              <fieldset class="seg">
+                <legend>Vibration</legend>
+                <label><input type="radio" name="vib" value="1" /><span>Vibration an</span></label
+                ><label><input type="radio" name="vib" value="0" /><span>Aus</span></label>
+              </fieldset>
+              <p>Kurzes Vibrieren bei Treffern und Power-ups.</p>
+            </div>
+            <div>
+              <fieldset class="seg">
+                <legend>Darstellung</legend>
+                <label><input type="radio" name="calm" value="0" /><span>Normal</span></label
+                ><label><input type="radio" name="calm" value="1" /><span>Ruhig</span></label>
+              </fieldset>
+              <p>Ruhig: kein Bildschirmwackeln, kein Blinken und nur sanfte Blitze.</p>
+            </div>
           </div>
-          <fieldset class="seg">
-            <legend>Darstellung</legend>
-            <label><input type="radio" name="calm" value="0" /><span>Normal</span></label
-            ><label><input type="radio" name="calm" value="1" /><span>Ruhig</span></label>
-          </fieldset>
-          <p>Ruhig: kein Bildschirmwackeln, kein Blinken und nur sanfte Blitze.</p>
         </section>
         <section class="sec priv" aria-labelledby="privT">
           <div class="sh"><h2 id="privT">Datenschutz</h2></div>
