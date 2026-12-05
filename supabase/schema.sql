@@ -1,86 +1,93 @@
 -- Rudi Runs: shared leaderboard (Supabase / Postgres)
 -- Mirrors the live database. Run once in the Supabase SQL editor of a fresh project.
 --
+-- Competition model
+--   * Every run that makes the Top 10 at the moment it ends is stored as its own entry and stays.
+--     A player may hold several places; a better run never replaces an older one.
+--   * An entry keeps the name it was set under (renaming only affects later runs).
+--
 -- Security model
 --   * Everyone (anon) may READ the leaderboard columns – but not the pseudonymous player id.
---   * Nobody may write the table directly. Writes go through rudi_submit(), which validates input,
---     keeps only the personal best and throttles to one call per player every 3 seconds.
---   * rudi_submit() also refuses scores no real run can reach (see "plausible" below). That stops
+--   * Nobody may write the table directly. Writes go through rudi_run(), which validates input,
+--     stores only runs that reach the Top 10 and throttles to one entry per player every 3 seconds.
+--   * rudi_run() also refuses scores no real run can reach (see "plausible" below). That stops
 --     casual cheating, not a determined one: zone and treats come from the browser as well.
---   * rudi_best() lets a browser re-sync its locally cached best score (needs the player id).
+--   * p_run is a random id per run from the browser: a resend after a lost answer is not stored twice.
 
-create table if not exists public.rudi_scores (
+create table if not exists public.rudi_runs (
   id         bigint generated always as identity primary key,
-  player     uuid        not null unique,
+  run        uuid        unique,
+  player     uuid        not null,
   nick       text        not null check (char_length(nick) between 1 and 14),
-  best       integer     not null check (best between 0 and 5000000),
+  score      integer     not null check (score between 1 and 5000000),
   zone       smallint    not null default 0 check (zone between 0 and 50),
   treats     integer     not null default 0 check (treats between 0 and 100000),
-  updated_at timestamptz not null default now()
+  created_at timestamptz not null default now()
 );
 
-create index if not exists rudi_scores_best_idx on public.rudi_scores (best desc);
+create index if not exists rudi_runs_rank_idx on public.rudi_runs (score desc, created_at asc);
+create index if not exists rudi_runs_player_idx on public.rudi_runs (player, created_at desc);
 
-alter table public.rudi_scores enable row level security;
+alter table public.rudi_runs enable row level security;
 
-drop policy if exists rudi_scores_read on public.rudi_scores;
-create policy rudi_scores_read on public.rudi_scores
+drop policy if exists rudi_runs_read on public.rudi_runs;
+create policy rudi_runs_read on public.rudi_runs
   for select to anon, authenticated using (true);
 
--- column-level read access: the player id stays private
-revoke all on public.rudi_scores from anon, authenticated;
-grant select (id, nick, best, zone, treats, updated_at) on public.rudi_scores to anon, authenticated;
+-- column-level read access: the player id and run id stay private
+revoke all on public.rudi_runs from anon, authenticated;
+grant select (id, nick, score, zone, treats, created_at) on public.rudi_runs to anon, authenticated;
 
--- submit a score (p_score = 0 only updates the nickname)
-create or replace function public.rudi_submit(
-  p_player uuid, p_nick text, p_score integer, p_zone integer, p_treats integer
-) returns integer
+-- store a run if it reaches the Top 10; returns {"id": entry id or null, "rank": 1–10 or 0}
+create or replace function public.rudi_run(
+  p_player uuid, p_nick text, p_score integer, p_zone integer, p_treats integer, p_run uuid
+) returns json
 language plpgsql
 security definer
 set search_path to ''
 as $$
 declare
-  v_nick text := left(regexp_replace(coalesce(p_nick,''), '[^[:alnum:] ÄÖÜäöüß._-]', '', 'g'), 14);
-  v_row public.rudi_scores;
+  v_nick text := btrim(left(regexp_replace(coalesce(p_nick,''), '[^[:alnum:] ÄÖÜäöüß._-]', '', 'g'), 14));
+  v_zone integer := least(greatest(coalesce(p_zone, 0), 0), 50);
+  v_treats integer := least(greatest(coalesce(p_treats, 0), 0), 100000);
+  v_id bigint;
+  v_rank integer;
 begin
-  if p_player is null or p_score is null or p_score < 0 or p_score > 5000000 then
+  if p_player is null or p_score is null or p_score < 1 or p_score > 5000000 then
     raise exception 'invalid';
   end if;
-  v_nick := btrim(v_nick);
   -- no anonymous entries: a name is required, the old placeholder is refused
   if v_nick = '' or v_nick = 'Rudi-Fan' then raise exception 'no_name'; end if;
   -- plausible: score = distance / 10 + bonus (js/game/update.js). Per zone (4000 distance) a run
   -- earns at most 400 distance points + about 420 for near misses and smashed obstacles, and
   -- meets at most about 170 treats worth up to 1000 each (sock 100 x combo 5 x zoom 2).
-  if p_score > 0 and (
-    coalesce(p_treats, 0) > (greatest(coalesce(p_zone, 0), 0) + 1) * 250 or
-    p_score > (greatest(coalesce(p_zone, 0), 0) + 1) * 1000 + greatest(coalesce(p_treats, 0), 0) * 1000
-  ) then
+  if v_treats > (v_zone + 1) * 250 or p_score > (v_zone + 1) * 1000 + v_treats * 1000 then
     raise exception 'implausible';
   end if;
-  select * into v_row from public.rudi_scores where player = p_player;
-  if found then
-    if v_row.updated_at > now() - interval '3 seconds' then
-      raise exception 'too_fast';
+  -- the same run sent again (answer lost on the way): report the stored entry
+  if p_run is not null then
+    select id into v_id from public.rudi_runs where run = p_run and player = p_player;
+    if found then
+      select count(*) + 1 into v_rank from public.rudi_runs r, public.rudi_runs m
+        where m.id = v_id and (r.score > m.score or (r.score = m.score and r.created_at < m.created_at));
+      return json_build_object('id', v_id, 'rank', case when v_rank <= 10 then v_rank else 0 end);
     end if;
-    update public.rudi_scores
-      set nick = v_nick,
-          best = greatest(best, p_score),
-          zone = case when p_score > best then least(greatest(coalesce(p_zone,0),0),50) else zone end,
-          treats = case when p_score > best then least(greatest(coalesce(p_treats,0),0),100000) else treats end,
-          updated_at = now()
-      where player = p_player
-      returning best into v_row.best;
-    return v_row.best;
-  else
-    insert into public.rudi_scores (player, nick, best, zone, treats)
-      values (p_player, v_nick, p_score, least(greatest(coalesce(p_zone,0),0),50), least(greatest(coalesce(p_treats,0),0),100000));
-    return p_score;
   end if;
+  if exists (select 1 from public.rudi_runs
+             where player = p_player and created_at > now() - interval '3 seconds') then
+    raise exception 'too_fast';
+  end if;
+  -- equal scores: the older entry keeps the better place
+  select count(*) + 1 into v_rank from public.rudi_runs where score >= p_score;
+  if v_rank > 10 then return json_build_object('id', null, 'rank', 0); end if;
+  insert into public.rudi_runs (run, player, nick, score, zone, treats)
+    values (p_run, p_player, v_nick, p_score, v_zone, v_treats)
+    returning id into v_id;
+  return json_build_object('id', v_id, 'rank', v_rank);
 end;
 $$;
 
--- current best of one player (0 if no entry), used to re-sync the browser cache
+-- best score of one player (0 if no entry)
 create or replace function public.rudi_best(p_player uuid)
 returns integer
 language sql
@@ -88,10 +95,34 @@ stable
 security definer
 set search_path to ''
 as $$
-  select coalesce((select best from public.rudi_scores where player = p_player), 0);
+  select coalesce((select max(score) from public.rudi_runs where player = p_player), 0);
 $$;
 
+-- compatibility for app versions up to 1.6.8 (until their service worker updates):
+-- rudi_scores as a read-only view and rudi_submit() on top of rudi_run()
+create or replace view public.rudi_scores with (security_invoker = on) as
+  select id, nick, score as best, zone, treats, created_at as updated_at from public.rudi_runs;
+grant select on public.rudi_scores to anon, authenticated;
+
+create or replace function public.rudi_submit(
+  p_player uuid, p_nick text, p_score integer, p_zone integer, p_treats integer
+) returns integer
+language plpgsql
+security definer
+set search_path to ''
+as $$
+begin
+  -- p_score = 0 was a rename: entries keep their names now, so there is nothing to do
+  if coalesce(p_score, 0) > 0 then
+    perform public.rudi_run(p_player, p_nick, p_score, p_zone, p_treats, null);
+  end if;
+  return public.rudi_best(p_player);
+end;
+$$;
+
+revoke all on function public.rudi_run(uuid, text, integer, integer, integer, uuid) from public;
 revoke all on function public.rudi_submit(uuid, text, integer, integer, integer) from public;
 revoke all on function public.rudi_best(uuid) from public;
+grant execute on function public.rudi_run(uuid, text, integer, integer, integer, uuid) to anon, authenticated;
 grant execute on function public.rudi_submit(uuid, text, integer, integer, integer) to anon, authenticated;
 grant execute on function public.rudi_best(uuid) to anon, authenticated;

@@ -11,7 +11,7 @@
  *   st     flow state: start | run | dying | over | pause            scr   #screen element
  */
 // release version (SemVer); bump together with CHANGELOG.md, the checks compare both
-const VERSION = '1.6.8';
+const VERSION = '1.7.0';
 const $ = (id) => document.getElementById(id);
 const cv = $('c'),
   main = cv.getContext('2d'),

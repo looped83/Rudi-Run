@@ -77,9 +77,10 @@ Die automatischen Prüfungen schlagen fehl, wenn `VERSION` und der oberste Chang
 
 ## Bestenliste (Supabase)
 
+- **Wettkampf:** Jeder Lauf, der beim Einsenden in die Top 10 kommt, wird ein eigener Eintrag und bleibt stehen. Ein Spieler kann mehrere Plätze belegen; ein Eintrag behält den Namen, unter dem er erzielt wurde.
 - **Schema:** `supabase/schema.sql` einmal im SQL-Editor eines Supabase-Projekts ausführen.
-- **Verbindung:** URL und Publishable Key stehen in `js/leaderboard.js`. Der Key ist öffentlich gedacht, die Datenbank erlaubt nur Lesen und die beiden RPCs.
-- **Einträge entfernen:** im Supabase-SQL-Editor, z. B. `delete from rudi_scores where nick = '…';`
+- **Verbindung:** URL und Publishable Key stehen in `js/leaderboard.js`. Der Key ist öffentlich gedacht, die Datenbank erlaubt nur Lesen und die RPCs (`rudi_run`, dazu `rudi_submit` und `rudi_best` für ältere App-Versionen).
+- **Einträge entfernen:** im Supabase-SQL-Editor, z. B. `delete from rudi_runs where nick = '…';`
 
 ## Datenschutz
 
