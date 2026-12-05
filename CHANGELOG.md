@@ -7,7 +7,7 @@ Alle nennenswerten Änderungen an Rudi-Run. Versionen folgen [Semantic Versionin
 
 ### Neu
 
-- Neuer Startbildschirm: Pixel-Logo mit Fernsehturm, Rudi im gewählten Outfit, großer „Los geht's“-Button
+- Neuer Startbildschirm: zentriertes Logo mit Rudi im gewählten Outfit neben „RUDI/RUN“, großer „Los geht's“-Button
 - Rekord, Leckerli-Konto und Fortschritt zum nächsten Outfit auf Start- und Game-over-Bildschirm
 - Missionen zeigen ihre Belohnung
 - Vorschau-Modus: Hinter dem Startbildschirm läuft Rudi von selbst durch Kreuzberg (lautlos, ca. 30 Bilder pro Sekunde, nicht in der Darstellung „Ruhig“)

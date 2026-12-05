@@ -342,24 +342,40 @@ main {
   );
 }
 .logo {
+  display: grid;
+  justify-items: center;
+}
+.logo .row {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 6px 14px;
 }
-.logo > div {
-  display: grid;
-  gap: 8px;
-}
 @media (orientation: landscape) {
-  .logo {
+  .logo .row {
     flex-direction: row;
   }
 }
+/* start logo: Rudi left, as tall as RUDI over RUN on the right; --fs sets the size */
+.screen[data-st='start'] .logo {
+  --fs: clamp(34px, 6.2vw, 62px);
+}
+.screen[data-st='start'] .logo .row {
+  flex-direction: row;
+  gap: calc(var(--fs) * 0.28);
+}
+.screen[data-st='start'] .logo #hero {
+  width: auto;
+  height: calc(var(--fs) * 2.85);
+  margin: calc(var(--fs) * -0.42) 0 calc(var(--fs) * -0.12);
+}
 .screen[data-st='start'] .ov h2 {
-  font-size: clamp(28px, 6.4vw, 58px);
-  line-height: 1.1;
+  display: grid;
+  justify-items: start;
+  gap: calc(var(--fs) * 0.18);
+  font-size: var(--fs);
+  line-height: 1;
   white-space: nowrap;
   text-shadow:
     -3px 0 0 #0c0d26,
@@ -379,13 +395,9 @@ main {
 .calm .screen .ov h2 {
   animation: none;
 }
-.ov .tv {
-  display: inline-block;
-  height: 1.25em;
-  width: auto;
-  margin: 0 0.1em;
-  vertical-align: -0.12em;
-  filter: drop-shadow(0 0 6px rgba(140, 207, 255, 0.45)) drop-shadow(2px 2px 0 #0c0d26);
+/* the pixel font's I has wide side bearings: pull it to the D */
+.ov h2 .i {
+  margin-left: calc(3px - 0.2em);
 }
 .ov .tag {
   font:
@@ -393,6 +405,7 @@ main {
     monospace;
   color: var(--mut2);
   max-width: none;
+  margin-top: calc(var(--fs, 30px) * 0.32 + 6px);
 }
 .screen:not([data-st='start']) .tag {
   display: none;
@@ -993,8 +1006,8 @@ button.fc:disabled {
   .screen[data-st='start'] #ovP {
     display: none;
   }
-  .screen[data-st='start'] .ov h2 {
-    font-size: 26px;
+  .screen[data-st='start'] .logo {
+    --fs: 22px;
   }
   .stats > span {
     padding: 4px 10px;
