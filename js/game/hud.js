@@ -215,11 +215,11 @@ function renderMis() {
     .join('');
 }
 /* ---------- progress to the next zone ---------- */
-const zpN = $('zpN'),
+const zp = $('zp'),
   zpB = $('zpB');
 let zpP = -1;
+// new zone: the line starts over
 function zpName() {
-  zpN.textContent = '→ ' + ZN[(zIdx + 1) % NZ].k;
   zpP = -1;
   zpUpd();
 }
@@ -229,4 +229,5 @@ function zpUpd() {
   if (p === zpP) return;
   zpP = p;
   zpB.style.transform = 'scaleX(' + p / 100 + ')';
+  zp.style.setProperty('--p', p + '%');
 }
