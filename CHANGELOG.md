@@ -3,6 +3,12 @@
 Alle nennenswerten Änderungen an Rudi Runs. Versionen folgen [Semantic Versioning](https://semver.org/lang/de/):
 **Major** für grundlegende Umbauten, **Minor** für neue Inhalte und Features (Zonen, Outfits, Modi), **Patch** für Fehlerbehebungen und kleine Anpassungen.
 
+## [1.7.1] – 2026-12-05
+
+### Behoben
+
+- Handy-Menü: Outfit- und Power-up-Kacheln sind breiter, „Quietsche-Ente“ wird nicht mehr abgeschnitten
+
 ## [1.7.0] – 2026-12-05
 
 ### Geändert
