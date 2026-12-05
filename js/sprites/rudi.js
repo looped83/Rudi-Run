@@ -163,37 +163,58 @@ function rudiVec(g, P) {
   const [nx, ny] = H(6.6, -2.6);
   V.el(g, nx + 0.4, ny - 0.2, 3, 3.2, F.F, -0.6 + (P.ha || 0));
   V.el(g, nx + 1.1, ny + 1.6, 1.6, 2.4, F.L, -0.3);
-  // collar: a band clipped to the neck, behind the head so the head does not hide it
+  rudiHead(g, P.hx, P.hy, P.ha, P.ear, P.jaw, P.lid, P.tongue, P.beard);
+  // collar: placed relative to the head (just behind it, across the neck) and drawn after
+  // the head but never on it, so galloping and nodding cannot hide or shift it
+  const K = (px, py) => rot(P.hx, P.hy, P.ha, px, py);
   collar(
     g,
     (p) => {
       p.ellipse(nx + 0.4, ny - 0.2, 3, 3.2, -0.6 + (P.ha || 0), 0, 7);
-      // front of the chest, in body space
       p.save();
       p.translate(bx, by);
       p.rotate(ba);
       p.ellipse(3.6, 0.3, 4.7, 3.9, 0, 0, 7);
       p.restore();
     },
-    // seen from the side the forward-leaning neck shows the collar as a near-vertical band
-    // behind the head; both ends run past the outline and are cut there
-    [nx - 3, ny - 6, nx + 0.9, ny + 7],
+    [...K(...COLLAR_RUN[0]), ...K(...COLLAR_RUN[1])],
     F,
+    P,
   );
-  V.el(g, nx + 0.7 + P.beard * 0.3, ny + 4.6, 0.6, 0.6, F.G);
-  rudiHead(g, P.hx, P.hy, P.ha, P.ear, P.jaw, P.lid, P.tongue, P.beard);
+  V.el(g, ...K(...COLLAR_RUN[2]), 0.6, 0.6, F.G);
   leg(g, ffx, ffy, P.l[0][0], P.l[0][1], 3.3, 3.6, 2.3, 1.9, F.F, F.L, F.B);
   leg(g, hfx, hfy, P.l[2][0], P.l[2][1], 3.4, 3.6, 3.1, 1.9, F.F, F.L, F.B);
 }
 // collar band: a thick line clipped to the given shape (neck), so it reaches both outlines
-function collar(g, shape, line, F) {
+// with P given, the head and beard are left out, so it can be drawn on top of the head
+function collar(g, shape, line, F, P) {
   g.save();
   g.beginPath();
   shape(g);
   g.clip();
+  if (P)
+    for (const [x0, y0, w, h, r] of [
+      [-3.6, -3.3, 7, 6.6, 2.9],
+      [1.9, 1.7, 4.3, 3.4, 1.1],
+    ]) {
+      g.beginPath();
+      g.rect(-99, -99, 300, 300);
+      g.save();
+      g.translate(P.hx, P.hy);
+      g.rotate(P.ha);
+      g.roundRect(x0, y0, w, h, r);
+      g.restore();
+      g.clip('evenodd');
+    }
   V.ln(g, line, 1.3, F.R);
   g.restore();
 }
+// collar while running, in head space (x forward, y down): band start, band end, tag
+const COLLAR_RUN = [
+  [-5.5, -1],
+  [-0.5, 6],
+  [-1, 5.6],
+];
 function rudiSitVec(g, P) {
   const F = RC,
     b = P.br * 0.35;
