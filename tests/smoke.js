@@ -128,6 +128,28 @@ async function run(label, options) {
     check(!(await page.isVisible('#tMenu')), 'no burger menu on desktop');
   }
 
+  // the media-query change event arrives with the next frame, so wait for it
+  const iconsFor = async (colorScheme, icon, manifest) => {
+    await page.emulateMedia({ colorScheme });
+    return page
+      .waitForFunction(
+        ([i, m]) =>
+          document.getElementById('aIcon').getAttribute('href') === i &&
+          document.getElementById('mf').getAttribute('href') === m,
+        [icon, manifest],
+        { timeout: 3000 },
+      )
+      .then(
+        () => true,
+        () => false,
+      );
+  };
+  check(
+    (await iconsFor('light', 'icon-light-180.png', 'manifest-light.webmanifest')) &&
+      (await iconsFor('dark', 'icon-180.png', 'manifest.webmanifest')),
+    'app icon follows light/dark mode',
+  );
+
   check(external.length === 0, `no third-party requests ${external.join(', ')}`);
   check(missing.length === 0, `all files found ${missing.join(', ')}`);
   check(errors.length === 0, `no JavaScript errors ${errors.join(' | ')}`);

@@ -102,3 +102,7 @@ Das Spiel ist technisch in gutem Zustand: keine Abhängigkeiten, 60 KB gzip, nie
 | O5 | UX | Haptik bei Treffer, Game Over, Power-up und Schild (Android; Einstellung nur auf Touch-Geräten mit Vibration) |
 | O6 | Clean Code | `game.js`, `sprites.js`, `scenery.js`, `zones-more.js` (je 1.800–2.650 Zeilen) in 21 Dateien unter `js/game/`, `js/sprites/`, `js/zones/` aufgeteilt (max. ca. 940 Zeilen). Verhalten unverändert: alle 10 Zonen pixelgleich (Render-Fingerabdruck vor/nach), Smoke-Test grün |
 | O7 | Tests | Smoke-Test prüft zusätzlich den Offline-Start über den Service Worker |
+| O8 | iOS | Rand unten in der Home-Bildschirm-App (iOS 26/27, WebKit-Bug 301108): `html` in der installierten App mindestens bildschirmhoch; Geräte-Info im Menü zur Diagnose |
+| O9 | Mobile | Immer randloses Vollbild auf Touch-Geräten, logische Spielgröße folgt dem Seitenverhältnis |
+| O10 | Grafik | Rudi: eigener Hals beim Sitzen, Halsband in allen Posen als Band von Kontur zu Kontur |
+| O11 | PWA | App-Icons „Tag“ und „Nacht“ je nach Modus beim Hinzufügen, Favicon wechselt mit |
