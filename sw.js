@@ -17,7 +17,15 @@ self.addEventListener('install', (e) => {
       const cache = await caches.open(CACHE);
       const res = await fetch('./', { cache: 'no-cache' });
       const html = await res.clone().text();
-      const urls = new Set(['manifest.webmanifest', 'icon-192.png', 'icon-512.png']);
+      const urls = new Set([
+        'manifest.webmanifest',
+        'manifest-light.webmanifest',
+        'icon-192.png',
+        'icon-512.png',
+        'icon-light-180.png',
+        'icon-light-192.png',
+        'icon-light-512.png',
+      ]);
       for (const [, u] of html.matchAll(/(?:src|href)="([^"#:]+)"/g)) urls.add(u);
       await cache.put('./', res);
       await cache.addAll([...urls].map((u) => new Request(u, { cache: 'no-cache' })));

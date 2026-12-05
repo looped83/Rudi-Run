@@ -22,6 +22,6 @@ jobs:
           npm install --no-save --no-audit --no-fund playwright@1.63.0 prettier@3
           npx playwright install --with-deps chromium
       - name: Formatting (Prettier)
-        run: npx prettier --check "js/**/*.js" sw.js "css/*.css" index.html manifest.webmanifest
+        run: npx prettier --check "js/**/*.js" sw.js "css/*.css" index.html "*.webmanifest"
       - name: Smoke test (desktop + iPhone, Supabase mocked)
         run: node tests/smoke.js

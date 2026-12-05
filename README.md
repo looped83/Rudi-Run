@@ -28,7 +28,8 @@ Ein Pixel-Endless-Runner durch Berlin: Rudi springt durch zehn Zonen: von Kreuzb
 | `js/leaderboard.js` | Supabase-Bestenliste, Offline-Warteschlange, Namensabfrage |
 | `js/ui.js` | Eingaben, Einstellungen, Mobile-Menü, Resize, Start, Service-Worker-Registrierung |
 | `sw.js` | Service Worker: offline spielbar, schnelle Wiederholungsbesuche |
-| `og-image.jpg`, `icon-*.png` | Vorschaubild für geteilte Links, App-Icons (inkl. `icon-maskable-512.png` für Android) |
+| `og-image.jpg`, `icon-*.png` | Vorschaubild für geteilte Links; App-Icons als Paar „Nacht“ (`icon-*.png`, Standard) und „Tag“ (`icon-light-*.png`), je mit Maskable-Variante für Android |
+| `manifest*.webmanifest` | Web-App-Manifest, `manifest-light` mit den Tag-Icons |
 | `fonts/` | Selbst gehostete Schriften (DM Sans, Press Start 2P, SIL OFL) |
 | `supabase/schema.sql` | Tabelle, Rechte und Funktionen der Bestenliste |
 | `tests/smoke.js` | End-to-End-Smoke-Test (Desktop, iPhone, offline; Supabase gemockt) |
@@ -59,6 +60,8 @@ Beide Prüfungen laufen automatisch als GitHub-Action (`.github/workflows/checks
 ## Deployment
 
 GitHub Pages veröffentlicht den Branch `main` (Root-Verzeichnis). Änderungen laufen über Pull Requests, nach dem Merge ist die neue Version nach ca. 1 Minute live. Browser cachen die Dateien bis zu 10 Minuten.
+
+**App-Icons hell/dunkel:** Home-Bildschirme übernehmen das Icon einmalig beim Hinzufügen. `js/ui.js` setzt `apple-touch-icon` und Manifest passend zum aktuellen Hell-/Dunkelmodus, im Browser-Tab wechselt das Favicon automatisch mit.
 
 **Service Worker:** Das Spiel kommt beim Wiederbesuch sofort aus dem Cache und wird im Hintergrund aktualisiert (stale-while-revalidate). Ein neues Release sehen wiederkehrende Spieler deshalb ab dem zweiten Aufruf nach dem Deployment. Es muss keine Version hochgezählt werden; neue Dateien aus `index.html` werden automatisch mitgecacht. Der SW ist nur unter `https` aktiv, nicht auf dem lokalen Dev-Server. `CACHE` in `sw.js` nur erhöhen, wenn man alles Gecachte verwerfen will.
 

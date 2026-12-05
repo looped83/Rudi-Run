@@ -163,12 +163,36 @@ function rudiVec(g, P) {
   const [nx, ny] = H(6.6, -2.6);
   V.el(g, nx + 0.4, ny - 0.2, 3, 3.2, F.F, -0.6 + (P.ha || 0));
   V.el(g, nx + 1.1, ny + 1.6, 1.6, 2.4, F.L, -0.3);
-  // collar sits a bit behind the head so the head does not hide it
-  V.ln(g, [nx - 1.7, ny - 2.1, nx - 0.4, ny + 1.9], 1.3, F.R);
-  V.el(g, nx + P.beard * 0.3, ny + 2.3, 0.6, 0.6, F.G);
+  // collar: a band clipped to the neck, behind the head so the head does not hide it
+  collar(
+    g,
+    (p) => {
+      p.ellipse(nx + 0.4, ny - 0.2, 3, 3.2, -0.6 + (P.ha || 0), 0, 7);
+      // front of the chest, in body space
+      p.save();
+      p.translate(bx, by);
+      p.rotate(ba);
+      p.ellipse(3.6, 0.3, 4.7, 3.9, 0, 0, 7);
+      p.restore();
+    },
+    // seen from the side the forward-leaning neck shows the collar as a near-vertical band
+    // behind the head; both ends run past the outline and are cut there
+    [nx - 3, ny - 6, nx + 0.9, ny + 7],
+    F,
+  );
+  V.el(g, nx + 0.7 + P.beard * 0.3, ny + 4.6, 0.6, 0.6, F.G);
   rudiHead(g, P.hx, P.hy, P.ha, P.ear, P.jaw, P.lid, P.tongue, P.beard);
   leg(g, ffx, ffy, P.l[0][0], P.l[0][1], 3.3, 3.6, 2.3, 1.9, F.F, F.L, F.B);
   leg(g, hfx, hfy, P.l[2][0], P.l[2][1], 3.4, 3.6, 3.1, 1.9, F.F, F.L, F.B);
+}
+// collar band: a thick line clipped to the given shape (neck), so it reaches both outlines
+function collar(g, shape, line, F) {
+  g.save();
+  g.beginPath();
+  shape(g);
+  g.clip();
+  V.ln(g, line, 1.3, F.R);
+  g.restore();
 }
 function rudiSitVec(g, P) {
   const F = RC,
@@ -215,9 +239,17 @@ function rudiSitVec(g, P) {
   V.el(g, 11.6, -9.6 + b, 2.1, 3.2 + b * 0.2, F.L);
   V.ln(g, [12.6, -8.5, 12.9, -0.8], 1.7, F.F);
   V.el(g, 13.5, -0.5, 1.2, 0.7, F.B);
-  // collar: a band around the neck with the tag hanging in front
-  V.ln(g, [10.7, -14.1 + b, 12.3, -13.1 + b, 14.3, -12.2 + b], 1.1, F.R);
-  V.el(g, 14, -11.2 + b, 0.6, 0.6, F.G);
+  // collar: a band clipped to neck and chest, so it always runs edge to edge
+  collar(
+    g,
+    (p) => {
+      p.ellipse(12.2, -13.4 + b, 2.7, 3.6, 0.45, 0, 7);
+      p.ellipse(8.6, -8.6 + b, 4.3, 5.6, 0.35, 0, 7);
+    },
+    [8, -15.6 + b, 16, -11.4 + b],
+    F,
+  );
+  V.el(g, 14.1, -11.1 + b, 0.6, 0.6, F.G);
   rudiHead(g, P.hx, P.hy, P.ha, P.ear, P.jaw, P.lid, P.tongue, P.beard);
 }
 

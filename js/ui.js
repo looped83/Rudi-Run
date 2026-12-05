@@ -147,6 +147,16 @@ if (canBuzz) {
     });
   }
 }
+// app icon in the system's light/dark mode: home screens copy the icon once when the app is
+// added (iOS never updates it), so the mode at that moment decides between day and night
+const darkMQ = matchMedia('(prefers-color-scheme: dark)');
+function appIcons() {
+  const day = !darkMQ.matches;
+  $('aIcon').href = day ? 'icon-light-180.png' : 'icon-180.png';
+  $('mf').href = day ? 'manifest-light.webmanifest' : 'manifest.webmanifest';
+}
+appIcons();
+darkMQ.addEventListener('change', appIcons);
 // offline play and instant repeat visits; only on https (GitHub Pages), never on a local dev server
 if ('serviceWorker' in navigator && location.protocol === 'https:')
   addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
