@@ -912,6 +912,47 @@ button.lnk:active {
     display: none;
   }
 }
+.seg {
+  display: inline-flex;
+  margin: 0 0 10px;
+  padding: 3px;
+  border: 0;
+  border-radius: 10px;
+  background: #0c0d26;
+}
+.seg legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.seg label {
+  position: relative;
+  cursor: pointer;
+}
+.seg input {
+  position: absolute;
+  opacity: 0;
+}
+.seg span {
+  display: block;
+  min-width: 84px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  text-align: center;
+  font-weight: 600;
+  color: var(--mut2);
+}
+.seg input:checked + span {
+  background: var(--win);
+  color: #14163a;
+}
+.seg input:focus-visible + span {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+.set p,
 .priv p {
   margin: 0 0 8px;
   font-size: 13px;

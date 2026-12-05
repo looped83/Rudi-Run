@@ -1655,7 +1655,8 @@ function draw() {
 
 /* ---------- flow ---------- */
 // desktop: cap at ~95 fps (120 Hz monitors render 60 fps); touch devices use their full refresh rate
-const MIN_FRAME = matchMedia('(pointer: coarse)').matches ? 0 : 10.5;
+// frame cap: 60 → ~95 fps max (120 Hz displays render 60 fps), 120 → full refresh rate
+let MIN_FRAME = store.get('rudiFps', 120) === 60 ? 10.5 : 0;
 function loop(ts) {
   if (st !== 'run' && st !== 'dying') return;
   raf = requestAnimationFrame(loop);

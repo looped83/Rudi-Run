@@ -107,6 +107,13 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches)
 reset();
 layout();
 reset();
+for (const el of document.querySelectorAll('input[name=fps]')) {
+  el.checked = +el.value === (MIN_FRAME ? 60 : 120);
+  el.addEventListener('change', () => {
+    MIN_FRAME = el.value === '60' ? 10.5 : 0;
+    store.set('rudiFps', +el.value);
+  });
+}
 renderFits();
 puIcons();
 renderMis();

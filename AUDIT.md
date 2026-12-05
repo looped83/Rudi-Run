@@ -79,7 +79,7 @@ Das Spiel ist technisch in gutem Zustand: keine Abhängigkeiten, 60 KB gzip, nie
 | H1 Live-Stand | Pull Request nach `main` mit allen Änderungen |
 | H2 Google Fonts | ✅ Schriften selbst gehostet (`fonts/`, 41 KB, vorgeladen), keine Drittanbieter-Requests außer Supabase |
 | H3 Musik bei Stummschaltung | ✅ Sequencer läuft nur bei aktivem Ton und Musik |
-| H4 120 Hz | ✅ Desktop: Frame-Begrenzung (`MIN_FRAME` 10,5 ms), 120 Hz → 60 fps. Touch-Geräte laufen auf Wunsch mit voller Bildrate (120 Hz) |
+| H4 120 Hz | ✅ Einstellung „Bildrate“ (60/120 Hz, Standard 120, `rudiFps`). 60 Hz begrenzt per `MIN_FRAME` 10,5 ms und spart Akku |
 | H5 Score-Verlust | ✅ Warteschlange `rudiLbPend`, erneuter Versand beim Laden und bei `online` |
 | M1 Leerlauf-Rendering | ✅ Nur bei sichtbarem Spielfeld (`IntersectionObserver`) und geschlossenem Menü |
 | M2 Lokaler Bestwert | ✅ RPC `rudi_best`, Abgleich beim Laden |
