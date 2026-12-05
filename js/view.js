@@ -203,16 +203,37 @@ function initGL() {
         },
       );
     }
+    // frees the GPU memory at once (in the background iOS would otherwise keep or purge it)
+    function kill() {
+      gc.remove();
+      const ext = gl.getExtension('WEBGL_lose_context');
+      if (ext && !gl.isContextLost()) ext.loseContext();
+    }
     gc.addEventListener('webglcontextlost', (e) => {
       e.preventDefault();
-      GLP = null;
-      cv.style.visibility = 'visible';
-      gc.remove();
+      if (GLP && GLP.gc === gc) glOff();
     });
-    return { gc, resize, render };
+    return { gc, resize, render, kill };
   } catch (e) {
     return null;
   }
+}
+
+// the post-processing is built anew after every return from the background: iOS can drop
+// the context or leave its textures undefined while the app sleeps, which smears the picture
+function glOn() {
+  if (GLP) return;
+  GLP = initGL();
+  if (!GLP) return;
+  cv.after(GLP.gc);
+  cv.style.visibility = 'hidden';
+  if (W) GLP.resize(W * S, H * S);
+}
+function glOff() {
+  if (!GLP) return;
+  GLP.kill();
+  GLP = null;
+  cv.style.visibility = 'visible';
 }
 
 // iOS only ('standalone' exists only in Safari); display-mode also covers manifest "fullscreen"

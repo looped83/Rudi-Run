@@ -141,6 +141,25 @@ async function run(label, options) {
   await page.click('#tP');
   check((await state()) === 'run', 'play icon resumes');
 
+  // background and back (iOS home screen): pauses, frees WebGL and builds it anew
+  const bg = (h) =>
+    page.evaluate((h) => {
+      Object.defineProperty(document, 'hidden', { value: h, configurable: true });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, h);
+  await bg(true);
+  check(
+    (await state()) === 'pause' && !(await page.evaluate(() => !!document.querySelector('.glc'))),
+    'background pauses and frees WebGL',
+  );
+  await bg(false);
+  check(
+    (await state()) === 'pause' &&
+      (await page.evaluate(() => !GLP || document.querySelectorAll('.glc').length === 1)),
+    'return keeps the round paused, WebGL rebuilt once',
+  );
+  await page.click('#tP');
+
   await page.waitForFunction(() => document.getElementById('screen').dataset.st === 'over', null, {
     timeout: 90000,
   });
