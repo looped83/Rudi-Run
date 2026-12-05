@@ -1,6 +1,6 @@
 # Rudi-Run
 
-Ein Pixel-Endless-Runner durch Berlin: Rudi springt und duckt sich von Kreuzberg über Spreeufer und Tempelhofer Feld bis zum Alex. Mit gemeinsamer Top-10-Bestenliste, Missionen, Outfits und Power-ups.
+Ein Pixel-Endless-Runner durch Berlin: Rudi springt von Kreuzberg über Spreeufer und Tempelhofer Feld bis zum Alex. Mit gemeinsamer Top-10-Bestenliste, Missionen, Outfits und Power-ups.
 
 **Spielen:** https://looped83.github.io/Rudi-Run/ – auf dem Handy über „Zum Home-Bildschirm“ auch als Vollbild-App.
 

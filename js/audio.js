@@ -116,14 +116,7 @@ const SFX = {
       tone(f, 0.12, 'square', 0.12, null, AC.currentTime + i * 0.055),
     );
   },
-  bark() {
-    for (const d of [0, 0.14]) {
-      const t0 = AC.currentTime + d;
-      tone(380, 0.12, 'sawtooth', 0.22, 130, t0);
-      tone(190, 0.12, 'square', 0.12, 90, t0);
-      noise(0.1, 0.16, 700, t0, null, 'bandpass');
-    }
-  },
+
   hit() {
     tone(320, 0.45, 'sawtooth', 0.28, 55);
     noise(0.35, 0.28, 700, null, null, 'lowpass');

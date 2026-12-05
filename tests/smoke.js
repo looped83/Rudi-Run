@@ -82,7 +82,7 @@ async function run(label, options) {
   );
 
   // start a round and let Rudi run into the first obstacle
-  if (mobile) await page.locator('#bJ').dispatchEvent('pointerdown');
+  if (mobile) await page.locator('#screen').dispatchEvent('pointerdown');
   else await page.keyboard.press('Space');
   await page.waitForTimeout(400);
   check((await state()) === 'run', 'round starts');
