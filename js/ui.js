@@ -37,6 +37,27 @@ const tMenu = $('tMenu'),
   isMo = () => document.body.classList.contains('mo');
 const menuEl = $('menu'),
   cabEl = document.querySelector('.cab');
+// device info at the end of the menu: helps to diagnose layout issues from a screenshot
+// ("Stand" = Last-Modified of the page actually running, also when served from the SW cache)
+function devInfo() {
+  const p = document.createElement('div');
+  p.style.cssText =
+    'position:fixed;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';
+  document.body.append(p);
+  const s = getComputedStyle(p),
+    ins = ['Top', 'Right', 'Bottom', 'Left'].map((k) => parseInt(s['padding' + k])).join('/'),
+    r = scr.getBoundingClientRect(),
+    mode = ['fullscreen', 'standalone', 'browser'].find(
+      (m) => matchMedia(`(display-mode: ${m})`).matches,
+    );
+  p.remove();
+  $('devI').textContent =
+    `Geräte-Info · Stand ${new Date(document.lastModified).toLocaleString('de-DE')} · ` +
+    `${mode}${IOS_APP ? ' (iOS-App)' : ''} · inner ${innerWidth}×${innerHeight} · ` +
+    `client ${document.documentElement.clientWidth}×${document.documentElement.clientHeight} · ` +
+    `screen ${screen.width}×${screen.height} · Spielfeld ${Math.round(r.width)}×${Math.round(r.height)} ` +
+    `@${Math.round(r.top)} · Safe Area ${ins} · Spiel ${W}×${H}`;
+}
 function menuSet(o) {
   document.body.classList.toggle('mo', o);
   tMenu.setAttribute('aria-expanded', o);
@@ -46,6 +67,7 @@ function menuSet(o) {
     menuEl.setAttribute('aria-modal', 'true');
     menuEl.setAttribute('aria-label', 'Menü');
   } else ['role', 'aria-modal', 'aria-label'].forEach((a) => menuEl.removeAttribute(a));
+  if (o) devInfo();
   if (o) {
     pause();
     lbLoad();
