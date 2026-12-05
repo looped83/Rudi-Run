@@ -12,7 +12,7 @@ Alle nennenswerten Änderungen an Rudi-Run. Versionen folgen [Semantic Versionin
 
 ### Geändert
 
-- Handy und Tablet: Ton und Musik sitzen jetzt im Burger-Menü oben links neben dem Schließen-Knopf; im Spiel bleiben nur Menü und Pause. Am Desktop (ohne Burger-Menü) bleiben sie im Spiel oben rechts
+- Handy und Tablet: Ton und Musik sitzen jetzt im Burger-Menü oben neben dem Schließen-Knopf, der Pause-Knopf unten rechts in der Ecke (in Daumennähe); oben im Spiel bleibt nur das Menü. Am Desktop (ohne Burger-Menü) bleibt alles oben rechts
 
 ### Behoben
 

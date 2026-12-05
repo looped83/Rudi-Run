@@ -951,6 +951,15 @@ button.fc:disabled {
   #tMenu {
     display: block;
   }
+  .screen > #tP {
+    position: absolute;
+    z-index: 2;
+    right: max(10px, env(safe-area-inset-right));
+    bottom: max(10px, env(safe-area-inset-bottom));
+  }
+  .screen.hin > #tP {
+    animation: hudIn 0.4s ease both;
+  }
   main {
     padding-bottom: 0;
   }

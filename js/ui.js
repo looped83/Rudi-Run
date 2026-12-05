@@ -56,13 +56,23 @@ function menuSet(o) {
     $('mClose').focus({ preventScroll: true });
   } else tMenu.focus({ preventScroll: true });
 }
-// touch devices have the burger menu: sound and music sit in its bar, left of the close button;
-// elsewhere they stay in the HUD next to pause
+// touch devices have the burger menu: sound and music sit in its bar, left of the close button,
+// pause sits in the bottom right corner; elsewhere all three stay in the HUD
 {
   const mq = matchMedia('(pointer: coarse)'),
     snd = [$('tS'), $('tM')],
-    hb = $('tP').parentNode,
-    place = () => (mq.matches ? $('mClose').before(...snd) : hb.append(...snd));
+    tP = $('tP'),
+    hb = tP.parentNode,
+    place = () => {
+      // the pause button moves to the bottom right corner of the screen, in thumb reach
+      if (mq.matches) {
+        $('mClose').before(...snd);
+        scr.append(tP);
+      } else {
+        hb.append(tP, ...snd);
+      }
+    };
+  tP.addEventListener('pointerdown', (e) => e.stopPropagation());
   place();
   mq.addEventListener('change', place);
 }
