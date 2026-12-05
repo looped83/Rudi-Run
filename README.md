@@ -71,7 +71,7 @@ Für ein Release:
 
 1. `VERSION` in `js/core.js` erhöhen: Patch für Fehlerbehebungen, Minor für neue Inhalte und Features, Major für grundlegende Umbauten.
 2. In `CHANGELOG.md` einen Abschnitt `## [x.y.z] – JJJJ-MM-TT` oben ergänzen.
-3. Nach dem Merge auf GitHub ein Release mit dem Tag `vx.y.z` anlegen.
+3. Mergen. Der Workflow `release.yml` legt dann das GitHub-Release `vx.y.z` mit dem Changelog-Abschnitt als Text an.
 
 Die automatischen Prüfungen schlagen fehl, wenn `VERSION` und der oberste Changelog-Eintrag nicht übereinstimmen.
 

@@ -1,0 +1,31 @@
+name: Release
+
+# Creates the GitHub release vX.Y.Z for the VERSION in js/core.js once it reaches main,
+# with that version's CHANGELOG.md section as notes. Existing releases are left alone.
+on:
+  push:
+    branches: [main]
+    paths: [js/core.js, CHANGELOG.md, .github/workflows/release.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create release if missing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=$(sed -n "s/^const VERSION = '\([^']*\)'.*/\1/p" js/core.js)
+          [ -n "$v" ] || { echo "VERSION not found"; exit 1; }
+          if gh release view "v$v" >/dev/null 2>&1; then echo "v$v exists"; exit 0; fi
+          awk -v v="$v" 'index($0, "## [" v "]") == 1 { f = 1; next } /^## \[/ { f = 0 } f' CHANGELOG.md > notes.md
+          [ -s notes.md ] || { echo "no CHANGELOG.md section for $v"; exit 1; }
+          gh release create "v$v" --target "$GITHUB_SHA" --title "Rudi-Run $v" --notes-file notes.md
