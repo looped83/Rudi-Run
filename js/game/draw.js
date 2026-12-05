@@ -152,6 +152,18 @@ function godRays(LX) {
   x.globalCompositeOperation = 'source-over';
   x.imageSmoothingEnabled = false;
 }
+function puBubble(X, Y, bx) {
+  const wb = Math.round(Math.sin(t * 5 + bx * 0.1)),
+    ha = t * 3;
+  x.globalAlpha = 0.3 + 0.1 * Math.sin(t * 6);
+  rect(X - 2 - wb, Y - 2 + wb, 12 + 2 * wb, 12 - 2 * wb, '#8ccfff');
+  x.globalAlpha = 1;
+  rect(X - 1 - wb, Y - 3 + wb, 10 + 2 * wb, 1, '#fff');
+  rect(X - 1 - wb, Y + 10 - wb, 10 + 2 * wb, 1, '#fff');
+  rect(X - 3 - wb, Y - 1 + wb, 1, 10 - 2 * wb, '#fff');
+  rect(X + 10 + wb, Y - 1 + wb, 1, 10 - 2 * wb, '#fff');
+  rect((X + 4 + Math.cos(ha) * 6) | 0, (Y + 4 + Math.sin(ha) * 6) | 0, 2, 1, '#fff');
+}
 function drawItem(b) {
   const X = hp(b.x),
     Y = hp(G + b.y + Math.sin(b.x / 9) * 1.5);
@@ -218,16 +230,8 @@ function drawItem(b) {
     );
     return;
   }
-  const wb = Math.round(Math.sin(t * 5 + b.x * 0.1)),
-    ha = t * 3;
-  x.globalAlpha = 0.3 + 0.1 * Math.sin(t * 6);
-  rect(X - 2 - wb, Y - 2 + wb, 12 + 2 * wb, 12 - 2 * wb, '#8ccfff');
-  x.globalAlpha = 1;
-  rect(X - 1 - wb, Y - 3 + wb, 10 + 2 * wb, 1, '#fff');
-  rect(X - 1 - wb, Y + 10 - wb, 10 + 2 * wb, 1, '#fff');
-  rect(X - 3 - wb, Y - 1 + wb, 1, 10 - 2 * wb, '#fff');
-  rect(X + 10 + wb, Y - 1 + wb, 1, 10 - 2 * wb, '#fff');
-  rect((X + 4 + Math.cos(ha) * 6) | 0, (Y + 4 + Math.sin(ha) * 6) | 0, 2, 1, '#fff');
+  // in the game a glass bubble marks power-ups; the menu shows the bare icon (b.bare)
+  if (!b.bare) puBubble(X, Y, b.x);
   if (b.k === 'mantel') {
     rect(X + 1, Y + 2, 7, 5, '#c8343a');
     rect(X + 3, Y + 2, 1, 5, '#7a1a20');
