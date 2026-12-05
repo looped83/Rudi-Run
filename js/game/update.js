@@ -85,6 +85,7 @@ function resetRun() {
     clean: 0,
   };
   P_ = { shield: false, zoom: 0, mag: 0, dbl: 0, inv: 0, slow: 0 };
+  bestPassed = false;
   sc.textContent = '0';
   cb.textContent = '';
   pw.textContent = '';
@@ -657,6 +658,23 @@ function update(dt) {
         check('near');
       }
     }
+  }
+  // passing the flag of the farthest run so far
+  if (!bestPassed && !demo && bestD >= 300 && dist > bestD) {
+    bestPassed = true;
+    sfx('mission');
+    buzz([30, 40, 30]);
+    pop('WEITER ALS JE ZUVOR!', DX - 14);
+    pops[pops.length - 1].life = 1.6;
+    for (let i = 0; i < 16; i++)
+      parts.push({
+        x: DX + 30,
+        y: -22,
+        vx: Math.cos(i * 0.4) * 60 - spd * 0.3,
+        vy: Math.sin(i * 0.4) * 60 - 40,
+        life: 0.8,
+        c: ['#ffd27a', '#ff5f9f', '#5fd3ff', '#fff'][i % 4],
+      });
   }
   animRudi(dt, dog.air ? 'air' : 'run');
   zpUpd();

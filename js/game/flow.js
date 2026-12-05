@@ -209,6 +209,10 @@ function finish() {
     hi.textContent = 'REKORD ' + best;
     $('stB').textContent = best;
   }
+  if (dist > bestD) {
+    bestD = dist | 0;
+    store.set('rudiBestD', bestD);
+  }
   bank += R.treats + mReward;
   store.set('rudiBank', bank);
   renderFits();
