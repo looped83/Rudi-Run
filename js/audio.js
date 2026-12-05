@@ -20,11 +20,33 @@ let AC = null,
   seqT = 0,
   step = 0,
   nextNote = 0;
-let unlocked = false;
+let unlocked = false,
+  idleT = 0;
+// iOS shows a media player on the lock screen while an AudioContext is open, so the context only
+// exists while the game makes sound: closed when muted, paused, hidden and shortly after a round
+function audioOff() {
+  clearTimeout(idleT);
+  musicStop();
+  if (!AC) return;
+  const a = AC;
+  AC = null;
+  unlocked = false;
+  a.close().catch(() => {});
+}
+// outside a round (start, game over) the context closes once the last sound has faded
+function audioIdle() {
+  clearTimeout(idleT);
+  idleT = setTimeout(() => {
+    if (st !== 'run' && st !== 'dying') audioOff();
+  }, 2500);
+}
 function audioInit() {
+  if (muted) return;
+  // iOS: 'ambient' = game sounds, no lock-screen media player, other music keeps playing
   try {
-    if (navigator.audioSession) navigator.audioSession.type = 'playback';
+    if (navigator.audioSession) navigator.audioSession.type = 'ambient';
   } catch (e) {}
+  audioIdle();
   if (AC) {
     if (AC.state !== 'running') AC.resume().catch(() => {});
     if (!unlocked) {
@@ -39,8 +61,6 @@ function audioInit() {
     }
     return;
   }
-  // iOS: 'ambient' = game sounds, no lock-screen media player, other music keeps playing
-  if (navigator.audioSession) navigator.audioSession.type = 'ambient';
   try {
     AC = new (window.AudioContext || window.webkitAudioContext)();
   } catch (e) {
@@ -172,7 +192,10 @@ const SFX = {
   },
 };
 function sfx(n, a) {
-  if (AC && !muted && !demo && AC.state === 'running') SFX[n](a);
+  if (AC && !muted && !demo && AC.state === 'running') {
+    SFX[n](a);
+    audioIdle();
+  }
 }
 /* music: original 8-bar chiptune, one mood per kiez */
 const MEL = [
@@ -275,6 +298,7 @@ function sndUI() {
   b.setAttribute('aria-pressed', musicOn);
   b.setAttribute('aria-label', musicOn ? 'Musik ausschalten' : 'Musik einschalten');
   b.disabled = muted;
+  if (muted) audioOff();
   if (AC) {
     master.gain.setTargetAtTime(muted ? 0 : 0.7, AC.currentTime, 0.03);
     musicG.gain.setTargetAtTime(musicOn ? 0.2 : 0, AC.currentTime, 0.03);
