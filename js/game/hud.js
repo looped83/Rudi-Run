@@ -142,40 +142,26 @@ function hero() {
   t = ot;
   x = m;
 }
-// sitting Rudi on a 32 × 30 picture (64 × 60 pixels), in outfit f, with changes o to his pose
-function rudiPic(g, f, o) {
-  const m = x,
-    of = fit,
-    ot = t;
-  g.setTransform(2, 0, 0, 2, 0, 0);
-  g.clearRect(0, 0, 32, 30);
-  x = g;
-  fit = f;
-  t = 1.3;
-  rudi(7, 29, 'sit', o);
-  t = ot;
-  fit = of;
-  x = m;
-}
 // the menu's pictures of Rudi, drawn once (no loop): his head in front of the title in the menu
-// bar, and Rudi asleep above the version. Easter egg: a tap wakes him for a moment, he barks
-// and hops, then he dozes off again
+// bar, and Rudi asleep on the ground above the version. Easter egg: a tap wakes him for a moment,
+// he lifts his head, barks and hops, then he dozes off again
 const eggB = $('egg'),
   eggG = $('eggC').getContext('2d');
 let eggT = 0;
-const eggPic = (awake) =>
-  rudiPic(
-    eggG,
-    fit,
-    awake
-      ? { lid: 0, tongue: 0.9, ear: -0.9, tail: 1 }
-      : { lid: 1, tongue: 0, hy: -16.6, ha: 0.12, ear: -0.1, tail: -1, br: 0.5 },
-  );
-// the head alone (no body), cut from the 64 × 60 picture
+// 32 × 20 picture (64 × 40 pixels), in his chosen outfit
+function eggPic(awake) {
+  const m = x;
+  eggG.setTransform(2, 0, 0, 2, 0, 0);
+  eggG.clearRect(0, 0, 32, 20);
+  x = eggG;
+  rudiLie(3, 19, awake);
+  x = m;
+}
+// the head alone (no body), drawn on the egg's canvas and cut from it
 function menuRudi() {
   const m = x;
   eggG.setTransform(2, 0, 0, 2, 0, 0);
-  eggG.clearRect(0, 0, 32, 30);
+  eggG.clearRect(0, 0, 32, 20);
   x = eggG;
   pixLive(RB, (g) => rudiHead(g, 14.6, -17.4, -0.18, -0.2, 0, 0, 0, 0), RPAL, {});
   drawHD(RB, 7, 29);

@@ -7,8 +7,8 @@ All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://
 
 ### Added
 
-- Menu bar on phones and tablets: Rudi's head, small and in pixel art, in front of "Rudi Runs"
-- Easter egg: above the version Rudi sleeps, small z's rising. A tap wakes him: he barks "Wuff!", hops and dozes off again. He wears the chosen outfit; the calm picture keeps him still
+- Menu bar on phones and tablets: Rudi's head, small and in pixel art, in front of the title, which now has the look of the start logo (RUDI RUNS in gold with the same shadow)
+- Easter egg: above the version Rudi lies on the ground asleep, small z's rising. A tap wakes him: he lifts his head, barks "Wuff!", hops and dozes off again. He wears the chosen outfit; the calm picture keeps him still
 
 ### Changed
 

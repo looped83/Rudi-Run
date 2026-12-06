@@ -1062,11 +1062,32 @@ button.fc:disabled {
       monospace;
     color: var(--acc);
   }
-  /* Rudi's head in front of the title */
+  /* Rudi's head in front of the title, in the look of the start logo */
   .mbar > span {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
+    font-size: 16px;
+    color: var(--win);
+    white-space: nowrap;
+    text-shadow:
+      -1px 0 0 var(--panel),
+      1px 0 0 var(--panel),
+      0 -1px 0 var(--panel),
+      0 2px 0 #e0892a,
+      0 3px 0 #7a3a10,
+      0 4px 0 var(--panel),
+      0 0 12px rgba(255, 190, 90, 0.45);
+  }
+  .mbar .i {
+    margin-left: calc(1px - 0.2em);
+  }
+  /* small phones: title and three buttons still side by side */
+  @media (max-width: 360px) {
+    .mbar > span {
+      font-size: 12px;
+      gap: 8px;
+    }
   }
   #mHead {
     width: 23px;
@@ -1509,9 +1530,9 @@ button.lnk:active {
   position: relative;
   display: block;
   width: 64px;
-  height: 60px;
+  height: 40px;
   min-height: 0;
-  margin: 24px auto 0;
+  margin: 32px auto 0;
   padding: 0;
   background: none;
   box-shadow: none;
@@ -1525,7 +1546,7 @@ button.lnk:active {
 .egg canvas {
   display: block;
   width: 64px;
-  height: 60px;
+  height: 40px;
   image-rendering: pixelated;
 }
 .egg.up canvas {
@@ -1536,11 +1557,11 @@ button.lnk:active {
     transform: translateY(-10px);
   }
 }
-/* snoring: small z's rise from the empty space above his head */
+/* snoring: small z's rise above his head */
 .egg .zz i {
   position: absolute;
-  left: 46px;
-  top: 6px;
+  left: 44px;
+  top: 8px;
   font:
     400 8px/1 'Press Start 2P',
     monospace;
@@ -1570,8 +1591,8 @@ button.lnk:active {
 }
 .egg .wuff {
   position: absolute;
-  left: 52px;
-  top: -2px;
+  left: 50px;
+  top: -4px;
   padding: 3px 4px;
   font:
     400 8px/1 'Press Start 2P',
