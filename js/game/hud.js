@@ -33,8 +33,34 @@ const MS = {
   cl4: ['Lauf ohne Treffer bis zum Brandenburger Tor', 'clean', 4, 150],
   s5000: ['Mach 5000 Punkte', 'score', 5000, 150],
 };
+// the same missions in short for their cards: [goal in big type, label]. Zone goals (z1–z9) need
+// none: misShort shows them as LEVEL n with the place below
+const MSH = {
+  t15: ['15', 'Leckerlis in einer Runde'],
+  t30: ['30', 'Leckerlis in einer Runde'],
+  t50: ['50', 'Leckerlis in einer Runde'],
+  sc5: ['5×', 'über E-Scooter springen'],
+  z10: ['Runde', 'einmal ganz durch Berlin'],
+  nm3: ['3×', 'knapp drüber springen'],
+  nm8: ['8×', 'knapp drüber springen'],
+  p2: ['2', 'Power-ups in einer Runde'],
+  c5: ['×5', 'Combo erreichen'],
+  r4: ['4×', 'über Rad oder Skater springen'],
+  s1500: ['1.500', 'Punkte in einer Runde'],
+  s5000: ['5.000', 'Punkte in einer Runde'],
+  b5: ['5', 'Bälle fangen'],
+  so2: ['2', 'Socken klauen'],
+  sm3: ['3×', 'Hindernisse abräumen'],
+  pr3: ['3×', 'über Doppel-Hindernisse'],
+  dj5: ['5×', 'Doppelsprung mit der Ente'],
+  cl2: ['Sauber', 'ohne Treffer bis Tempelhof'],
+  cl4: ['Sauber', 'ohne Treffer bis Brandenburger Tor'],
+};
 const MK = Object.keys(MS);
 if (!Array.isArray(act) || act.length !== 3 || act.some((k) => !MS[k])) act = ['t15', 'z1', 'sc5'];
+// best value of each active mission over the rounds it was active (js/game/flow.js, misBest)
+let mBest = store.get('rudiMisB', {});
+if (!mBest || typeof mBest !== 'object' || Array.isArray(mBest)) mBest = {};
 const FITS = [
   ['none', 'Ohne', 0],
   ['muetze', 'Mütze', 100],
@@ -292,22 +318,202 @@ function hurt(o) {
     });
   return false;
 }
+/* ---------- mission cards (start, pause, game over) ---------- */
+// tiny pixel pictures for missions without a game sprite: rows of palette letters, '.' is clear
+const MPC = {
+  o: '#2a0c10',
+  r: '#ff5a4a',
+  h: '#ffb0a0',
+  w: '#fff3e0',
+  y: '#ffd25f',
+  d: '#7a3a10',
+  f: '#ff7a2e',
+};
+const MPX = {
+  pin: [
+    '..ooooo..',
+    '.orrrrro.',
+    'orhhrrrro',
+    'orhwwwrro',
+    'orrwwwrro',
+    'orrwwwrro',
+    '.orrrrro.',
+    '..orrro..',
+    '...oro...',
+    '....o....',
+  ],
+  star: [
+    '....d....',
+    '...dyd...',
+    'ddddyyddd',
+    'dyyyyyyyd',
+    '.dyyyyyd.',
+    '..dyyyd..',
+    '.dyydyyd.',
+    '.dyd.dyd.',
+    '.dd...dd.',
+  ],
+  fire: [
+    '...o...',
+    '..oyo..',
+    '.oyyo..',
+    '.oyyyo.',
+    'oyyfyyo',
+    'oyfffyo',
+    'oyfffyo',
+    '.oyffo.',
+    '..ooo..',
+  ],
+};
+function pxArt(k, X, Y) {
+  MPX[k].forEach((r, j) => {
+    for (let i = 0; i < r.length; i++) if (r[i] !== '.') rect(X + i, Y + j, 1, 1, MPC[r[i]]);
+  });
+}
+// the card's picture on an 88 × 88 canvas, per kind: [scale, x offset, y offset, draw]. Items at
+// 8×, obstacles at 3–5× and flat (no lighting); t50 has the golden treat
+const misItem = (k, gold, bare = 1) => drawItem({ x: 2, y: -G, k, bare, gold });
+const MART = {
+  treats: [8, -8, 16, (id) => misItem('treat', id === 't50')],
+  ball: [8, 0, 20, () => misItem('ball')],
+  sock: [8, 4, 8, () => misItem('socke')],
+  smash: [8, 4, 8, () => misItem('zoom')],
+  dj: [8, 0, 8, () => misItem('dbl')],
+  clean: [8, 4, 12, () => misItem('herz')],
+  power: [5, 16, 22, () => misItem('mag', 0, 0)],
+  zone: [8, 8, 4, () => pxArt('pin', 0, 0)],
+  score: [8, 8, 8, () => pxArt('star', 0, 0)],
+  combo: [8, 16, 8, () => pxArt('fire', 0, 0)],
+  scooter: [4, 10, 0, () => drawHD(SPR.scooter(), 2, 21)],
+  rider: [3, 4, -2, () => drawHD(SPR.rad(2, '#d8343a'), 4, 29)],
+  pair: [4, 4, 0, () => (drawHD(SPR.poller(), 2, 21), drawHD(SPR.tonne(), 9, 21))],
+  // a bollard and Rudi's jump just clear of its top
+  near: [
+    5,
+    12,
+    2,
+    () => {
+      drawHD(SPR.poller(), 4, 17);
+      for (const [a, b] of [
+        [0, 7],
+        [1, 4],
+        [3, 2],
+        [6, 1],
+        [9, 2],
+        [11, 4],
+        [12, 7],
+      ])
+        rect(a, b, 1, 1, '#b6ff5f');
+    },
+  ],
+};
+function misArt(c, id) {
+  const g = c.getContext('2d'),
+    m = x,
+    ot = t,
+    [n, ox, oy, fn] = MART[MS[id][1]];
+  g.clearRect(0, 0, 88, 88);
+  g.imageSmoothingEnabled = false;
+  g.setTransform(n, 0, 0, n, ox, oy);
+  x = g;
+  t = 0;
+  fn(id);
+  x = m;
+  t = ot;
+}
+// the cards: picture, goal in big type, short label, progress and reward. Progress is the best
+// value so far on the start screen and this round's value in the pause and after the round.
+// Missions done in the round glow and get a stamp; after the round they pop in one by one
+// one card: goal, label, progress v of n and reward; cls marks done (ok, new) or just in (fresh)
+// short form for a card: [kicker, goal in big type, label]; a zone goal is LEVEL n as the zone
+// banner counts it (zone index + 1), with the place's name below
+function misShort(id) {
+  const [, k, n] = MS[id];
+  return k === 'zone' && n < NZ ? ['LEVEL', String(n + 1), ZN[n].n] : ['', ...MSH[id]];
+}
+function misCard(id, i, live, cls) {
+  const [txt, k, n, r0] = MS[id],
+    [kick, w, lb] = misShort(id),
+    rw = r0 || 50,
+    ok = !!mDone[id],
+    v = ok ? n : Math.min(n, (live ? R[k] : mBest[id]) | 0),
+    // zones reached count in levels too (Kreuzberg is level 1); the lap in zones (z10)
+    lv = (k === 'zone' || k === 'clean') && n < NZ ? 1 : 0,
+    pv = ok
+      ? 'Geschafft!'
+      : (!live && v ? 'Best ' : '') +
+        (k === 'score' ? fmt(v) + '/' + fmt(n) : v + lv + '/' + (n + lv));
+  return (
+    '<li class="' +
+    cls +
+    '" style="--i:' +
+    i +
+    '"><span class="sr">' +
+    (cls === 'fresh' ? 'Neue Mission: ' : '') +
+    txt +
+    ', ' +
+    pv +
+    ', +' +
+    rw +
+    ' Leckerlis</span><canvas width="88" height="88" aria-hidden="true"></canvas><b aria-hidden="true" class="' +
+    (w.length > 6 ? 'l' : w.length > 4 ? 'm' : '') +
+    '">' +
+    (kick ? '<span class="k">' + kick + '</span>' : '') +
+    w +
+    '</b><small aria-hidden="true">' +
+    lb +
+    '</small><i aria-hidden="true"><u style="transform:scaleX(' +
+    (v + lv) / (n + lv) +
+    ')"></u></i><small class="pv" aria-hidden="true">' +
+    pv +
+    '</small><em aria-hidden="true">+' +
+    rw +
+    '</em>' +
+    (ok ? MSTAMP : cls === 'fresh' ? '<span class="nw" aria-hidden="true">NEU</span>' : '') +
+    '</li>'
+  );
+}
+// the cards: picture, goal in big type, short label, progress and reward. Progress is the best
+// value so far on the start screen and this round's value in the pause and after the round.
+// Missions done in the round glow and get a stamp; after the round they pop in one by one
 function renderMis() {
   hero();
+  const live = st !== 'start',
+    over = st === 'over';
   ovM.innerHTML = act
-    .map(
-      (id) =>
-        '<li class="' +
-        (mDone[id] ? 'ok' : '') +
-        '"><b>' +
-        (mDone[id] ? '✓' : '○') +
-        '</b><span>' +
-        MS[id][0] +
-        '</span><em>+' +
-        (MS[id][3] || 50) +
-        '</em></li>',
-    )
+    .map((id, i) => misCard(id, i, live, mDone[id] ? 'ok' + (over ? ' new' : '') : ''))
     .join('');
+  ovM.querySelectorAll('canvas').forEach((c, i) => misArt(c, act[i]));
+  const open = act.reduce((a, id) => a + (mDone[id] ? 0 : MS[id][3] || 50), 0);
+  ovMs.textContent =
+    over && mReward ? '+' + mReward + ' verdient' : open ? 'bis zu +' + open + ' Leckerlis' : '';
+}
+// after the round, once missions are rolled (flow.js): a card done turns away a moment after its
+// stamp and comes back as the mission that takes its place. Driven by the CSS animation's end,
+// so a card hidden behind the name prompt waits until it shows
+function misFlip() {
+  for (const li of ovM.querySelectorAll('li.ok')) {
+    const i = +li.style.getPropertyValue('--i');
+    li.classList.add('flip');
+    li.addEventListener('animationend', (e) => {
+      if (e.target !== li || !/^misOut/.test(e.animationName) || !li.isConnected) return;
+      li.insertAdjacentHTML('afterend', misCard(act[i], i, false, 'fresh'));
+      misArt(li.nextSibling.querySelector('canvas'), act[i]);
+      li.remove();
+    });
+  }
+}
+const ovMs = $('ovMs'),
+  MSTAMP =
+    '<svg class="stamp" viewBox="-1 0 9 9" shape-rendering="crispEdges" aria-hidden="true"><rect x="-1" width="9" height="9" rx="2" fill="#ffd27a"/><path fill="#2a1606" d="M6 2h1v1H6zM5 3h2v1H5zM0 4h1v1H0zM4 4h2v1H4zM0 5h2v1H0zM3 5h2v1H3zM1 6h3v1H1zM2 7h1v1H2z"/></svg>';
+// after a round: the best value of each mission still open; done ones leave the list
+function misBest() {
+  for (const id of act) {
+    if (mDone[id]) delete mBest[id];
+    else mBest[id] = Math.max(mBest[id] | 0, R[MS[id][1]] | 0);
+  }
+  for (const id in mBest) if (!act.includes(id)) delete mBest[id];
+  store.set('rudiMisB', mBest);
 }
 /* ---------- progress to the next zone ---------- */
 const zp = $('zp'),

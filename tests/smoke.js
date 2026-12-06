@@ -122,6 +122,11 @@ async function run(label, options) {
     (await page.textContent('#ver')) === 'Rudi Runs ' + VERSION,
     `version ${VERSION} shown in the menu`,
   );
+  check(
+    (await page.locator('#ovM li canvas').count()) === 3 &&
+      (await page.evaluate(() => MK.every((k) => misShort(k)[1] && misShort(k)[2]))),
+    'three mission cards with pictures, a short form for every mission',
+  );
 
   // start a round and let Rudi run into the first obstacle
   if (mobile) {
@@ -234,6 +239,12 @@ async function run(label, options) {
     'progress is backed up under the save code',
   );
   check(
+    (await page.locator('#ovM li').count()) === 3 &&
+      !!sv.p_data.mb &&
+      typeof sv.p_data.mb === 'object',
+    'mission cards after the round, best values backed up',
+  );
+  check(
     (await page.textContent('#svC')) === 'RUDI-' + sv.p_code.slice(0, 4) + '-' + sv.p_code.slice(4),
     'save code is shown in the menu',
   );
@@ -250,6 +261,20 @@ async function run(label, options) {
     await page.touchscreen.tap(burger.x - 10, burger.y + burger.height / 2);
     await page.waitForTimeout(400);
     check((await state()) === 'over', 'a tap beside the burger keeps the game-over screen');
+    // share sheet closed by a tap that iOS passes on to the page: no new round
+    await page.evaluate(() => {
+      navigator.share = () =>
+        new Promise((_, no) => setTimeout(() => no(new DOMException('', 'AbortError')), 300));
+    });
+    const vp = page.viewportSize(),
+      mid = { x: vp.width / 2, y: vp.height * 0.15 };
+    await page.tap('#shr');
+    await page.waitForTimeout(100);
+    await page.touchscreen.tap(mid.x, mid.y);
+    await page.waitForTimeout(250);
+    await page.touchscreen.tap(mid.x, mid.y);
+    await page.waitForTimeout(400);
+    check((await state()) === 'over', 'closing the share sheet does not start a round');
     await page.tap('#tMenu');
     await page.waitForTimeout(400);
     check(await page.evaluate(() => document.body.classList.contains('mo')), 'burger menu opens');

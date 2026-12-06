@@ -234,6 +234,7 @@ function finish() {
   }
   bank += R.treats + mReward;
   store.set('rudiBank', bank);
+  misBest();
   cloudSave();
   renderFits();
   heroMood(rec ? 'joy' : 'daze');
@@ -254,6 +255,7 @@ function finish() {
   renderMis();
   rollMissions();
   mDone = {};
+  misFlip();
   ovC.textContent = 'Nochmal laufen';
   ov.hidden = false;
   lock = performance.now() + 500;
