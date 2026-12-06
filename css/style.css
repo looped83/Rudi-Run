@@ -1636,15 +1636,18 @@ button.lnk:active {
 .calm .egg.up canvas {
   animation: none;
 }
-/* version: below the sleeping Rudi, centred */
+/* version: below the sleeping Rudi, centred, in the arcade look of the share button */
 .below > .ver {
   width: max-content;
-  margin: 8px auto 0;
-  padding: 4px 8px;
-  border-radius: 4px;
-  border: 1px solid var(--acc);
+  margin: 8px auto 4px;
+  padding: 6px 8px;
   font:
-    400 10px/1 'Press Start 2P',
+    400 8px/1 'Press Start 2P',
     monospace;
-  color: var(--acc);
+  text-transform: uppercase;
+  color: var(--win);
+  background: var(--panel);
+  border: 2px solid var(--win);
+  border-radius: 4px;
+  box-shadow: 0 4px 0 #a5520f;
 }
