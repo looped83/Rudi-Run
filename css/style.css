@@ -1017,21 +1017,62 @@ button.fc {
   font-size: 12px;
   color: var(--mut);
 }
+/* unlocked: a check in the corner and "Anziehen"; worn: gold frame, gold check, "Angezogen" */
+button.fc {
+  position: relative;
+}
+button.fc:not(:disabled)::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  background: var(--line2)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-1 0 9 9' shape-rendering='crispEdges'%3E%3Cpath fill='%23f3eee6' d='M6 2h1v1H6zM5 3h2v1H5zM0 4h1v1H0zM4 4h2v1H4zM0 5h2v1H0zM3 5h2v1H3zM1 6h3v1H1zM2 7h1v1H2z'/%3E%3C/svg%3E")
+    center/12px no-repeat;
+}
 button.fc[aria-pressed='true'] {
   border-color: var(--win);
   background: #1d1a3e;
 }
+button.fc[aria-pressed='true']::after {
+  background-color: var(--win);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-1 0 9 9' shape-rendering='crispEdges'%3E%3Cpath fill='%232a1606' d='M6 2h1v1H6zM5 3h2v1H5zM0 4h1v1H0zM4 4h2v1H4zM0 5h2v1H0zM3 5h2v1H3zM1 6h3v1H1zM2 7h1v1H2z'/%3E%3C/svg%3E");
+}
 .fc[aria-pressed='true'] small {
   color: var(--win);
 }
+.fc:not(:disabled) small {
+  color: var(--mut2);
+}
+/* locked: no card, a dashed frame, only Rudi's silhouette, a lock and the price */
 button.fc:disabled {
   cursor: default;
+  background: transparent;
+  border-style: dashed;
+  border-color: var(--line2);
 }
 .fc:disabled canvas {
-  filter: brightness(0.35) saturate(0.3);
+  filter: brightness(0);
+  opacity: 0.45;
 }
 .fc:disabled b {
   color: var(--dis);
+}
+.fc:disabled small {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font:
+    400 9px/1 'Press Start 2P',
+    monospace;
+  color: var(--dis);
+}
+.fc small svg {
+  width: 9px;
+  height: 11px;
 }
 /* above the outfits: Rudi in the next outfit, how many treats to it and the bar */
 .prog {

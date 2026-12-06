@@ -14,6 +14,7 @@ All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://
 ### Added
 
 - A small orange mark on the menu button when an outfit was unlocked and not seen in the menu yet
+- Outfits locked and unlocked tell apart at a glance: locked ones have no card, a dashed frame, only Rudi's silhouette and a lock with the price; unlocked ones a check in the corner and "Anziehen" (put on); the one worn a gold frame, gold check and "Angezogen"
 
 ### Fixed
 

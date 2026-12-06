@@ -119,6 +119,8 @@ function fitsShown() {
   const el = $('fits');
   el.scrollLeft = el.children[fitSeen - 1].offsetLeft - el.firstChild.offsetLeft;
 }
+const FLOCK =
+  '<svg viewBox="0 0 7 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h3v1h1v2H5V1H2v2H1V1h1zM0 3h7v5H0z"/><path fill="#23265c" d="M3 5h1v2H3z"/></svg>';
 function renderFits() {
   if (!eggB.classList.contains('up')) eggPic(false);
   const el = $('fits');
@@ -149,11 +151,11 @@ function renderFits() {
       lk = bank < c;
     b.disabled = lk;
     b.setAttribute('aria-pressed', fit === id);
-    b.lastChild.textContent = lk
-      ? 'ab ' + c + ' Leckerlis'
-      : fit === id
-        ? 'Angezogen'
-        : 'Freigeschaltet';
+    // locked: a lock and the price; unlocked: what a tap does
+    if (lk)
+      b.lastChild.innerHTML =
+        FLOCK + fmt(c) + '<span class="sr"> Leckerlis, noch nicht freigeschaltet</span>';
+    else b.lastChild.textContent = fit === id ? 'Angezogen' : 'Anziehen';
   });
   $('bankN').textContent = fmt(bank);
   const ni = FITS.findIndex((f) => f[2] > bank),
