@@ -261,6 +261,20 @@ async function run(label, options) {
     await page.touchscreen.tap(burger.x - 10, burger.y + burger.height / 2);
     await page.waitForTimeout(400);
     check((await state()) === 'over', 'a tap beside the burger keeps the game-over screen');
+    // share sheet closed by a tap that iOS passes on to the page: no new round
+    await page.evaluate(() => {
+      navigator.share = () =>
+        new Promise((_, no) => setTimeout(() => no(new DOMException('', 'AbortError')), 300));
+    });
+    const vp = page.viewportSize(),
+      mid = { x: vp.width / 2, y: vp.height * 0.15 };
+    await page.tap('#shr');
+    await page.waitForTimeout(100);
+    await page.touchscreen.tap(mid.x, mid.y);
+    await page.waitForTimeout(250);
+    await page.touchscreen.tap(mid.x, mid.y);
+    await page.waitForTimeout(400);
+    check((await state()) === 'over', 'closing the share sheet does not start a round');
     await page.tap('#tMenu');
     await page.waitForTimeout(400);
     check(await page.evaluate(() => document.body.classList.contains('mo')), 'burger menu opens');

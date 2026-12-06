@@ -216,7 +216,15 @@ shr.addEventListener('click', async () => {
       ' Punkte bei Rudi Runs! Rudi ist bis ' +
       ZN[zIdx % NZ].n +
       ' gerannt. Schaffst du mehr?';
-  if (navigator.share) return navigator.share({ title: 'Rudi Runs', text, url }).catch(() => {});
+  // iOS passes the tap that closes the share sheet on to the game: no round starts while the
+  // sheet is open or just after it closed (lock, js/game/flow.js)
+  if (navigator.share) {
+    lock = Infinity;
+    return navigator
+      .share({ title: 'Rudi Runs', text, url })
+      .catch(() => {})
+      .finally(() => (lock = performance.now() + 700));
+  }
   try {
     await navigator.clipboard.writeText(text + ' ' + url);
     shr.textContent = 'Kopiert!';

@@ -16,6 +16,10 @@ All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://
 
 - Best value per mission: the start screen shows how close the best attempt came ("Best 9/15"), the pause and the end of a round show the current round. Kept on the device and in the cloud save; a mission done leaves the list
 
+### Fixed
+
+- Closing or cancelling the share sheet after a round no longer starts the next round: iOS passed the closing tap on to the game. No tap starts a round while the sheet is open or just after it closed
+
 ## [1.11.0] – 2026-12-06
 
 ### Added
