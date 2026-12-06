@@ -3,6 +3,12 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.9.1] – 2026-12-06
+
+### Changed
+
+- Menu: the version sits centred below the last box, no longer inside "Datenschutz" (privacy)
+
 ## [1.9.0] – 2026-12-06
 
 ### Added

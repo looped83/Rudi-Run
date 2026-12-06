@@ -1493,8 +1493,10 @@ button.lnk:active {
 .priv #prM:empty {
   display: none;
 }
-.priv .ver {
-  display: inline-block;
+/* version: below the last box of the menu, centred */
+.below > .ver {
+  width: max-content;
+  margin: 16px auto 0;
   padding: 4px 8px;
   border-radius: 4px;
   border: 1px solid var(--acc);
@@ -1502,8 +1504,4 @@ button.lnk:active {
     400 10px/1 'Press Start 2P',
     monospace;
   color: var(--acc);
-  vertical-align: middle;
-}
-.priv .ver {
-  margin-top: 4px;
 }
