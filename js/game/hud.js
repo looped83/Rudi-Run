@@ -271,6 +271,7 @@ function menuRudi() {
 eggB.addEventListener('click', () => {
   clearTimeout(eggT);
   eggPic(true);
+  audioInit();
   sfx('wuff');
   buzz(20);
   eggB.classList.remove('up');

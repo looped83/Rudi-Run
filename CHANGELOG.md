@@ -12,6 +12,7 @@ All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://
 
 ### Fixed
 
+- Menu, settings and name fields: a click or key outside a round no longer opens a sound context of its own (one per click, closed again 2,5 s later, on iOS with a brief media player on the lock screen); sound starts with the round, the sound buttons and Rudi's bark
 - Offline after the very first visit: the bold menu font (DM Sans 600) and the maskable app icons are now stored when the game is installed for offline play, not only after a second visit
 
 ### Internal

@@ -54,8 +54,14 @@ addEventListener('keyup', (e) => {
   if (e.target && e.target.tagName === 'INPUT') return;
   if (['Space', 'ArrowUp', 'KeyW'].includes(e.code)) held = false;
 });
+// in a round every tap or key resumes the sound (on iOS a touchend counts as a gesture, the
+// pointerdown that jumps does not). Outside a round a gesture starts no audio of its own: the
+// start, the sound buttons and Rudi's bark in the menu open it themselves
 for (const ev of ['pointerup', 'touchend', 'click', 'keydown'])
-  document.addEventListener(ev, audioInit, { capture: true, passive: true });
+  document.addEventListener(ev, () => st === 'run' && audioInit(), {
+    capture: true,
+    passive: true,
+  });
 document.querySelector('.hb').addEventListener('pointerdown', (e) => e.stopPropagation());
 // start button: same as tapping the screen, but reachable by keyboard and screen readers
 ovC.addEventListener('pointerdown', (e) => e.stopPropagation());
