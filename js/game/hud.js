@@ -437,7 +437,7 @@ function misCard(id, i, live, cls) {
     rw = r0 || 50,
     ok = !!mDone[id],
     // a zone goal's best is also the farthest run ever (bestD), so runs from before the mission
-    // came up count as well
+    // came up count as well; it stays below the goal (rollMissions drops goals beaten)
     b = Math.max(mBest[id] | 0, k === 'zone' ? Math.floor(bestD / ZLEN) : 0),
     v = ok ? n : Math.min(n, (live ? R[k] : b) | 0),
     // zones reached count in levels too (Kreuzberg is level 1); the lap in zones (z10)
@@ -448,10 +448,8 @@ function misCard(id, i, live, cls) {
       ? 'Geschafft!'
       : none
         ? '–'
-        : !live && v >= n
-          ? 'Schon erreicht'
-          : (!live && v ? 'Best ' : '') +
-            (k === 'score' ? fmt(v) + '/' + fmt(n) : v + lv + '/' + (n + lv));
+        : (!live && v ? 'Best ' : '') +
+          (k === 'score' ? fmt(v) + '/' + fmt(n) : v + lv + '/' + (n + lv));
   return (
     '<li class="' +
     cls +

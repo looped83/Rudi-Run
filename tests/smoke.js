@@ -127,6 +127,21 @@ async function run(label, options) {
       (await page.evaluate(() => MK.every((k) => misShort(k)[1] && misShort(k)[2]))),
     'three mission cards with pictures, a short form for every mission',
   );
+  check(
+    await page.evaluate(() => {
+      const d = bestD,
+        a = act.slice();
+      bestD = ZLEN * 3;
+      act = ['z2', 't15', 'sc5'];
+      rollMissions();
+      const ok = !act.includes('z2') && act.includes('t15') && !act.some(misBeaten);
+      bestD = d;
+      act = a;
+      store.set('rudiMis', act);
+      return ok;
+    }),
+    'a mission already beaten by a record is swapped for one still to reach',
+  );
 
   // start a round and let Rudi run into the first obstacle
   if (mobile) {

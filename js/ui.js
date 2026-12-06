@@ -239,6 +239,8 @@ $('ver').textContent = 'Rudi Runs ' + VERSION;
 menuRudi();
 renderFits();
 puIcons();
+// missions beaten meanwhile (records from before 1.12.1, a restored save) are swapped at once
+rollMissions();
 renderMis();
 sndUI();
 // canvas text (pops, record flag) only appears in a round, long after the font has loaded:

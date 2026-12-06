@@ -166,11 +166,19 @@ function run(fade, then) {
     if (then) then();
   }
 }
-// missions done in the round give way to new ones
+// a goal the records already beat (farthest run, best score) is no goal any more
+function misBeaten(id) {
+  const [, k, n] = MS[id];
+  return (k === 'zone' && Math.floor(bestD / ZLEN) >= n) || (k === 'score' && best >= n);
+}
+// missions done in the round, or beaten by a record, give way to new ones still to reach; only
+// if none is left does any mission come back
 function rollMissions() {
   for (let i = 0; i < 3; i++)
-    if (mDone[act[i]]) {
-      const pool = MK.filter((k) => !act.includes(k));
+    if (mDone[act[i]] || misBeaten(act[i])) {
+      const free = MK.filter((k) => !act.includes(k)),
+        open = free.filter((k) => !misBeaten(k)),
+        pool = open.length ? open : free;
       act[i] = pool[(rnd() * pool.length) | 0];
     }
   store.set('rudiMis', act);

@@ -7,7 +7,8 @@ All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://
 
 ### Fixed
 
-- Zone missions on the start screen: the best is the farthest run ever, also from rounds before the mission came up or before 1.12.0, so a player who got to level 5 sees "Best 5/7", no longer "1/7". A level never left shows "–" (Kreuzberg, level 1, is no progress); a level already reached before shows "Schon erreicht" (already reached) until the mission is done in a round
+- Zone missions on the start screen: the best is the farthest run ever, also from rounds before the mission came up or before 1.12.0, so a player who got to level 5 sees "Best 5/7", no longer "1/7". A level never left shows "–" (Kreuzberg, level 1, is no progress)
+- Missions are always goals still to reach: a zone already reached on the farthest run or a score below the record no longer comes up, and such missions still active are swapped for new ones when the game opens. Only if no other mission is left does one come back
 
 ## [1.12.0] – 2026-12-06
 
