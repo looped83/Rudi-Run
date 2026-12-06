@@ -10,7 +10,7 @@ All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://
 - Phones and tablets: record, treats and the progress to the next outfit leave the start and game-over screens, which leaves room for the missions and the button. They now sit in the menu: the record above the Top 10, the treats in the head of "Rudis Outfits"
 - Menu: the Top 10 opens with the player's own record ("Dein Rekord") and its place, the place it would reach, or how far it is to place 10 ("noch 1.179 bis Platz 10")
 - Menu, "Rudis Outfits": the account with a treat in the pixel font; above the outfits Rudi in the next outfit with the treats still missing and the bar; on phones the row of outfits opens at the last one unlocked, the next one beside it
-- Game over: the round's points and treats in big pixel type side by side under the title, the points in gold and glowing at a new record; a run in the Top 10 adds its place as a third number in gold ("#3", "Platz") that lands like a stamp with a ring of pixel sparks and keeps glowing, with a short fanfare, a happy Rudi, a vibration on Android and, unless it is a record, the title "Ab in die Top 10!". The line with zone, socks and mission bonus is gone, and Rudi is a little smaller so everything fits, also on the iPhone SE ("Nochmal laufen" and "Teilen" stay in one row)
+- Game over: the round's points and treats in big pixel type side by side under the title, the points in gold and glowing at a new record; a run in the Top 10 adds its place as a third number in gold ("#3", "Platz") that lands like a stamp with a ring of pixel sparks and keeps glowing, with a short fanfare, a happy Rudi, a vibration on Android and, unless it is a record, the title "Ab in die Top 10!". The line with zone, socks and mission bonus is gone, and Rudi is a little smaller so everything fits, also on the iPhone SE
 - Missions on start, pause and game over: the title "Missionen" centred, without the treats earned or still open beside it (each card shows its reward)
 - The CRT scanlines lie over the game picture only: buttons, mission cards, stats and banners have clean, flat surfaces again
 - Game over on desktop: record and treat account are no longer shown a second time below the round's big numbers; only the way to the next outfit stays there
@@ -20,6 +20,10 @@ All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://
 
 - A small orange mark on the menu button when an outfit was unlocked and not seen in the menu yet
 - Outfits locked and unlocked tell apart at a glance: locked ones have no card, a dashed frame, only Rudi's silhouette and a lock with the price; unlocked ones a check in the corner and "Anziehen" (put on); the one worn a gold frame, gold check and "Angezogen"
+
+### Removed
+
+- Game over: the "Teilen" (share) button; "Nochmal laufen" stands alone
 
 ### Fixed
 

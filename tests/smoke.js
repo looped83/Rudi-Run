@@ -246,10 +246,7 @@ async function run(label, options) {
     (calls.rudi_start || []).some((c) => c.p_run === posts[0].p_run),
     'the run was registered with the database when it started',
   );
-  check(
-    (await page.isVisible('#shr')) && !(await page.isVisible('#ovR')),
-    'share button shows on game over, no Top-10 gap while places are free',
-  );
+  check(!(await page.isVisible('#ovR')), 'no Top-10 gap on game over while places are free');
   check(
     (await page.inputValue('#svNI')) === 'René' && (await page.textContent('#ovRk b')) === '#3',
     'name in the menu under "Spielstand", the Top-10 place as a third number',
@@ -283,20 +280,6 @@ async function run(label, options) {
     await page.touchscreen.tap(burger.x - 10, burger.y + burger.height / 2);
     await page.waitForTimeout(400);
     check((await state()) === 'over', 'a tap beside the burger keeps the game-over screen');
-    // share sheet closed by a tap that iOS passes on to the page: no new round
-    await page.evaluate(() => {
-      navigator.share = () =>
-        new Promise((_, no) => setTimeout(() => no(new DOMException('', 'AbortError')), 300));
-    });
-    const vp = page.viewportSize(),
-      mid = { x: vp.width / 2, y: vp.height * 0.15 };
-    await page.tap('#shr');
-    await page.waitForTimeout(100);
-    await page.touchscreen.tap(mid.x, mid.y);
-    await page.waitForTimeout(250);
-    await page.touchscreen.tap(mid.x, mid.y);
-    await page.waitForTimeout(400);
-    check((await state()) === 'over', 'closing the share sheet does not start a round');
     await page.tap('#tMenu');
     await page.waitForTimeout(400);
     check(await page.evaluate(() => document.body.classList.contains('mo')), 'burger menu opens');

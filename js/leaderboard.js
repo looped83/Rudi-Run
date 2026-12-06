@@ -227,19 +227,18 @@ const ovR = $('ovR'),
   ovRk = $('ovRk'),
   svNI = $('svNI'),
   svNM = $('svNM'),
-  ovMh = $('ovMh'),
-  shr = $('shr');
+  ovMh = $('ovMh');
 let pend = false;
 svNI.value = nick;
 function nfShow() {
   nf.hidden = false;
-  ovMh.hidden = ovM.hidden = ovC.hidden = shr.hidden = $('ovS').hidden = true;
+  ovMh.hidden = ovM.hidden = ovC.hidden = $('ovS').hidden = true;
   if (matchMedia('(pointer:fine)').matches) nfI.focus({ preventScroll: true });
 }
 function nfDone() {
   nf.hidden = true;
   nfI.blur();
-  ovMh.hidden = ovM.hidden = ovC.hidden = shr.hidden = $('ovS').hidden = false;
+  ovMh.hidden = ovM.hidden = ovC.hidden = $('ovS').hidden = false;
   lock = Math.max(lock, performance.now() + 400);
   pend = false;
   lbRetry();
