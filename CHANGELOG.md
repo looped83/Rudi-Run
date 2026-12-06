@@ -3,6 +3,12 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.8.9] – 2026-12-06
+
+### Changed
+
+- "Neue Version laden" (load new version) sits at the bottom edge of the screen, centred and clear of the safe area, instead of between the missions and the start button. While it shows, the overlay keeps room for it, so it never covers the start button, also on phones in landscape
+
 ## [1.8.8] – 2026-12-06
 
 ### Fixed
