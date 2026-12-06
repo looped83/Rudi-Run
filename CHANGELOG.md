@@ -9,6 +9,7 @@ Alle nennenswerten Änderungen an Rudi Runs. Versionen folgen [Semantic Versioni
 
 - Handy-Menü: Der Schließen-Button sitzt genau dort, wo vorher der Burger-Button war (hoch und quer), statt etwas darüber oder darunter
 - Bestenliste: Eigene Einträge werden nicht mehr hervorgehoben; der Spielstand speichert dafür auch keine Eintrags-IDs mehr
+- Menü: kürzere Hinweistexte unter Einstellungen, Spielstand und Datenschutz
 
 ## [1.8.2] – 2026-12-06
 
