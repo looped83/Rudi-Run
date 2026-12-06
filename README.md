@@ -86,7 +86,7 @@ Die automatischen Prüfungen schlagen fehl, wenn `VERSION` und der oberste Chang
 
 ## Datenschutz
 
-Keine Cookies, kein Tracking, keine Drittanbieter-Requests außer Supabase. Spielstände bleiben im Browser. Für die Bestenliste gehen Spielername, Punkte, Zone und eine zufällige, nicht öffentliche Spieler-ID an Supabase (EU). Den Hinweis für Spieler findest du im Spiel unter „Datenschutz“.
+Keine Cookies, kein Tracking, keine Drittanbieter-Requests außer Supabase. Einstellungen bleiben im Browser. An Supabase (EU) gehen für die Bestenliste Spielername, Punkte, Zone und eine zufällige, nicht öffentliche Spieler-ID, dazu die Sicherung des Spielstands (Leckerlis, Rekorde, Outfit, Missionen, Name), abrufbar nur mit dem Spielstand-Code. Den Hinweis für Spieler findest du im Spiel unter „Datenschutz“.
 
 ## Lizenz
 
