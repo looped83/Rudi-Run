@@ -2,6 +2,8 @@
 
 A pixel-art endless runner through Berlin: Rudi the dog runs through ten zones, from Kreuzberg via Spreeufer, Tempelhofer Feld, Alex, Brandenburger Tor, Museumsinsel, East Side Gallery, Mauerpark and Potsdamer Platz to the Ku'damm, then starts over. With a shared Top 10 leaderboard, missions, outfits and power-ups. The game itself is in German.
 
+![Rudi runs through Kreuzberg under the elevated U-Bahn at night](.github/screenshot.webp)
+
 ## Project structure
 
 | Path | Contents |
@@ -56,14 +58,6 @@ node tests/smoke.js        # play through the game: desktop, iPhone, offline
 
 Both checks run automatically as a GitHub Action (`.github/workflows/checks.yml`) on every pull request and push to `main`.
 
-## Deployment
-
-GitHub Pages publishes the `main` branch (root directory). Changes go through pull requests; after the merge the new version is live in about a minute. Browsers cache the files for up to 10 minutes.
-
-**Light/dark app icons:** Home screens take the icon once, when the app is added. `js/ui.js` sets `apple-touch-icon` and the manifest to match the current light/dark mode; in the browser tab the favicon switches automatically.
-
-**Service worker:** On repeat visits the game loads instantly from the cache and updates in the background (stale-while-revalidate). Returning players therefore see a new release from their second visit after the deployment. No version needs to be bumped for this; new files referenced in `index.html` are cached automatically. The service worker only runs over `https`, not on the local dev server. Only raise `CACHE` in `sw.js` to throw away everything cached.
-
 ## Versioning
 
 Rudi Runs follows [Semantic Versioning](https://semver.org/). The version lives in `js/core.js` (`VERSION`) and is shown in the menu under "Datenschutz" (privacy). This also shows whether a device is still running an older cached version.
@@ -75,14 +69,6 @@ To release:
 3. Merge. The `release.yml` workflow then creates the GitHub release `vx.y.z` with the changelog section as its notes.
 
 The automated checks fail if `VERSION` and the top changelog entry don't match.
-
-## Leaderboard (Supabase)
-
-- **Competition:** Every run that makes the Top 10 when submitted becomes its own entry and stays. One player can hold several places; an entry keeps the name it was set under.
-- **Schema:** Run `supabase/schema.sql` once in the SQL editor of a Supabase project.
-- **Connection:** URL and publishable key are in `js/leaderboard.js`. The key is meant to be public; the database only allows reads and the RPCs (`rudi_run`, plus `rudi_submit` and `rudi_best` for older app versions).
-- **Save code:** Treats, records, outfit, missions and name are backed up after every round under a random code (`RUDI-XXXX-XXXX`) (`rudi_save`). Only a SHA-256 hash of the code is stored; `rudi_load` returns the progress and player ID only in exchange for the code.
-- **Removing entries:** in the Supabase SQL editor, e.g. `delete from rudi_runs where nick = '…';`
 
 ## Privacy
 
