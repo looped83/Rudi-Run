@@ -349,6 +349,8 @@ main {
     monospace;
   margin: 0;
   color: var(--win);
+  /* the pixel font gives commas and apostrophes a full cell: a full space after them looks doubled */
+  word-spacing: -0.4em;
   text-shadow:
     0 0 14px rgba(255, 210, 122, 0.5),
     3px 3px 0 #a5520f,
