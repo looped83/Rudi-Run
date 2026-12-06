@@ -8,6 +8,7 @@ All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://
 ### Changed
 
 - "Neue Version laden" (load new version) sits at the bottom edge of the screen, centred and clear of the safe area, instead of between the missions and the start button. While it shows, the overlay keeps room for it, so it never covers the start button, also on phones in landscape
+- The button has the arcade look of the game: pixel font, yellow on night blue, a square yellow frame and the hard shadow of the start button
 
 ## [1.8.8] – 2026-12-06
 
