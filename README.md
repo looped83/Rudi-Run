@@ -1,93 +1,93 @@
 # Rudi Runs
 
-Ein Pixel-Endless-Runner durch Berlin: Rudi springt durch zehn Zonen: von Kreuzberg über Spreeufer, Tempelhofer Feld, Alex, Brandenburger Tor, Museumsinsel, East Side Gallery, Mauerpark und Potsdamer Platz bis zum Ku'damm – danach geht's wieder von vorn los. Mit gemeinsamer Top-10-Bestenliste, Missionen, Outfits und Power-ups.
+A pixel-art endless runner through Berlin: Rudi the dog runs through ten zones, from Kreuzberg via Spreeufer, Tempelhofer Feld, Alex, Brandenburger Tor, Museumsinsel, East Side Gallery, Mauerpark and Potsdamer Platz to the Ku'damm, then starts over. With a shared Top 10 leaderboard, missions, outfits and power-ups. The game itself is in German.
 
-## Projektstruktur
+## Project structure
 
-| Pfad | Inhalt |
+| Path | Contents |
 |---|---|
-| `index.html` | Markup, Meta-/Open-Graph-Tags, lädt CSS und Scripts |
-| `css/style.css` | Gesamtes Styling (Mobile-first, Desktop ab `hover:hover` + `pointer:fine`; Touch-Geräte immer randlos im Vollbild) |
-| `js/core.js` | DOM-Referenzen, gemeinsamer Zustand, `store` (localStorage), Zeichen-Grundfunktionen |
-| `js/zones/helpers.js` | Gemeinsame Zeichenhelfer der Zonen (Skyline, Palais, Laternen, Bäume …) |
-| `js/zones/*.js` | Eine Datei pro Zone (`kreuzberg.js` … `kudamm.js`), jeweils `zXxx(port)` mit Ebenen und Animationen |
-| `js/scenery.js` | Zonenliste `ZN`, Ebenen-Aufbau und Cache, Parallax, Zonen-Dynamik, Himmel und Effekte |
-| `js/view.js` | WebGL-Nachbearbeitung mit 2D-Fallback, `layout()` |
-| `js/sprites/pixel.js` | Sprite-Pipeline (Vektor → Pixel-Art), Beleuchtung mit Normal-Maps |
-| `js/sprites/rudi.js` | Rudis Rig, Animation und Outfits |
-| `js/sprites/obstacles.js` | Hindernisse: Paletten, Sprites (`SPR`), Typen und Hitboxen (`OB`) |
-| `js/sprites/creatures.js` | Lebendig animierte Tiere und Passanten (`LV`) |
-| `js/audio.js` | Soundeffekte, Chiptune-Sequencer (Web Audio) und Haptik (`buzz`) |
-| `js/game/hud.js` | Missionen, Outfits, HUD und Leben |
-| `js/game/update.js` | Spielzustand, Kollisionen, Spawns, `update()` |
-| `js/game/world.js` | Straßenleben: Passanten, Hunde, Deko, Sprechblasen |
-| `js/game/draw.js` | Zeichnen: Hintergrund, Licht, Schatten, Items, `draw()` |
-| `js/game/flow.js` | Spielschleife, Leerlauf-Rendering, Start, Game Over, Pause |
-| `js/leaderboard.js` | Supabase-Bestenliste, Offline-Warteschlange, Namensabfrage |
-| `js/save.js` | Spielstand-Sicherung in Supabase unter einem privaten Code, Wiederherstellen per Code |
-| `js/ui.js` | Eingaben, Einstellungen, Mobile-Menü, Resize, Start, Service-Worker-Registrierung |
-| `sw.js` | Service Worker: offline spielbar, schnelle Wiederholungsbesuche |
-| `og-image.jpg`, `icon-*.png` | Vorschaubild für geteilte Links; App-Icons als Paar „Nacht“ (`icon-*.png`, Standard) und „Tag“ (`icon-light-*.png`), je mit Maskable-Variante für Android |
-| `manifest*.webmanifest` | Web-App-Manifest, `manifest-light` mit den Tag-Icons |
-| `fonts/` | Selbst gehostete Schriften (DM Sans, Press Start 2P, SIL OFL) |
-| `supabase/schema.sql` | Tabelle, Rechte und Funktionen der Bestenliste |
-| `tests/smoke.js` | End-to-End-Smoke-Test (Desktop, iPhone, offline; Supabase gemockt) |
-| `AUDIT.md` | Aktueller technischer Stand und offene Punkte |
+| `index.html` | Markup, meta/Open Graph tags, loads CSS and scripts |
+| `css/style.css` | All styling (mobile-first, desktop from `hover:hover` + `pointer:fine`; touch devices always borderless full screen) |
+| `js/core.js` | DOM references, shared state, `store` (localStorage), basic drawing functions |
+| `js/zones/helpers.js` | Drawing helpers shared by the zones (skyline, palaces, street lamps, trees …) |
+| `js/zones/*.js` | One file per zone (`kreuzberg.js` … `kudamm.js`), each `zXxx(port)` with layers and animations |
+| `js/scenery.js` | Zone list `ZN`, layer building and cache, parallax, zone dynamics, sky and effects |
+| `js/view.js` | WebGL post-processing with 2D fallback, `layout()` |
+| `js/sprites/pixel.js` | Sprite pipeline (vector → pixel art), lighting with normal maps |
+| `js/sprites/rudi.js` | Rudi's rig, animation and outfits |
+| `js/sprites/obstacles.js` | Obstacles: palettes, sprites (`SPR`), types and hitboxes (`OB`) |
+| `js/sprites/creatures.js` | Animated animals and passers-by (`LV`) |
+| `js/audio.js` | Sound effects, chiptune sequencer (Web Audio) and haptics (`buzz`) |
+| `js/game/hud.js` | Missions, outfits, HUD and lives |
+| `js/game/update.js` | Game state, collisions, spawns, `update()` |
+| `js/game/world.js` | Street life: passers-by, dogs, decoration, speech bubbles |
+| `js/game/draw.js` | Drawing: background, light, shadows, items, `draw()` |
+| `js/game/flow.js` | Game loop, idle rendering, start, game over, pause |
+| `js/leaderboard.js` | Supabase leaderboard, offline queue, name prompt |
+| `js/save.js` | Cloud save in Supabase under a private code, restore by code |
+| `js/ui.js` | Input, settings, mobile menu, resize, start, service worker registration |
+| `sw.js` | Service worker: playable offline, fast repeat visits |
+| `og-image.jpg`, `icon-*.png` | Preview image for shared links; app icons as a "night" pair (`icon-*.png`, default) and a "day" pair (`icon-light-*.png`), each with a maskable variant for Android |
+| `manifest*.webmanifest` | Web app manifest, `manifest-light` with the day icons |
+| `fonts/` | Self-hosted fonts (DM Sans, Press Start 2P, SIL OFL) |
+| `supabase/schema.sql` | Leaderboard table, permissions and functions |
+| `tests/smoke.js` | End-to-end smoke test (desktop, iPhone, offline; Supabase mocked) |
+| `AUDIT.md` | Current technical state and open items |
 
-Die Scripts sind klassische Scripts ohne Build-Schritt. Sie werden mit `defer` in fester Reihenfolge geladen und teilen sich einen globalen Scope. Neue Top-Level-Namen müssen daher eindeutig sein, und die Reihenfolge in `index.html` muss erhalten bleiben: Top-Level-Code darf nur Namen aus früher geladenen Dateien verwenden (in Funktionen ist alles erlaubt). Eine neue Zone heißt: Datei in `js/zones/`, Script-Tag vor `scenery.js`, Eintrag in `ZN`. Kurznamen der Engine (`x`, `t`, `W`, `H`, `G` …) sind oben in `js/core.js` erklärt.
+The scripts are classic scripts with no build step. They are loaded with `defer` in a fixed order and share one global scope. New top-level names must therefore be unique, and the order in `index.html` must be kept: top-level code may only use names from files loaded earlier (inside functions anything goes). A new zone means: a file in `js/zones/`, a script tag before `scenery.js`, an entry in `ZN`. The engine's short names (`x`, `t`, `W`, `H`, `G` …) are explained at the top of `js/core.js`.
 
-## Lokal starten
+## Run locally
 
-Die Seite braucht einen einfachen Webserver, weil `file://` die Bestenliste blockiert:
+The page needs a simple web server, because `file://` blocks the leaderboard:
 
 ```bash
-python3 -m http.server 8000   # oder: npx serve .
+python3 -m http.server 8000   # or: npx serve .
 # → http://localhost:8000
 ```
 
-## Prüfen
+## Checks
 
 ```bash
 npm install --no-save playwright prettier@3
 npx playwright install chromium
-npx prettier --check "js/**/*.js" sw.js "css/*.css" index.html   # Formatierung
-node tests/smoke.js        # Spiel durchspielen: Desktop, iPhone, offline
+npx prettier --check "js/**/*.js" sw.js "css/*.css" index.html   # formatting
+node tests/smoke.js        # play through the game: desktop, iPhone, offline
 ```
 
-Beide Prüfungen laufen automatisch als GitHub-Action (`.github/workflows/checks.yml`) bei jedem Pull Request und Push auf `main`.
+Both checks run automatically as a GitHub Action (`.github/workflows/checks.yml`) on every pull request and push to `main`.
 
 ## Deployment
 
-GitHub Pages veröffentlicht den Branch `main` (Root-Verzeichnis). Änderungen laufen über Pull Requests, nach dem Merge ist die neue Version nach ca. 1 Minute live. Browser cachen die Dateien bis zu 10 Minuten.
+GitHub Pages publishes the `main` branch (root directory). Changes go through pull requests; after the merge the new version is live in about a minute. Browsers cache the files for up to 10 minutes.
 
-**App-Icons hell/dunkel:** Home-Bildschirme übernehmen das Icon einmalig beim Hinzufügen. `js/ui.js` setzt `apple-touch-icon` und Manifest passend zum aktuellen Hell-/Dunkelmodus, im Browser-Tab wechselt das Favicon automatisch mit.
+**Light/dark app icons:** Home screens take the icon once, when the app is added. `js/ui.js` sets `apple-touch-icon` and the manifest to match the current light/dark mode; in the browser tab the favicon switches automatically.
 
-**Service Worker:** Das Spiel kommt beim Wiederbesuch sofort aus dem Cache und wird im Hintergrund aktualisiert (stale-while-revalidate). Ein neues Release sehen wiederkehrende Spieler deshalb ab dem zweiten Aufruf nach dem Deployment. Es muss keine Version hochgezählt werden; neue Dateien aus `index.html` werden automatisch mitgecacht. Der SW ist nur unter `https` aktiv, nicht auf dem lokalen Dev-Server. `CACHE` in `sw.js` nur erhöhen, wenn man alles Gecachte verwerfen will.
+**Service worker:** On repeat visits the game loads instantly from the cache and updates in the background (stale-while-revalidate). Returning players therefore see a new release from their second visit after the deployment. No version needs to be bumped for this; new files referenced in `index.html` are cached automatically. The service worker only runs over `https`, not on the local dev server. Only raise `CACHE` in `sw.js` to throw away everything cached.
 
-## Versionierung
+## Versioning
 
-Rudi Runs folgt [Semantic Versioning](https://semver.org/lang/de/). Die Version steht in `js/core.js` (`VERSION`) und wird im Menü unter „Datenschutz“ angezeigt. So sieht man auch, ob ein Gerät noch eine ältere Version aus dem Cache zeigt.
+Rudi Runs follows [Semantic Versioning](https://semver.org/). The version lives in `js/core.js` (`VERSION`) and is shown in the menu under "Datenschutz" (privacy). This also shows whether a device is still running an older cached version.
 
-Für ein Release:
+To release:
 
-1. `VERSION` in `js/core.js` erhöhen: Patch für Fehlerbehebungen, Minor für neue Inhalte und Features, Major für grundlegende Umbauten.
-2. In `CHANGELOG.md` einen Abschnitt `## [x.y.z] – JJJJ-MM-TT` oben ergänzen.
-3. Mergen. Der Workflow `release.yml` legt dann das GitHub-Release `vx.y.z` mit dem Changelog-Abschnitt als Text an.
+1. Raise `VERSION` in `js/core.js`: patch for bug fixes, minor for new content and features, major for fundamental rework.
+2. Add a section `## [x.y.z] – YYYY-MM-DD` at the top of `CHANGELOG.md`.
+3. Merge. The `release.yml` workflow then creates the GitHub release `vx.y.z` with the changelog section as its notes.
 
-Die automatischen Prüfungen schlagen fehl, wenn `VERSION` und der oberste Changelog-Eintrag nicht übereinstimmen.
+The automated checks fail if `VERSION` and the top changelog entry don't match.
 
-## Bestenliste (Supabase)
+## Leaderboard (Supabase)
 
-- **Wettkampf:** Jeder Lauf, der beim Einsenden in die Top 10 kommt, wird ein eigener Eintrag und bleibt stehen. Ein Spieler kann mehrere Plätze belegen; ein Eintrag behält den Namen, unter dem er erzielt wurde.
-- **Schema:** `supabase/schema.sql` einmal im SQL-Editor eines Supabase-Projekts ausführen.
-- **Verbindung:** URL und Publishable Key stehen in `js/leaderboard.js`. Der Key ist öffentlich gedacht, die Datenbank erlaubt nur Lesen und die RPCs (`rudi_run`, dazu `rudi_submit` und `rudi_best` für ältere App-Versionen).
-- **Spielstand-Code:** Leckerlis, Rekorde, Outfit, Missionen und Name werden nach jeder Runde unter einem zufälligen Code (`RUDI-XXXX-XXXX`) gesichert (`rudi_save`). Gespeichert wird nur ein SHA-256-Hash des Codes; `rudi_load` gibt den Stand samt Spieler-ID nur gegen den Code heraus.
-- **Einträge entfernen:** im Supabase-SQL-Editor, z. B. `delete from rudi_runs where nick = '…';`
+- **Competition:** Every run that makes the Top 10 when submitted becomes its own entry and stays. One player can hold several places; an entry keeps the name it was set under.
+- **Schema:** Run `supabase/schema.sql` once in the SQL editor of a Supabase project.
+- **Connection:** URL and publishable key are in `js/leaderboard.js`. The key is meant to be public; the database only allows reads and the RPCs (`rudi_run`, plus `rudi_submit` and `rudi_best` for older app versions).
+- **Save code:** Treats, records, outfit, missions and name are backed up after every round under a random code (`RUDI-XXXX-XXXX`) (`rudi_save`). Only a SHA-256 hash of the code is stored; `rudi_load` returns the progress and player ID only in exchange for the code.
+- **Removing entries:** in the Supabase SQL editor, e.g. `delete from rudi_runs where nick = '…';`
 
-## Datenschutz
+## Privacy
 
-Keine Cookies, kein Tracking, keine Drittanbieter-Requests außer Supabase. Einstellungen bleiben im Browser. An Supabase (EU) gehen für die Bestenliste Spielername, Punkte, Zone und eine zufällige, nicht öffentliche Spieler-ID, dazu die Sicherung des Spielstands (Leckerlis, Rekorde, Outfit, Missionen, Name), abrufbar nur mit dem Spielstand-Code. Den Hinweis für Spieler findest du im Spiel unter „Datenschutz“.
+No cookies, no tracking, no third-party requests except Supabase. Settings stay in the browser. For the leaderboard, player name, score, zone and a random, non-public player ID go to Supabase (EU), along with the cloud save (treats, records, outfit, missions, name), which can only be retrieved with the save code. The notice for players is in the game under "Datenschutz" (privacy).
 
-## Lizenz
+## License
 
-Code: MIT (siehe `LICENSE`). Schriften: SIL Open Font License 1.1 (siehe `fonts/OFL.txt`).
+Code: MIT (see `LICENSE`). Fonts: SIL Open Font License 1.1 (see `fonts/OFL.txt`).
