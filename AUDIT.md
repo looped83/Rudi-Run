@@ -11,9 +11,8 @@ der Git-Historie dieser Datei.
 - **Sparsam:** Die nächste Zone wird ab der Hälfte der aktuellen in kleinen Schritten im Leerlauf
   erzeugt (kein Ruckler beim Zonenwechsel), Rendering nur bei sichtbarem Spielfeld (Runde pausiert
   auch beim Wegscrollen), Bestenliste lädt im Menü nur nach, wenn sie älter als 30 s ist, Musik und
-  Audio-Kontext ruhen bei Stille und Pause, 60 Hz (echte Begrenzung) oder volle Bildrate wählbar. Start-, Pause- und Game-over-Bildschirm ruhen nach einer Minute
-  ohne Eingabe (Demo-Lauf, Hintergrund und Rudi zeichnen nicht weiter).
-  Pro Frame keine neuen Listen für Partikel, Hindernisse und Items; das HUD ändert das DOM nur bei
+  Audio-Kontext ruhen bei Stille und Pause, 60 Hz (echte Begrenzung) oder volle Bildrate wählbar.
+  Start-, Pause- und Game-over-Bildschirm ruhen nach einer Minute ohne Eingabe. Pro Frame keine neuen Listen für Partikel, Hindernisse und Items; das HUD ändert das DOM nur bei
   neuen Werten.
 - **Start:** spielbereit nach ca. 1,2 s auf einem simulierten Mittelklasse-Handy (4× gedrosselte
   CPU, ohne Netz, vorher ca. 1,6–1,8 s). Körnung und Schnee der Zonen entstehen direkt in den
@@ -30,11 +29,9 @@ der Git-Historie dieser Datei.
   laden“, sobald eine neue `VERSION` bereitsteht.
 - **Netz:** Supabase-Aufrufe laufen über einen Helfer mit 10-s-Timeout; eine hängende Verbindung
   blockiert Bestenliste und Sicherung nicht mehr.
-- **Sicherheit:** Bestenliste mit RLS, Schreiben nur über `rudi_run` (Eingaben geprüft, nur Top-10-Läufe,
-  3-Sekunden-Bremse, Plausibilitätsgrenze, Zeitprüfung gegen den per `rudi_start` gemeldeten
-  Rundenstart), Spieler-ID nicht öffentlich lesbar, Selbstlöschung über `rudi_forget`,
-  Spielstand-Sicherung nur über `rudi_save`/`rudi_load` (Code nur als Hash gespeichert), Namen nur per
-  `textContent`.
+- **Sicherheit:** Datenbank mit Row Level Security, Schreiben nur über geprüfte Funktionen,
+  Spieler-ID nicht öffentlich lesbar, Spielstand nur mit dem eigenen Code abrufbar, Selbstlöschung
+  im Spiel, Namen nur per `textContent`.
 - **Qualität:** Prettier-Check und Smoke-Test (Desktop, iPhone, Android quer, Offline) in jeder
   Pull Request, Releases automatisch aus `VERSION` und CHANGELOG.
 
@@ -42,6 +39,5 @@ der Git-Historie dieser Datei.
 
 | Bereich | Punkt | Einschätzung |
 |---|---|---|
-| Sicherheit | `rudi_run` prüft Zone, Leckerlis und Punkte gegen die Zeit seit `rudi_start` (höchstens eine Stunde angerechnet). Eine Fälschung braucht damit so lange wie ein echter Lauf; wer die Formel kennt und wartet, kann innerhalb der Grenzen weiter fälschen. | Vollständiger Schutz ist bei einem Spiel, das im Browser rechnet, nicht möglich. Einträge bei Bedarf im Supabase-Dashboard löschen, ebenso problematische Namen (kein Wortfilter). |
-| Performance | Größter Posten je Frame ist die WebGL-Nachbearbeitung (15 Durchgänge, Canvas-Upload pro Frame); Spiellogik ca. 0,15 ms. Messung vom 06.12.2026 im Browser ohne GPU, daher nur relativ aussagekräftig. | Nur mit Profiling auf echten Geräten sinnvoll anzugehen, z. B. Durchgänge zusammenlegen oder bei schwacher GPU reduzieren. |
-| Performance | Die Sprite-Pipeline (Pixeln und Licht pro Frame auf der CPU) ist der größte Posten je Frame. | Weiter nur mit Umbau auf WebGL-Shader oder vorberechnete Animationsphasen deutlich schneller. Kein akuter Handlungsbedarf. |
+| Bestenliste | Ein Spiel, das im Browser rechnet, lässt sich nie vollständig gegen gefälschte Einträge schützen. | Einträge und unpassende Namen bei Bedarf im Supabase-Dashboard löschen. |
+| Performance | Die meiste Zeit je Frame kosten die WebGL-Nachbearbeitung und die Sprite-Pipeline (Pixeln und Licht auf der CPU); die Spiellogik braucht ca. 0,15 ms. | Kein akuter Handlungsbedarf. Weitere Schritte nur nach Profiling auf echten Geräten, z. B. Durchgänge zusammenlegen oder Animationsphasen vorberechnen. |
