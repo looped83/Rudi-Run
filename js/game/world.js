@@ -1,5 +1,5 @@
 /*
- * Rudi Runs – street life: walkers and dogs, charm meter, decorations and speech bubbles.
+ * Rudi Runs – street life: walkers and dogs, charm meter and decorations.
  */
 const WPAL = [
   '#5a2a3a',
@@ -145,15 +145,6 @@ function drawWalkers(off) {
       );
     }
     litDraw(w.cv, sx, G - 3, 1);
-    const sl = (t + w.ph * 3) % 9;
-    if (sl < 2.4 && hsh((((t + w.ph * 3) / 9) | 0) * 13 + ((w.ph * 100) | 0)) % 3 === 0) {
-      bubble(
-        sx,
-        G - 30,
-        SAY[hsh((((t + w.ph * 3) / 9) | 0) + ((w.ph * 77) | 0)) % SAY.length],
-        Math.min(1, sl * 4, (2.4 - sl) * 4),
-      );
-    }
   }
 }
 let friendT = 0;
@@ -303,32 +294,3 @@ function drawGPig() {
     }
   }
 }
-function bubble(cx, by, txt, alpha, dark) {
-  const tw = txtW(txt, 0.5),
-    w = tw + 3,
-    h = 4.5,
-    x0 = hp(Math.max(1, Math.min(W - w - 1, cx - w / 2)));
-  x.globalAlpha = alpha;
-  x.fillStyle = dark ? '#14163a' : '#f6f4ee';
-  x.fillRect(x0, by - h, w, h);
-  x.fillRect(x0 + 0.5, by - h - 0.5, w - 1, 0.5);
-  x.fillRect(x0 + 0.5, by, w - 1, 0.5);
-  x.fillRect(hp(cx) - 0.5, by + 0.5, 1.5, 0.5);
-  x.fillRect(hp(cx), by + 1, 0.5, 0.5);
-  pxText(x, txt, x0 + 1.5, by - h + 1, dark ? '#ffd27a' : '#14163a', 0.5);
-  x.globalAlpha = 1;
-}
-const SAY = [
-  'NA, WAT RENNSTE?',
-  'ICKE?',
-  'IS JA JUT!',
-  'WA?',
-  'SÜSSER HUND!',
-  'KIEK MA!',
-  'JOTT, SCHNEE!',
-  'ALLET JUT?',
-  'HOPP, RUDI!',
-  'DIT IS RUDI!',
-  'NA DU?',
-  'SCHNIEKE!',
-];
