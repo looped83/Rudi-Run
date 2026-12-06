@@ -7,6 +7,25 @@
 const SB = 'https://jdjnncjrrreseqxyvyrp.supabase.co/rest/v1/',
   SBK = 'sb_publishable_q9kQ-4MEhCpaHnJZtimiZw_NQ8ZVIKu',
   SBH = { apikey: SBK, 'Content-Type': 'application/json' };
+// one call to Supabase: a GET of `path`, or a POST of `body` as JSON. Gives up after 10 s, so a
+// hanging request never blocks later ones; throws with the database's reason (e.g. "too_fast")
+async function sbFetch(path, body) {
+  const ac = new AbortController(),
+    tm = setTimeout(() => ac.abort(), 10000);
+  try {
+    const r = await fetch(SB + path, {
+      headers: SBH,
+      signal: ac.signal,
+      ...(body === undefined
+        ? { cache: 'no-store' }
+        : { method: 'POST', body: JSON.stringify(body) }),
+    });
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).message || String(r.status));
+    return await r.json();
+  } finally {
+    clearTimeout(tm);
+  }
+}
 let lbBusy = false,
   lbRows = null,
   // when the list was last loaded, and the run of the round that just ended
@@ -64,15 +83,9 @@ function lbRender(rows) {
 }
 async function lbLoad() {
   try {
-    const ac = new AbortController(),
-      t = setTimeout(() => ac.abort(), 10000);
-    const r = await fetch(
-      SB + 'rudi_runs?select=id,nick,score,zone&order=score.desc,created_at.asc&limit=10',
-      { headers: SBH, signal: ac.signal, cache: 'no-store' },
+    lbRows = await sbFetch(
+      'rudi_runs?select=id,nick,score,zone&order=score.desc,created_at.asc&limit=10',
     );
-    clearTimeout(t);
-    if (!r.ok) throw 0;
-    lbRows = await r.json();
     lbAt = Date.now();
     lbRender(lbRows);
     lbS.textContent = '';
@@ -80,26 +93,23 @@ async function lbLoad() {
     lbS.textContent = 'gerade nicht erreichbar';
   }
 }
+// reloads the list only when it is older than `age` ms (menu, return to the app)
+function lbFresh(age) {
+  if (Date.now() - lbAt > age) lbLoad();
+}
 // would this score make the Top 10? (unknown list: let the database decide)
 const lbFits = (sc) =>
   sc > 0 && (!lbRows || lbRows.length < 10 || sc > (Number(lbRows[9].score) | 0));
-async function lbCall(p) {
-  const r = await fetch(SB + 'rpc/rudi_run', {
-    method: 'POST',
-    headers: SBH,
-    body: JSON.stringify({
-      p_player: PID,
-      p_nick: nick,
-      p_score: p.sc,
-      p_zone: p.zone,
-      p_treats: p.treats,
-      p_run: p.run,
-    }),
+// the database names the reason of a refusal (e.g. "implausible"), see supabase/schema.sql
+const lbCall = (p) =>
+  sbFetch('rpc/rudi_run', {
+    p_player: PID,
+    p_nick: nick,
+    p_score: p.sc,
+    p_zone: p.zone,
+    p_treats: p.treats,
+    p_run: p.run,
   });
-  // the database names the reason (e.g. "implausible"), see supabase/schema.sql
-  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).message || String(r.status));
-  return r.json();
-}
 /* runs not sent yet (no name, offline) wait in rudiLbPend, best first, at most 5 */
 function lbPend() {
   const p = store.get('rudiLbPend', null);
@@ -214,5 +224,5 @@ lbLoad();
 lbRetry();
 // back in the foreground: reload the list only when it is older than a minute
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && Date.now() - lbAt > 60000) lbLoad();
+  if (!document.hidden) lbFresh(60000);
 });

@@ -3,7 +3,11 @@
  * spring-driven; wraps the matching OB entries with their animation.
  */
 /* ---------- live-animated creatures (continuous, spring-driven) ---------- */
-function live(o, w, h, ax, ay, pal, fn, opt) {
+// options of the live creatures (constants, so no new object per frame): all have the halo
+const LIVE = { halo: 1 },
+  LIVE_TAUBE = { halo: 1, ol: [30, 30, 40] },
+  LIVE_KRAHE = { halo: 1, ol: [60, 58, 86] };
+function live(o, w, h, ax, ay, pal, fn, opt = LIVE) {
   if (!o.cv) {
     const c = document.createElement('canvas');
     c.width = w * 2;
@@ -14,7 +18,7 @@ function live(o, w, h, ax, ay, pal, fn, opt) {
     c.ay = ay;
     o.cv = c;
   }
-  pixLive(o.cv, fn, pal, Object.assign({ halo: 1 }, opt || {}));
+  pixLive(o.cv, fn, pal, opt);
   return o.cv;
 }
 function spring(o, k, target, stiff, damp, dt) {
@@ -69,7 +73,7 @@ const LV = {
           V.ln(g, [3.4, -13.6, 3.6, -12.6], 0.5, '#d88a8a');
           V.ln(g, [5, -13.6, 5.2, -12.6], 0.5, '#d88a8a');
         },
-        { ol: [30, 30, 40] },
+        LIVE_TAUBE,
       ),
       X,
       Y,
@@ -108,7 +112,7 @@ const LV = {
             );
           g.restore();
         },
-        { ol: [60, 58, 86] },
+        LIVE_KRAHE,
       ),
       X,
       Y,

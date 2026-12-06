@@ -7,7 +7,7 @@ function drawBG(z, off) {
   tile(Z.far, off * 0.12, 0);
   tileB(Z.farB, off * 0.12);
   if (Z.mf) {
-    di(fogL, 0, 0);
+    diBand(fogL);
     tile(Z.mf, off * 0.22, 0);
   }
   if (((t * 1.5) | 0) % 2) {
@@ -16,17 +16,17 @@ function drawBG(z, off) {
       for (const [px, py] of Z.blinks) rect((b + px) | 0, py | 0, 1, 2, '#ff4a3a');
   }
   Z.dFar && Z.dFar(off);
-  di(fog, 0, 0);
+  diBand(fog);
   tile(Z.mid, off * 0.35, 0);
   drawLife(Z, off);
   tileB(Z.midB, off * 0.35);
   x.globalAlpha = 0.45;
-  di(fog, 0, 0);
+  diBand(fog);
   x.globalAlpha = 1;
   tile(Z.near, off * 0.6, 0);
   tileB(Z.nearB, off * 0.6);
   Z.dNear && Z.dNear(off);
-  di(lane, 0, 0);
+  diBand(lane);
   drawGround(Z, off);
   if (Z.lamps.length) {
     x.globalCompositeOperation = 'lighter';

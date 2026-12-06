@@ -3,11 +3,17 @@
  * screens, start, game over, pause and input.
  */
 /* ---------- flow ---------- */
+// the game counts as visible while at least half of it is in view; scrolled further away (the
+// menu below it on desktop), a round pauses instead of running on unseen
 let scrVis = true;
 if (window.IntersectionObserver)
-  new IntersectionObserver((e) => {
-    scrVis = e[0].isIntersecting;
-  }).observe(scr);
+  new IntersectionObserver(
+    (e) => {
+      scrVis = e[0].intersectionRatio >= 0.5;
+      if (!scrVis) pause();
+    },
+    { threshold: 0.5 },
+  ).observe(scr);
 /* attract mode: behind the start screen Rudi runs through Kreuzberg by himself. Runs at ~30 fps,
    only while the start screen is visible, never in the calm picture; silent, no missions. */
 let draf = 0,

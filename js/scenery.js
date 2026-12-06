@@ -957,6 +957,9 @@ function build() {
     g.fillStyle = lg;
     g.fillRect(0, G - 52, W, 52);
   });
+  // these three are transparent above their gradient and below the street: drawn as bands
+  lane.y0 = Math.max(0, G - 52);
+  lane.y1 = G;
   fogL = layer(W, H, (g) => {
     const fg = g.createLinearGradient(0, G - G * 0.5, 0, G);
     fg.addColorStop(0, 'rgba(150,90,150,0)');
@@ -964,6 +967,8 @@ function build() {
     g.fillStyle = fg;
     g.fillRect(0, 0, W, G);
   });
+  fogL.y0 = G * 0.5;
+  fogL.y1 = G;
   fog = layer(W, H, (g) => {
     const fg = g.createLinearGradient(0, G - G * 0.45, 0, G);
     fg.addColorStop(0, 'rgba(150,90,150,0)');
@@ -971,6 +976,8 @@ function build() {
     g.fillStyle = fg;
     g.fillRect(0, 0, W, G);
   });
+  fog.y0 = G * 0.55;
+  fog.y1 = G;
   shadow = layer(32, 8, (g) => {
     const rg = g.createRadialGradient(16, 4, 0, 16, 4, 16);
     rg.addColorStop(0, 'rgba(6,6,20,.55)');

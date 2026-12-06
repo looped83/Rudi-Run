@@ -3,6 +3,24 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.8.7] – 2026-12-06
+
+### Fixed
+
+- Desktop: a round pauses when the game is scrolled out of view (down to the menu), instead of running on unseen until Rudi crashes
+- Landing now shakes some of the snow off Rudi's back, as intended; the check for it could never fire
+- Leaderboard and cloud save give up after 10 seconds on a hanging connection, instead of waiting forever with "lädt …" (loading)
+- Pigeon and crow get the grey and blue-grey outline meant for them; the live sprite ignored it and drew Rudi's brown one
+- Sprite colours: the colour cache is kept per palette; before, creatures of the same size shared one and could pick up colours from each other's palette
+
+### Changed
+
+- Lighter post-processing: the moon rays are computed at a quarter of the resolution, fog and frost noise only where they show, and no buffers are created per frame. In tests about 40 % less post-processing time per frame
+- Fog and the lane layer are only drawn in the rows where they are visible
+- Faster start (about 0.4 s on a slow phone): the world is set up once and the first picture drawn once, no extra redraws
+- The menu reloads the Top 10 only if the list is older than 30 seconds
+- Leaner code: the live and the pre-rendered sprites share one pixel routine, dead code removed
+
 ## [1.8.6] – 2026-12-06
 
 ### Removed

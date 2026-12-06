@@ -446,6 +446,7 @@ function animRudi(dt, st) {
     P_.zoom > 0 ? 1 : st === 'run' ? 0.55 + 0.45 * Math.sin(Math.PI * 2 * RA.ph) : 0,
   );
 }
+// Rudi's live sprite (pixLive, js/sprites/pixel.js), shared by every pose
 const RB = document.createElement('canvas');
 RB.width = 72;
 RB.height = 64;
@@ -453,135 +454,6 @@ RB.lw = 36;
 RB.lh = 32;
 RB.ax = 5;
 RB.ay = 28;
-const PXB = {};
-function pixLive(c, fn, pal, opt) {
-  c._v = (c._v || 0) + 1;
-  // read back every frame: such small canvases are faster on the CPU (no GPU readback)
-  const g = c.getContext('2d', { willReadFrequently: true }),
-    W2 = c.width,
-    H2 = c.height;
-  g.setTransform(2, 0, 0, 2, 0, 0);
-  g.clearRect(0, 0, c.lw, c.lh);
-  g.translate(c.ax, c.ay);
-  fn(g);
-  g.setTransform(1, 0, 0, 1, 0, 0);
-  const id = g.getImageData(0, 0, W2, H2),
-    d = id.data,
-    n = W2 * H2,
-    key = W2 + 'x' + H2;
-  let B = PXB[key];
-  if (!B)
-    B = PXB[key] = {
-      op: new Uint8Array(n),
-      ix: new Uint8Array(n),
-      out: new ImageData(W2, H2),
-      lut: new Map(),
-    };
-  const op = B.op,
-    ix = B.ix,
-    od = B.out.data,
-    lut = B.lut,
-    P = pal.P || (pal.P = pal.map(rgbOf));
-  for (let i = 0; i < n; i++) {
-    if (d[i * 4 + 3] < 120) {
-      op[i] = 0;
-      continue;
-    }
-    op[i] = 1;
-    const r = d[i * 4],
-      gg = d[i * 4 + 1],
-      b = d[i * 4 + 2],
-      kk = (r << 16) | (gg << 8) | b;
-    let bi = lut.get(kk);
-    if (bi === undefined) {
-      let bd = 1e9;
-      bi = 0;
-      for (let q = 0; q < P.length; q++) {
-        const p = P[q],
-          dd = (p[0] - r) * (p[0] - r) + (p[1] - gg) * (p[1] - gg) + (p[2] - b) * (p[2] - b);
-        if (dd < bd) {
-          bd = dd;
-          bi = q;
-        }
-      }
-      if (lut.size < 4096) lut.set(kk, bi);
-    }
-    ix[i] = bi;
-  }
-  const flat = opt.flat || [];
-  od.fill(0);
-  for (let y = 0; y < H2; y++)
-    for (let x0 = 0; x0 < W2; x0++) {
-      const i = y * W2 + x0,
-        o = i * 4;
-      if (op[i]) {
-        let [r, gg, b] = P[ix[i]],
-          f = 0;
-        if (!flat.includes(ix[i])) {
-          if (y === 0 || !op[i - W2]) f = 0.3;
-          else if (y > 1 && !op[i - 2 * W2] && ix[i - W2] === ix[i]) f = 0.12;
-          else if (y === H2 - 1 || !op[i + W2]) f = -0.32;
-          else if (x0 === W2 - 1 || !op[i + 1]) f = -0.16;
-          else if (x0 > 0 && !op[i - 1]) f = 0.08;
-        }
-        if (f > 0) {
-          r += (255 - r) * f;
-          gg += (255 - gg) * f;
-          b += (255 - b) * f;
-        } else if (f < 0) {
-          r *= 1 + f;
-          gg *= 1 + f;
-          b *= 1 + f;
-        }
-        od[o] = r;
-        od[o + 1] = gg;
-        od[o + 2] = b;
-        od[o + 3] = 255;
-      } else if (
-        (x0 > 0 && op[i - 1]) ||
-        (x0 < W2 - 1 && op[i + 1]) ||
-        (y > 0 && op[i - W2]) ||
-        (y < H2 - 1 && op[i + W2])
-      ) {
-        od[o] = 36;
-        od[o + 1] = 21;
-        od[o + 2] = 16;
-        od[o + 3] = 255;
-      } else if (
-        (x0 > 0 && y > 0 && op[i - W2 - 1]) ||
-        (x0 < W2 - 1 && y < H2 - 1 && op[i + W2 + 1]) ||
-        (x0 > 0 && y < H2 - 1 && op[i + W2 - 1]) ||
-        (x0 < W2 - 1 && y > 0 && op[i - W2 + 1])
-      ) {
-        od[o] = 36;
-        od[o + 1] = 21;
-        od[o + 2] = 16;
-        od[o + 3] = 110;
-      }
-    }
-  if (opt.halo) {
-    const al = B.al || (B.al = new Uint8Array(n));
-    for (let i = 0; i < n; i++) al[i] = od[i * 4 + 3];
-    for (let y = 0; y < H2; y++)
-      for (let x0 = 0; x0 < W2; x0++) {
-        const i = y * W2 + x0;
-        if (al[i]) continue;
-        if (
-          (x0 > 0 && al[i - 1]) ||
-          (x0 < W2 - 1 && al[i + 1]) ||
-          (y > 0 && al[i - W2]) ||
-          (y < H2 - 1 && al[i + W2])
-        ) {
-          const o = i * 4;
-          od[o] = 255;
-          od[o + 1] = 244;
-          od[o + 2] = 214;
-          od[o + 3] = 195;
-        }
-      }
-  }
-  g.putImageData(B.out, 0, 0);
-}
 // outfits: pixel rects in head space (x to the nose, y down), anchors follow the head tilt `ha`
 // so hats stay seated when Rudi looks up; k = collar band [x0, y0, x1, y1] and bow spot [tx, ty]
 // as offsets from the head centre
