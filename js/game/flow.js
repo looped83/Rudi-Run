@@ -252,15 +252,15 @@ function finish() {
     : ['Rudi ist gestolpert!', 'Autsch, Rudi!', "Platt wie 'ne Stulle!", "Rudi braucht 'ne Pause."][
         (rnd() * 4) | 0
       ];
+  // the result in big type (a record glows), the rest of the round in one line below
+  $('ovGS').textContent = fmt(score);
+  $('ovGT').textContent = fmt(R.treats);
+  $('ovG').classList.toggle('rec', rec);
   ovP.textContent =
-    fmt(score) +
-    ' Punkte · ' +
-    fmt(R.treats) +
-    ' Leckerlis' +
-    (socks ? ' · ' + socks + ' Socke' + (socks > 1 ? 'n' : '') + ' geklaut' : '') +
-    ' · bis ' +
+    'bis ' +
     ZN[zIdx % NZ].n +
-    (mReward ? ' · +' + mReward + ' Missionsbonus' : '');
+    (socks ? ' · ' + socks + '\u00a0Socke' + (socks > 1 ? 'n' : '') + '\u00a0geklaut' : '') +
+    (mReward ? ' · +' + mReward + '\u00a0Missionsbonus' : '');
   renderMis();
   rollMissions();
   mDone = {};

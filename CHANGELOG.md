@@ -10,6 +10,7 @@ All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://
 - Phones and tablets: record, treats and the progress to the next outfit leave the start and game-over screens, which leaves room for the missions and the button. They now sit in the menu: the record above the Top 10, the treats in the head of "Rudis Outfits"
 - Menu: the Top 10 opens with the player's own record ("Dein Rekord") and its place, the place it would reach, or how far it is to place 10 ("noch 1.179 bis Platz 10")
 - Menu, "Rudis Outfits": the account with a treat in the pixel font; above the outfits Rudi in the next outfit with the treats still missing and the bar; on phones the row of outfits opens at the last one unlocked, the next one beside it
+- Game over: the round's points and treats in big pixel type side by side under the title, the points in gold and glowing at a new record; the line below keeps zone, socks and mission bonus in smaller, quieter type, and Rudi is a little smaller so everything fits, also on the iPhone SE ("Nochmal laufen" and "Teilen" stay in one row)
 
 ### Added
 

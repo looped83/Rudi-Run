@@ -1423,6 +1423,13 @@ button.fc:disabled {
   .ov .mh {
     margin-top: 6px;
   }
+  /* .screen twice: beats the general game-over rules further down */
+  .screen.screen[data-st='over'] .ov {
+    gap: 8px;
+  }
+  .screen.screen[data-st='over'] #hero {
+    width: 56px;
+  }
 }
 /* phones in landscape: compact overlay so title, missions and HUD never overlap */
 @media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
@@ -1711,6 +1718,86 @@ button.fc:disabled {
 }
 .ov #shr:active {
   box-shadow: 0 1px 0 #a5520f;
+}
+/* narrow phones (iPhone SE): "Nochmal laufen" and "Teilen" stay in one row */
+@media (max-width: 359px) {
+  .ov .acts {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+  .ov .cta {
+    padding: 14px 12px;
+    font-size: 12px;
+  }
+  .ov #shr {
+    padding: 0 10px;
+  }
+}
+/* game over: points and treats of the round in big type, side by side; a record glows */
+.ov .res {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: clamp(20px, 6vw, 40px);
+}
+/* the result takes the room: Rudi a little smaller than in the pause, the line below it quieter */
+.screen[data-st='over'] .ov {
+  gap: 10px;
+}
+.screen[data-st='over'] #hero {
+  width: clamp(72px, 18vw, 88px);
+}
+.screen[data-st='over'] #ovP {
+  max-width: 60ch;
+  font-size: 14px;
+  color: var(--mut);
+}
+.screen:not([data-st='over']) .res {
+  display: none;
+}
+.res > span {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+.res b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font:
+    400 clamp(24px, 7vw, 36px)/1 'Press Start 2P',
+    monospace;
+  color: var(--win);
+  text-shadow:
+    0 3px 0 #7a3a10,
+    0 0 6px var(--panel);
+}
+.res span + span b {
+  font-size: clamp(18px, 5vw, 26px);
+  color: var(--ink);
+}
+.res i {
+  font-style: normal;
+}
+.res canvas {
+  position: static;
+  width: 1.3em;
+  height: 1.3em;
+  image-rendering: pixelated;
+}
+.res small {
+  font:
+    400 8px/1 'Press Start 2P',
+    monospace;
+  letter-spacing: 0.1em;
+  color: var(--mut2);
+  text-transform: uppercase;
+  text-shadow: var(--sh);
+}
+.res.rec span:first-child b {
+  text-shadow:
+    0 3px 0 #7a3a10,
+    0 0 18px rgba(255, 210, 122, 0.7);
 }
 /* below the result: how far it is from the Top 10 */
 .ov #ovR {

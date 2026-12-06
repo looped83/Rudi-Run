@@ -119,23 +119,28 @@ function fitsShown() {
   const el = $('fits');
   el.scrollLeft = el.children[fitSeen - 1].offsetLeft - el.firstChild.offsetLeft;
 }
+// a treat on a 44 × 44 canvas
+function treatIcon(c) {
+  const g = c.getContext('2d'),
+    m = x,
+    ot = t;
+  g.imageSmoothingEnabled = false;
+  g.setTransform(4, 0, 0, 4, 0, 12);
+  x = g;
+  t = 0;
+  misItem('treat');
+  x = m;
+  t = ot;
+}
 const FLOCK =
   '<svg viewBox="0 0 7 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h3v1h1v2H5V1H2v2H1V1h1zM0 3h7v5H0z"/><path fill="#23265c" d="M3 5h1v2H3z"/></svg>';
 function renderFits() {
   if (!eggB.classList.contains('up')) eggPic(false);
   const el = $('fits');
   if (!el.firstChild) {
-    // the treat in front of the account, drawn once
-    const g = $('bankC').getContext('2d'),
-      m = x,
-      ot = t;
-    g.imageSmoothingEnabled = false;
-    g.setTransform(4, 0, 0, 4, 0, 12);
-    x = g;
-    t = 0;
-    misItem('treat');
-    x = m;
-    t = ot;
+    // the treats in front of the account and of the round's result, drawn once
+    treatIcon($('bankC'));
+    treatIcon($('ovGC'));
     el.innerHTML = FITS.map(
       ([id, n]) =>
         '<button type="button" class="fc" data-f="' +
