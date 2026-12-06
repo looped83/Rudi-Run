@@ -236,6 +236,7 @@ function finish() {
   store.set('rudiBank', bank);
   cloudSave();
   renderFits();
+  heroMood(rec ? 'joy' : 'daze');
   ovT.textContent = rec
     ? 'Neuer Rekord!'
     : ['Rudi ist gestolpert!', 'Autsch, Rudi!', "Platt wie 'ne Stulle!", "Rudi braucht 'ne Pause."][
@@ -267,8 +268,9 @@ function pause() {
   audioOff();
   draw();
   nf.hidden = nfC.hidden = true;
+  heroMood('sleep');
   ovT.textContent = 'Pause';
-  ovP.textContent = 'Rudi schnüffelt kurz an einer Laterne.';
+  ovP.textContent = 'Rudi macht ein kurzes Nickerchen.';
   renderMis();
   ovC.textContent = 'Weiterspielen';
   ov.hidden = false;

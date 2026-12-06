@@ -128,19 +128,73 @@ function puIcons() {
   x = m;
   t = ot;
 }
-let ht = 0;
+// the overlay's Rudi, drawn 10 times a second while it shows (flow.js), in one of four moods:
+// sit (start screen), sleep (pause: lies on the ground, z's rise), joy (new record: hops with
+// his tongue out, sparks around him) and daze (crash: lies flat, stars circle his head).
+// The calm picture keeps him on the ground and the z's and stars in place
+let ht = 0,
+  heroM = 'sit';
 function hero() {
   const hc = $('hero'),
     hg = hc.getContext('2d'),
-    m = x;
+    m = x,
+    ot = t,
+    mv = !calm;
   hg.setTransform(2, 0, 0, 2, 0, 0);
   hg.clearRect(0, 0, 32, 30);
   x = hg;
-  const ot = t;
   t = ht;
-  rudi(7, 29, 'sit', 0);
+  if (heroM === 'sleep' || heroM === 'daze') {
+    rudiLie(3, 29, heroM);
+    x.fillStyle = heroM === 'sleep' ? '#b8bde0' : '#ffd25f';
+    for (let i = 0; i < 3; i++)
+      if (heroM === 'sleep') {
+        // z's rise up and to the right from his head, one after the other
+        const k = mv ? (ht / 2.4 + i / 3) % 1 : 0.15 + i * 0.3,
+          zx = 21 + k * 6,
+          zy = 19 - k * 14;
+        x.globalAlpha = Math.sin(k * Math.PI);
+        x.fillRect(zx, zy, 2, 0.5);
+        x.fillRect(zx + 1, zy + 0.5, 0.5, 0.5);
+        x.fillRect(zx + 0.5, zy + 1, 0.5, 0.5);
+        x.fillRect(zx, zy + 1.5, 2, 0.5);
+      } else {
+        // three stars circle above his head
+        const a = (mv ? ht * 4 : 0.6) + i * 2.09,
+          sx = 20 + Math.cos(a) * 5,
+          sy = 15 + Math.sin(a) * 1.6;
+        x.fillRect(sx - 1, sy, 2.5, 0.5);
+        x.fillRect(sx, sy - 1, 0.5, 2.5);
+        x.fillRect(sx - 0.5, sy - 0.5, 1.5, 1.5);
+      }
+    x.globalAlpha = 1;
+  } else if (heroM === 'joy') {
+    const up = mv ? Math.max(0, Math.sin(ht * 6)) * 5 : 0;
+    // his shadow stays on the ground and shrinks while he is up
+    x.globalAlpha = 0.35 - up * 0.04;
+    x.fillStyle = '#0c0d26';
+    x.beginPath();
+    x.ellipse(15, 29.2, 8 - up * 0.6, 1, 0, 0, 7);
+    x.fill();
+    x.globalAlpha = 1;
+    rudi(7, 29 - up, 'sit', { tongue: 1, ear: -0.9, tail: Math.sin(ht * 20) });
+    // golden sparks blink around him
+    x.fillStyle = '#ffd25f';
+    for (let i = 0; i < 4; i++) {
+      if (mv && ((ht * 10 + i * 3) | 0) % 6 > 2) continue;
+      const sx = [3, 27, 5, 28][i],
+        sy = [8, 6, 17, 16][i];
+      x.fillRect(sx - 0.5, sy, 1.5, 0.5);
+      x.fillRect(sx, sy - 0.5, 0.5, 1.5);
+    }
+  } else rudi(7, 29, 'sit', 0);
   t = ot;
   x = m;
+}
+// sets the overlay's Rudi to a mood and draws him at once
+function heroMood(k) {
+  heroM = k;
+  hero();
 }
 // the menu's pictures of Rudi, drawn once (no loop): his head in front of the title in the menu
 // bar, and Rudi asleep on the ground above the version. Easter egg: a tap wakes him for a moment,
@@ -154,7 +208,7 @@ function eggPic(awake) {
   eggG.setTransform(2, 0, 0, 2, 0, 0);
   eggG.clearRect(0, 0, 32, 20);
   x = eggG;
-  rudiLie(3, 19, awake);
+  rudiLie(3, 19, awake ? 'wake' : 'sleep');
   x = m;
 }
 // the head alone (no body), drawn on the egg's canvas and cut from it
