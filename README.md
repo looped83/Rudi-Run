@@ -2,7 +2,7 @@
 
 A pixel-art endless runner through Berlin: Rudi the dog runs through ten zones, from Kreuzberg via Spreeufer, Tempelhofer Feld, Alex, Brandenburger Tor, Museumsinsel, East Side Gallery, Mauerpark and Potsdamer Platz to the Ku'damm, then starts over. With a shared Top 10 leaderboard, missions, outfits and power-ups. The game itself is in German.
 
-![Rudi runs through Kreuzberg under the elevated U-Bahn at night](.github/screenshot.webp)
+![Rudi runs through Kreuzberg under the elevated U-Bahn at dusk](.github/screenshot.webp)
 
 ## Project structure
 
@@ -22,7 +22,7 @@ A pixel-art endless runner through Berlin: Rudi the dog runs through ten zones, 
 | `js/audio.js` | Sound effects, chiptune sequencer (Web Audio) and haptics (`buzz`) |
 | `js/game/hud.js` | Missions, outfits, HUD and lives |
 | `js/game/update.js` | Game state, collisions, spawns, `update()` |
-| `js/game/world.js` | Street life: passers-by, dogs, decoration, speech bubbles |
+| `js/game/world.js` | Street life: passers-by, dogs, decoration |
 | `js/game/draw.js` | Drawing: background, light, shadows, items, `draw()` |
 | `js/game/flow.js` | Game loop, idle rendering, start, game over, pause |
 | `js/leaderboard.js` | Supabase leaderboard, offline queue, name prompt |

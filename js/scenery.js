@@ -433,10 +433,6 @@ const DYN = {
 };
 function drawTrain() {
   if (tr.x > W) return;
-  if (tr.x < W - 20 && tr.x > -60) {
-    const a = Math.min(1, (W - 20 - tr.x) / 40, (tr.x + 60) / 40);
-    bubble(tr.x + 66, G - 60, 'ZURÜCKBLEIBEN BITTE!', a, 1);
-  }
   const ty = G - 55;
   for (let c = 0; c < 3; c++) {
     const cx = (tr.x + c * 44) | 0;
