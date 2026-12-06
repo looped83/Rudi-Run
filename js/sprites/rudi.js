@@ -610,7 +610,8 @@ let snowAcc = 0,
   shakeR = 0,
   thought = null,
   thinkT = 8;
-function rudi(px, g0, st) {
+// o: changes to the sitting pose (tongue, ears …), for the overlay's moods
+function rudi(px, g0, st, o) {
   if (st === 'sit') {
     const P = {
       hx: 14.6,
@@ -624,6 +625,7 @@ function rudi(px, g0, st) {
       tongue: t % 5 < 2.2 ? 0.8 + 0.2 * Math.sin(t * 12) : 0,
       beard: Math.sin(t * 2.4) * 0.2,
     };
+    if (o) Object.assign(P, o);
     pixLive(RB, (g) => rudiSitVec(g, P), RPAL, {});
     drawHD(RB, px, g0);
     if (fit !== 'none') {
@@ -677,32 +679,34 @@ function rudi(px, g0, st) {
   }
 }
 
-// Rudi lying on the ground, head on his front paws, asleep; awake he lifts his head (menu easter
-// egg). Drawn flat, without the light of the street
-function rudiLie(px, g0, awake) {
-  const P = {
-    ...RA,
-    by: -4,
-    ba: 0,
-    hx: 16.4,
-    hy: awake ? -8.4 : -5.6,
-    ha: awake ? -0.2 : 0.1,
-    ear: awake ? -0.9 : 0.3,
-    tail: awake ? -0.4 : -1.4,
-    tailUp: awake ? -2.6 : -4.6,
-    flex: 0,
-    beard: 0,
-    jaw: 0,
-    lid: awake ? 0 : 1,
-    tongue: awake ? 0.9 : 0,
-    coat: 0,
-    l: [
-      [1.55, 0],
-      [1.55, 0],
-      [1.3, 2.8],
-      [1.3, 2.8],
-    ],
-  };
+// Rudi lying on the ground, head on his front paws: asleep, awake (he lifts his head) or dazed
+// after a crash (eyes shut, tongue out, ears flat). Drawn flat, without the light of the street
+function rudiLie(px, g0, k) {
+  const awake = k === 'wake',
+    daze = k === 'daze',
+    P = {
+      ...RA,
+      by: -4,
+      ba: 0,
+      hx: 16.4,
+      hy: awake ? -8.4 : -5.6,
+      ha: awake ? -0.2 : 0.1,
+      ear: awake ? -0.9 : daze ? 0.7 : 0.3,
+      tail: awake ? -0.4 : -1.4,
+      tailUp: awake ? -2.6 : -4.6,
+      flex: 0,
+      beard: 0,
+      jaw: 0,
+      lid: awake ? 0 : 1,
+      tongue: awake || daze ? 0.9 : 0,
+      coat: 0,
+      l: [
+        [1.55, 0],
+        [1.55, 0],
+        [1.3, 2.8],
+        [1.3, 2.8],
+      ],
+    };
   pixLive(RB, (g) => rudiVec(g, P), RPAL, {});
   drawHD(RB, px, g0);
   if (fit !== 'none') {

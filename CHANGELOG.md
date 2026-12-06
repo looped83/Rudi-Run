@@ -3,6 +3,16 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.11.0] – 2026-12-06
+
+### Added
+
+- Rudi above the title shows how things stand: in the pause he lies on the ground asleep with z's rising ("Rudi macht ein kurzes Nickerchen", Rudi takes a short nap), after a new record he hops for joy with his tongue out and golden sparks, after a crash he lies flat, dazed, with stars circling his head. On the start screen he sits as before. The calm picture keeps him on the ground and the z's and stars still
+
+### Fixed
+
+- Overlay titles: tighter word spacing, so "Autsch, Rudi!" or "wie 'ne" no longer look like a double space after the comma or apostrophe of the pixel font
+
 ## [1.10.0] – 2026-12-06
 
 ### Added
