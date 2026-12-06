@@ -216,9 +216,15 @@ async function run(label, options) {
       return Math.max(r.left, r.top, innerWidth - r.right, innerHeight - r.bottom);
     });
     check(gap < 1, `game fills the whole screen, no margins (${gap}px)`);
+    const burger = await page.locator('#tMenu').boundingBox();
     await page.tap('#tMenu');
     await page.waitForTimeout(400);
     check(await page.evaluate(() => document.body.classList.contains('mo')), 'burger menu opens');
+    const close = await page.locator('#mClose').boundingBox();
+    check(
+      Math.abs(close.x - burger.x) < 1 && Math.abs(close.y - burger.y) < 1,
+      'close button sits where the burger button is',
+    );
     check((await page.getAttribute('#menu', 'role')) === 'dialog', 'menu is a dialog');
     await page.tap('#mClose');
     await page.waitForTimeout(400);

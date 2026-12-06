@@ -3,6 +3,13 @@
 Alle nennenswerten Änderungen an Rudi Runs. Versionen folgen [Semantic Versioning](https://semver.org/lang/de/):
 **Major** für grundlegende Umbauten, **Minor** für neue Inhalte und Features (Zonen, Outfits, Modi), **Patch** für Fehlerbehebungen und kleine Anpassungen.
 
+## [1.8.3] – 2026-12-06
+
+### Geändert
+
+- Handy-Menü: Der Schließen-Button sitzt genau dort, wo vorher der Burger-Button war (hoch und quer), statt etwas darüber oder darunter
+- Bestenliste: Eigene Einträge werden nicht mehr hervorgehoben; der Spielstand speichert dafür auch keine Eintrags-IDs mehr
+
 ## [1.8.2] – 2026-12-06
 
 ### Behoben
