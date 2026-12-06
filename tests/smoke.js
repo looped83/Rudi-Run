@@ -17,8 +17,8 @@ const CORS = {
   'content-type': 'application/json',
 };
 const ROWS = [
-  { id: 1, nick: 'Lutz', score: 15200, zone: 3 },
-  { id: 2, nick: 'René', score: 9800, zone: 2 },
+  { id: 1, nick: 'Kiezläufer', score: 15200, zone: 3 },
+  { id: 2, nick: 'Spreehund', score: 9800, zone: 2 },
 ];
 
 const SAVE = {
@@ -235,11 +235,11 @@ async function run(label, options) {
     timeout: 90000,
   });
   check(await page.isVisible('#nf'), 'name prompt appears after first record');
-  await page.fill('#nfI', 'René');
+  await page.fill('#nfI', 'Zoë');
   await page.click('#nf button[type=submit]');
   await page.waitForTimeout(600);
   check(
-    posts.length === 1 && posts[0].p_nick === 'René' && /^[0-9a-f-]{36}$/.test(posts[0].p_run),
+    posts.length === 1 && posts[0].p_nick === 'Zoë' && /^[0-9a-f-]{36}$/.test(posts[0].p_run),
     'Top-10 run is sent with the entered name and a run id',
   );
   check(
@@ -248,13 +248,13 @@ async function run(label, options) {
   );
   check(!(await page.isVisible('#ovR')), 'no Top-10 gap on game over while places are free');
   check(
-    (await page.inputValue('#svNI')) === 'René' && (await page.textContent('#ovRk b')) === '#3',
+    (await page.inputValue('#svNI')) === 'Zoë' && (await page.textContent('#ovRk b')) === '#3',
     'name in the menu under "Spielstand", the Top-10 place as a third number',
   );
   await page.waitForTimeout(1800);
   const sv = saves[saves.length - 1];
   check(
-    !!sv && /^[A-Z2-9]{8}$/.test(sv.p_code) && sv.p_data.nick === 'René' && sv.p_data.best > 0,
+    !!sv && /^[A-Z2-9]{8}$/.test(sv.p_code) && sv.p_data.nick === 'Zoë' && sv.p_data.best > 0,
     'progress is backed up under the save code',
   );
   check(
