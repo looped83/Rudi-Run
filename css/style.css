@@ -1290,10 +1290,32 @@ button.fc:disabled {
   outline-offset: 1px;
 }
 /* new release ready (sw.js): reload offer in the overlay */
+/* new release: at the bottom edge of the screen, out of the way of title, missions and start
+   button; while it shows, the overlay keeps room for it below its content. Arcade look: pixel
+   font, square frame and the hard shadow of the start button, but quieter */
 .ov #upd {
   pointer-events: auto;
-  justify-self: center;
-  border-color: var(--win);
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  width: max-content;
+  margin-inline: auto;
+  padding: 0 14px;
+  font:
+    400 10px/1 'Press Start 2P',
+    monospace;
+  color: var(--win);
+  background: var(--panel);
+  border: 2px solid var(--win);
+  border-radius: 4px;
+  box-shadow: 0 4px 0 #a5520f;
+}
+.ov #upd:active {
+  box-shadow: 0 1px 0 #a5520f;
+}
+.ov:has(> #upd:not([hidden])) {
+  padding-bottom: calc(max(12px, env(safe-area-inset-bottom)) + 60px);
 }
 .ov #upd[hidden] {
   display: none;

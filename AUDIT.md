@@ -1,6 +1,6 @@
 # Rudi Runs – Audit
 
-Stand: 06.12.2026 (Version 1.8.8). Was umgesetzt wurde, steht im [CHANGELOG](CHANGELOG.md). Das
+Stand: 06.12.2026 (Version 1.8.9). Was umgesetzt wurde, steht im [CHANGELOG](CHANGELOG.md). Das
 ausführliche Erst-Audit mit allen Befunden (H1–H5, M1–M5, N1–N8, S1–S3, alle erledigt) liegt in
 der Git-Historie dieser Datei.
 
