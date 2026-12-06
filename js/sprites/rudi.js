@@ -722,10 +722,7 @@ const sbx = sb.getContext('2d');
 sbx.scale(2, 2);
 function rudiRot(cx, cy, ang) {
   sbx.clearRect(0, 0, 44, 44);
-  const m = x;
-  x = sbx;
-  rudi(9, 34, 'air', 0);
-  x = m;
+  onCanvas(sbx, null, () => rudi(9, 34, 'air', 0));
   x.save();
   x.translate(cx | 0, cy | 0);
   x.rotate(ang);

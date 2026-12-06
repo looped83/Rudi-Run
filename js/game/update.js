@@ -706,7 +706,7 @@ function update(dt) {
   R.score = score;
   if (score !== shown) {
     shown = score;
-    sc.textContent = score;
+    sc.textContent = fmt(score);
     check('score');
   }
   const cn = combo > 1 ? combo : 0;

@@ -3,6 +3,24 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.13.1] – 2026-12-06
+
+### Changed
+
+- The start, pause and game-over screens rest after a minute without a tap or key: the attract run behind the start screen, the scene behind the game-over screen and the overlay's Rudi keep their last picture instead of drawing on for nobody. The next tap or key brings them back where they stopped; a tap on the start screen still starts the round at once. Saves battery when the game is left open
+- The score in the HUD is written like everywhere else in the game, with a dot between thousands ("12.345")
+
+### Fixed
+
+- Menu, settings and name fields: a click or key outside a round no longer opens a sound context of its own (one per click, closed again 2,5 s later, on iOS with a brief media player on the lock screen); sound starts with the round, the sound buttons and Rudi's bark
+- Offline after the very first visit: the bold menu font (DM Sans 600) and the maskable app icons are now stored when the game is installed for offline play, not only after a second visit
+
+### Internal
+
+- One number formatter for all numbers instead of a new one per call (the HUD score changes many times a second)
+- Pictures outside the game (menu, overlay, mission cards, outfit thumbnails) are drawn through one helper, `onCanvas`, which gives the game its drawing context and time back, also after an error
+- Duplicate comment block in `js/game/hud.js` removed
+
 ## [1.13.0] – 2026-12-06
 
 ### Changed
