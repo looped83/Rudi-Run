@@ -12,6 +12,7 @@ All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://
 
 ### Changed
 
+- Pause and game over on tablets and desktop: Rudi sits above the title, both centred; only phones in landscape keep them side by side
 - Menu: the version sits centred below the last box, no longer inside "Datenschutz" (privacy)
 
 ## [1.9.0] – 2026-12-06

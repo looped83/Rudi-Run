@@ -434,7 +434,9 @@ main {
   justify-content: center;
   gap: 8px 16px;
 }
-@media (orientation: landscape) {
+/* pause and game over: Rudi above the title, centred; side by side only where height is short
+   (phones in landscape) */
+@media (orientation: landscape) and (max-height: 500px) {
   .logo .row {
     flex-direction: row;
   }
