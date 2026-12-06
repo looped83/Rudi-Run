@@ -8,7 +8,8 @@ All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://
 ### Changed
 
 - Missions on the start screen, in the pause and after a round are three cards instead of a text list: a pixel picture from the game (treat, E-scooter, ball, sock, bike, map pin for zones …), the goal in big type ("15", "Spree", "5×"), a short label, a progress bar and the reward along the bottom edge. The header shows what is still to win ("bis zu +150 Leckerlis") or, after the round, what was earned ("+50 verdient")
-- Missions done glow gold and get a stamp; after the round the cards light up one after the other and the stamp pops on. The calm picture keeps them still
+- Missions done glow gold and get a stamp; after the round the cards light up one after the other and the stamp pops on, then each turns over and comes back as the mission that takes its place, marked "NEU". The calm picture keeps the glow and stamp still and fades instead of turning
+- Short phones in portrait (iPhone SE): smaller start logo and card pictures, so the start screen fits
 - Phones in landscape: the cards sit in one low row (picture, goal, progress, reward)
 
 ### Added

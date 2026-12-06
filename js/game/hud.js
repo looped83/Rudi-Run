@@ -432,54 +432,74 @@ function misArt(c, id) {
 // the cards: picture, goal in big type, short label, progress and reward. Progress is the best
 // value so far on the start screen and this round's value in the pause and after the round.
 // Missions done in the round glow and get a stamp; after the round they pop in one by one
+// one card: goal, label, progress v of n and reward; cls marks done (ok, new) or just in (fresh)
+function misCard(id, i, live, cls) {
+  const [txt, k, n, r0] = MS[id],
+    rw = r0 || 50,
+    ok = !!mDone[id],
+    v = ok ? n : Math.min(n, (live ? R[k] : mBest[id]) | 0),
+    w = MSH[id][0],
+    pv = ok
+      ? 'Geschafft!'
+      : (!live && v ? 'Best ' : '') + (k === 'score' ? fmt(v) + '/' + fmt(n) : v + '/' + n);
+  return (
+    '<li class="' +
+    cls +
+    '" style="--i:' +
+    i +
+    '"><span class="sr">' +
+    (cls === 'fresh' ? 'Neue Mission: ' : '') +
+    txt +
+    ', ' +
+    pv +
+    ', +' +
+    rw +
+    ' Leckerlis</span><canvas width="88" height="88" aria-hidden="true"></canvas><b aria-hidden="true" class="' +
+    (w.length > 6 ? 'l' : w.length > 4 ? 'm' : '') +
+    '">' +
+    w +
+    '</b><small aria-hidden="true">' +
+    MSH[id][1] +
+    '</small><i aria-hidden="true"><u style="transform:scaleX(' +
+    v / n +
+    ')"></u></i><small class="pv" aria-hidden="true">' +
+    pv +
+    '</small><em aria-hidden="true">+' +
+    rw +
+    '</em>' +
+    (ok ? MSTAMP : cls === 'fresh' ? '<span class="nw" aria-hidden="true">NEU</span>' : '') +
+    '</li>'
+  );
+}
+// the cards: picture, goal in big type, short label, progress and reward. Progress is the best
+// value so far on the start screen and this round's value in the pause and after the round.
+// Missions done in the round glow and get a stamp; after the round they pop in one by one
 function renderMis() {
   hero();
   const live = st !== 'start',
     over = st === 'over';
-  let open = 0;
   ovM.innerHTML = act
-    .map((id, i) => {
-      const [txt, k, n, r0] = MS[id],
-        rw = r0 || 50,
-        ok = !!mDone[id],
-        v = ok ? n : Math.min(n, (live ? R[k] : mBest[id]) | 0),
-        w = MSH[id][0],
-        pv = ok
-          ? 'Geschafft!'
-          : (!live && v ? 'Best ' : '') + (k === 'score' ? fmt(v) + '/' + fmt(n) : v + '/' + n);
-      if (!ok) open += rw;
-      return (
-        '<li class="' +
-        (ok ? 'ok' + (over ? ' new' : '') : '') +
-        '" style="--i:' +
-        i +
-        '"><span class="sr">' +
-        txt +
-        ', ' +
-        pv +
-        ', +' +
-        rw +
-        ' Leckerlis</span><canvas width="88" height="88" aria-hidden="true"></canvas><b aria-hidden="true" class="' +
-        (w.length > 6 ? 'l' : w.length > 4 ? 'm' : '') +
-        '">' +
-        w +
-        '</b><small aria-hidden="true">' +
-        MSH[id][1] +
-        '</small><i aria-hidden="true"><u style="transform:scaleX(' +
-        v / n +
-        ')"></u></i><small class="pv" aria-hidden="true">' +
-        pv +
-        '</small><em aria-hidden="true">+' +
-        rw +
-        '</em>' +
-        (ok ? MSTAMP : '') +
-        '</li>'
-      );
-    })
+    .map((id, i) => misCard(id, i, live, mDone[id] ? 'ok' + (over ? ' new' : '') : ''))
     .join('');
   ovM.querySelectorAll('canvas').forEach((c, i) => misArt(c, act[i]));
+  const open = act.reduce((a, id) => a + (mDone[id] ? 0 : MS[id][3] || 50), 0);
   ovMs.textContent =
     over && mReward ? '+' + mReward + ' verdient' : open ? 'bis zu +' + open + ' Leckerlis' : '';
+}
+// after the round, once missions are rolled (flow.js): a card done turns away a moment after its
+// stamp and comes back as the mission that takes its place. Driven by the CSS animation's end,
+// so a card hidden behind the name prompt waits until it shows
+function misFlip() {
+  for (const li of ovM.querySelectorAll('li.ok')) {
+    const i = +li.style.getPropertyValue('--i');
+    li.classList.add('flip');
+    li.addEventListener('animationend', (e) => {
+      if (e.target !== li || !/^misOut/.test(e.animationName) || !li.isConnected) return;
+      li.insertAdjacentHTML('afterend', misCard(act[i], i, false, 'fresh'));
+      misArt(li.nextSibling.querySelector('canvas'), act[i]);
+      li.remove();
+    });
+  }
 }
 const ovMs = $('ovMs'),
   MSTAMP =

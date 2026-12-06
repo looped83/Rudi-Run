@@ -255,6 +255,7 @@ function finish() {
   renderMis();
   rollMissions();
   mDone = {};
+  misFlip();
   ovC.textContent = 'Nochmal laufen';
   ov.hidden = false;
   lock = performance.now() + 500;

@@ -561,7 +561,7 @@ main {
   gap: 8px;
   width: 100%;
   max-width: 40ch;
-  margin: 4px auto 0;
+  margin: 12px auto 0;
   font-size: 12px;
   line-height: 1;
   color: var(--mut2);
@@ -619,7 +619,7 @@ main {
   letter-spacing: -0.04em;
 }
 .ov li small {
-  margin-top: 4px;
+  margin: 4px 0 12px;
   font-size: 12px;
   line-height: 1.25;
   color: var(--mut);
@@ -639,7 +639,7 @@ main {
   transform-origin: left;
 }
 .ov li .pv {
-  margin: 4px 0 6px;
+  margin: 6px 0 8px;
   font-size: 11px;
   line-height: 1;
   white-space: nowrap;
@@ -710,6 +710,53 @@ main {
 .calm .ov li.new,
 .calm .ov li.new .stamp {
   animation: none;
+}
+/* then it turns away and comes back as the next mission, marked NEU; the calm picture fades */
+.ov li.flip {
+  animation:
+    misGlow 0.9s ease-out calc(0.35s + var(--i) * 0.25s) both,
+    misOut 0.22s ease-in calc(2.3s + var(--i) * 0.25s) forwards;
+}
+.ov li.fresh {
+  animation: misIn 0.25s ease-out both;
+}
+@keyframes misOut {
+  to {
+    transform: perspective(400px) rotateY(90deg);
+  }
+}
+@keyframes misIn {
+  from {
+    transform: perspective(400px) rotateY(-90deg);
+  }
+}
+.calm .ov li.flip {
+  animation: misOutCalm 0.3s linear 2.3s forwards;
+}
+.calm .ov li.fresh {
+  animation: misInCalm 0.3s linear both;
+}
+@keyframes misOutCalm {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes misInCalm {
+  from {
+    opacity: 0;
+  }
+}
+.ov li .nw {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 3px 4px 2px;
+  border-radius: 4px;
+  font:
+    400 7px/1 'Press Start 2P',
+    monospace;
+  color: var(--panel);
+  background: var(--win);
 }
 .zb {
   position: absolute;
@@ -1271,6 +1318,19 @@ button.fc:disabled {
     right: max(12px, env(safe-area-inset-right));
   }
 }
+/* short phones in portrait (iPhone SE): smaller logo and pictures, so the start screen fits */
+@media (orientation: portrait) and (max-height: 640px) {
+  .screen[data-st='start'] .logo {
+    --fs: 26px;
+  }
+  .ov li canvas {
+    width: 36px;
+    height: 36px;
+  }
+  .ov .mh {
+    margin-top: 6px;
+  }
+}
 /* phones in landscape: compact overlay so title, missions and HUD never overlap */
 @media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
   .ov {
@@ -1308,7 +1368,8 @@ button.fc:disabled {
   }
   .ov li small,
   .ov li i,
-  .ov li .stamp {
+  .ov li .stamp,
+  .ov li .nw {
     display: none;
   }
   .ov li .pv {
