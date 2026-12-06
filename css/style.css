@@ -102,6 +102,12 @@ main {
     0 18px 40px -18px #000,
     0 0 80px -20px rgba(240, 127, 29, 0.28);
 }
+/* CRT scanlines over the game picture only: banners and overlays (buttons, cards) lie above them
+   with clean flat surfaces, the HUD (z-index 2) above those */
+.zb,
+.ov {
+  z-index: 1;
+}
 .screen::after {
   content: '';
   position: absolute;
