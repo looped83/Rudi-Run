@@ -57,62 +57,75 @@ const h2 = (a, b) => {
   n ^= n >>> 13;
   return ((n >>> 0) % 1000) / 1000;
 };
-const HDC = new Map();
-function pixelize(w, h, ax, ay, pal, fn, opt) {
-  const W2 = w * 2,
-    H2 = h * 2,
-    c = document.createElement('canvas');
-  c.width = W2;
-  c.height = H2;
-  const g = c.getContext('2d');
-  g.scale(2, 2);
-  g.translate(ax, ay);
-  fn(g);
-  const id = g.getImageData(0, 0, W2, H2),
-    d = id.data,
-    n = W2 * H2,
-    op = new Uint8Array(n),
-    ix = new Int16Array(n),
-    out = new Uint8ClampedArray(d.length);
-  const P = pal.map(rgbOf);
+const HDC = new Map(),
+  OL = [36, 21, 16];
+// a palette as [r, g, b] triples, with its cache colour → palette index (kept on the palette:
+// each palette needs its own, sprites of the same size may have different palettes)
+function palRGB(pal) {
+  if (!pal.P) {
+    pal.P = pal.map(rgbOf);
+    pal.lut = new Map();
+  }
+  return pal.P;
+}
+/* the pixel-art step shared by cached sprites (pixelize) and live ones (pixLive): the RGBA
+   pixels d (w×h) of a vector drawing become palette colours with lit and shaded edges and a dark
+   outline, written to out. op and ix are scratch buffers of w×h.
+   opt: flat = palette indices without edge light, fur = indices with grain (seed: its offset),
+   ol = outline colour [r, g, b] */
+function pixCore(d, w, h, pal, opt, out, op, ix) {
+  const n = w * h,
+    P = palRGB(pal),
+    lut = pal.lut;
   for (let i = 0; i < n; i++) {
-    if (d[i * 4 + 3] < 120) continue;
+    if (d[i * 4 + 3] < 120) {
+      op[i] = 0;
+      continue;
+    }
     op[i] = 1;
     const r = d[i * 4],
       gg = d[i * 4 + 1],
-      b = d[i * 4 + 2];
-    let bd = 1e9,
+      b = d[i * 4 + 2],
+      kk = (r << 16) | (gg << 8) | b;
+    let bi = lut.get(kk);
+    if (bi === undefined) {
+      let bd = 1e9;
       bi = 0;
-    for (let k = 0; k < P.length; k++) {
-      const p = P[k],
-        dd = (p[0] - r) * (p[0] - r) + (p[1] - gg) * (p[1] - gg) + (p[2] - b) * (p[2] - b);
-      if (dd < bd) {
-        bd = dd;
-        bi = k;
+      for (let q = 0; q < P.length; q++) {
+        const p = P[q],
+          dd = (p[0] - r) * (p[0] - r) + (p[1] - gg) * (p[1] - gg) + (p[2] - b) * (p[2] - b);
+        if (dd < bd) {
+          bd = dd;
+          bi = q;
+        }
       }
+      if (lut.size < 4096) lut.set(kk, bi);
     }
     ix[i] = bi;
   }
-  const fur = opt.fur || [],
-    flat = opt.flat || [],
-    ol = opt.ol || [36, 21, 16],
+  const flat = opt.flat || [],
+    fur = opt.fur || [],
+    hasFlat = flat.length > 0,
+    hasFur = fur.length > 0,
+    ol = opt.ol || OL,
     sd = opt.seed || 1;
-  for (let y = 0; y < H2; y++)
-    for (let x0 = 0; x0 < W2; x0++) {
-      const i = y * W2 + x0,
+  out.fill(0);
+  for (let y = 0; y < h; y++)
+    for (let x0 = 0; x0 < w; x0++) {
+      const i = y * w + x0,
         o = i * 4;
       if (op[i]) {
-        let [r, gg, b] = P[ix[i]],
-          f = 0;
         const k = ix[i];
-        if (!flat.includes(k)) {
-          if (y === 0 || !op[i - W2]) f = 0.3;
-          else if (y > 1 && !op[i - 2 * W2] && ix[i - W2] === k) f = 0.12;
-          else if (y === H2 - 1 || !op[i + W2]) f = -0.32;
-          else if (x0 === W2 - 1 || !op[i + 1]) f = -0.16;
+        let [r, gg, b] = P[k],
+          f = 0;
+        if (!hasFlat || !flat.includes(k)) {
+          if (y === 0 || !op[i - w]) f = 0.3;
+          else if (y > 1 && !op[i - 2 * w] && ix[i - w] === k) f = 0.12;
+          else if (y === h - 1 || !op[i + w]) f = -0.32;
+          else if (x0 === w - 1 || !op[i + 1]) f = -0.16;
           else if (x0 > 0 && !op[i - 1]) f = 0.08;
         }
-        if (fur.includes(k)) {
+        if (hasFur && fur.includes(k)) {
           const q = h2(x0 + sd, y);
           if (q < 0.12) f -= 0.18;
           else if (q > 0.94) f += 0.14;
@@ -132,19 +145,19 @@ function pixelize(w, h, ax, ay, pal, fn, opt) {
         out[o + 3] = 255;
       } else if (
         (x0 > 0 && op[i - 1]) ||
-        (x0 < W2 - 1 && op[i + 1]) ||
-        (y > 0 && op[i - W2]) ||
-        (y < H2 - 1 && op[i + W2])
+        (x0 < w - 1 && op[i + 1]) ||
+        (y > 0 && op[i - w]) ||
+        (y < h - 1 && op[i + w])
       ) {
         out[o] = ol[0];
         out[o + 1] = ol[1];
         out[o + 2] = ol[2];
         out[o + 3] = 255;
       } else if (
-        (x0 > 0 && y > 0 && op[i - W2 - 1]) ||
-        (x0 < W2 - 1 && y < H2 - 1 && op[i + W2 + 1]) ||
-        (x0 > 0 && y < H2 - 1 && op[i + W2 - 1]) ||
-        (x0 < W2 - 1 && y > 0 && op[i - W2 + 1])
+        (x0 > 0 && y > 0 && op[i - w - 1]) ||
+        (x0 < w - 1 && y < h - 1 && op[i + w + 1]) ||
+        (x0 > 0 && y < h - 1 && op[i + w - 1]) ||
+        (x0 < w - 1 && y > 0 && op[i - w + 1])
       ) {
         out[o] = ol[0];
         out[o + 1] = ol[1];
@@ -152,14 +165,82 @@ function pixelize(w, h, ax, ay, pal, fn, opt) {
         out[o + 3] = 110;
       }
     }
+}
+// a sprite drawn once and cached (hd): its own canvas of twice the size, anchor at ax, ay
+function pixelize(w, h, ax, ay, pal, fn, opt) {
+  const W2 = w * 2,
+    H2 = h * 2,
+    n = W2 * H2,
+    c = document.createElement('canvas');
+  c.width = W2;
+  c.height = H2;
+  const g = c.getContext('2d');
+  g.scale(2, 2);
+  g.translate(ax, ay);
+  fn(g);
+  const img = new ImageData(W2, H2);
+  pixCore(
+    g.getImageData(0, 0, W2, H2).data,
+    W2,
+    H2,
+    pal,
+    opt,
+    img.data,
+    new Uint8Array(n),
+    new Uint8Array(n),
+  );
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.clearRect(0, 0, W2, H2);
-  g.putImageData(new ImageData(out, W2, H2), 0, 0);
+  g.putImageData(img, 0, 0);
   c.lw = w;
   c.lh = h;
   c.ax = ax;
   c.ay = ay;
   return c;
+}
+// a sprite drawn anew every frame into its canvas c (size and anchor in c.lw, c.lh, c.ax, c.ay),
+// scratch buffers shared per size; opt as pixCore, plus halo = a light rim around the outline
+const PXB = {};
+function pixLive(c, fn, pal, opt) {
+  c._v = (c._v || 0) + 1;
+  // read back every frame: such small canvases are faster on the CPU (no GPU readback)
+  const g = c.getContext('2d', { willReadFrequently: true }),
+    W2 = c.width,
+    H2 = c.height,
+    n = W2 * H2,
+    key = W2 + 'x' + H2;
+  g.setTransform(2, 0, 0, 2, 0, 0);
+  g.clearRect(0, 0, c.lw, c.lh);
+  g.translate(c.ax, c.ay);
+  fn(g);
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  const B =
+      PXB[key] ||
+      (PXB[key] = { op: new Uint8Array(n), ix: new Uint8Array(n), out: new ImageData(W2, H2) }),
+    od = B.out.data;
+  pixCore(g.getImageData(0, 0, W2, H2).data, W2, H2, pal, opt, od, B.op, B.ix);
+  if (opt.halo) {
+    const al = B.al || (B.al = new Uint8Array(n));
+    for (let i = 0; i < n; i++) al[i] = od[i * 4 + 3];
+    for (let y = 0; y < H2; y++)
+      for (let x0 = 0; x0 < W2; x0++) {
+        const i = y * W2 + x0;
+        if (al[i]) continue;
+        if (
+          (x0 > 0 && al[i - 1]) ||
+          (x0 < W2 - 1 && al[i + 1]) ||
+          (y > 0 && al[i - W2]) ||
+          (y < H2 - 1 && al[i + W2])
+        ) {
+          const o = i * 4;
+          od[o] = 255;
+          od[o + 1] = 244;
+          od[o + 2] = 214;
+          od[o + 3] = 195;
+        }
+      }
+  }
+  g.putImageData(B.out, 0, 0);
 }
 function hd(key, w, h, ax, ay, pal, fn, opt) {
   let c = HDC.get(key);
@@ -259,12 +340,8 @@ function normalsFor(c) {
   const a = e.a,
     b = e.b,
     m = e.m;
-  for (let i = 0; i < n; i++) {
-    const al = d[i * 4 + 3];
-    const halo = al > 150 && al < 230 && d[i * 4] === 255 && d[i * 4 + 1] === 244;
-    m[i] = al >= 230 ? 1 : halo ? 2 : 0;
-    a[i] = m[i] === 1 ? 1 : 0;
-  }
+  // lit are the opaque pixels only: outline, halo and edges keep their colour
+  for (let i = 0; i < n; i++) a[i] = m[i] = d[i * 4 + 3] >= 230 ? 1 : 0;
   // two 3×3 box blurs of the coverage, done separably (rows, then columns): the same result
   // with fewer reads; at the edges each axis averages only the pixels inside
   for (let pass = 0; pass < 2; pass++) {

@@ -25,14 +25,11 @@ function cloudSave(wait = 1500) {
     const d = saveData();
     if ((!bank && !best) || d === store.get('rudiSaved', '') || navigator.onLine === false) return;
     try {
-      const r = await fetch(SB + 'rpc/rudi_save', {
-        method: 'POST',
-        headers: SBH,
-        body: JSON.stringify({ p_player: PID, p_code: saveCode, p_data: JSON.parse(d) }),
-      });
-      if (r.ok) store.set('rudiSaved', d);
-      else if ((await r.json().catch(() => ({}))).message === 'too_fast') cloudSave(4000);
-    } catch (e) {}
+      await sbFetch('rpc/rudi_save', { p_player: PID, p_code: saveCode, p_data: JSON.parse(d) });
+      store.set('rudiSaved', d);
+    } catch (e) {
+      if (e.message === 'too_fast') cloudSave(4000);
+    }
   }, wait);
 }
 addEventListener('online', () => cloudSave());
@@ -56,13 +53,7 @@ $('svF').addEventListener('submit', async (e) => {
   svM.textContent = 'Lädt …';
   let d;
   try {
-    const r = await fetch(SB + 'rpc/rudi_load', {
-      method: 'POST',
-      headers: SBH,
-      body: JSON.stringify({ p_code: c }),
-    });
-    if (!r.ok) throw 0;
-    d = await r.json();
+    d = await sbFetch('rpc/rudi_load', { p_code: c });
   } catch (er) {
     return (svM.textContent = 'Gerade keine Verbindung – versuch es gleich nochmal.');
   }

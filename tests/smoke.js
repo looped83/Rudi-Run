@@ -168,6 +168,20 @@ async function run(label, options) {
   await page.click('#tP');
   check((await state()) === 'run', 'play icon resumes');
 
+  // desktop: scrolled down to the menu below the game, the round pauses instead of running unseen
+  if (!mobile) {
+    await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+    await page
+      .waitForFunction(() => document.getElementById('screen').dataset.st === 'pause', null, {
+        timeout: 2000,
+      })
+      .catch(() => {});
+    check((await state()) === 'pause', 'scrolling away from the game pauses the round');
+    await page.evaluate(() => scrollTo(0, 0));
+    await page.waitForTimeout(300);
+    await page.click('#tP');
+  }
+
   // background and back (iOS home screen): pauses, frees WebGL and builds it anew
   const bg = (h) =>
     page.evaluate((h) => {

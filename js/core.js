@@ -11,7 +11,7 @@
  *   st     flow state: start | run | dying | over | pause            scr   #screen element
  */
 // release version (SemVer); bump together with CHANGELOG.md, the checks compare both
-const VERSION = '1.8.6';
+const VERSION = '1.8.7';
 const $ = (id) => document.getElementById(id);
 const cv = $('c'),
   main = cv.getContext('2d'),
@@ -117,6 +117,13 @@ function layer(w, h, fn) {
 const hp = (v) => Math.round(v * S) / S;
 function di(img, X, Y) {
   x.drawImage(img, X, Y, img.lw || img.width, img.lh || img.height);
+}
+// a full-screen layer that is transparent outside its rows y0…y1 (set where it is built): only
+// that band is drawn, the same picture with fewer pixels to blend
+function diBand(img) {
+  const a = Math.floor(img.y0 * S),
+    b = Math.ceil(img.y1 * S);
+  x.drawImage(img, 0, a, img.width, b - a, 0, a / S, img.lw, (b - a) / S);
 }
 const SH = new Map();
 function shade(c, f) {

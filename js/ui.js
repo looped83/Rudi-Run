@@ -63,7 +63,7 @@ function menuSet(o) {
   } else ['role', 'aria-modal', 'aria-label'].forEach((a) => menuEl.removeAttribute(a));
   if (o) {
     pause();
-    lbLoad();
+    lbFresh(30000);
     $('mClose').focus({ preventScroll: true });
   } else tMenu.focus({ preventScroll: true });
 }
@@ -139,13 +139,15 @@ addEventListener('blur', pause);
 let rt = 0;
 addEventListener('resize', () => {
   clearTimeout(rt);
-  rt = setTimeout(layout, 150);
+  rt = setTimeout(() => {
+    if (layout() && st !== 'run') draw();
+  }, 150);
 });
 
 glOn();
 if (matchMedia('(hover: hover) and (pointer: fine)').matches)
   ovP.textContent = 'Leertaste zum Springen, halten springt höher.';
-reset();
+// the world is placed after the layout, which sets its size; the first frame is drawn below
 layout();
 reset();
 for (const el of document.querySelectorAll('input[name=fps]')) {
@@ -199,8 +201,6 @@ renderFits();
 puIcons();
 renderMis();
 sndUI();
+// canvas text (pops, record flag) only appears in a round, long after the font has loaded:
+// the start screen needs no second frame for it
 draw();
-document.fonts &&
-  document.fonts.load('8px "Press Start 2P"').then(() => {
-    if (st !== 'run') draw();
-  });
