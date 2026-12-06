@@ -618,6 +618,13 @@ main {
   font-size: 9px;
   letter-spacing: -0.04em;
 }
+/* small kicker in front of a zone goal: LEVEL 5 */
+.ov li b .k {
+  margin-right: 4px;
+  font-size: 8px;
+  vertical-align: 3px;
+  color: var(--mut2);
+}
 .ov li small {
   margin: 4px 0 12px;
   font-size: 12px;

@@ -33,22 +33,14 @@ const MS = {
   cl4: ['Lauf ohne Treffer bis zum Brandenburger Tor', 'clean', 4, 150],
   s5000: ['Mach 5000 Punkte', 'score', 5000, 150],
 };
-// the same missions in short for their cards: [goal in big type, label]
+// the same missions in short for their cards: [goal in big type, label]. Zone goals (z1–z9) need
+// none: misShort shows them as LEVEL n with the place below
 const MSH = {
   t15: ['15', 'Leckerlis in einer Runde'],
   t30: ['30', 'Leckerlis in einer Runde'],
   t50: ['50', 'Leckerlis in einer Runde'],
   sc5: ['5×', 'über E-Scooter springen'],
-  z1: ['Spree', 'Lauf bis zum Spreeufer'],
-  z2: ['Tempelhof', 'Lauf bis zum Tempelhofer Feld'],
-  z3: ['Alex', 'Lauf bis zum Alexanderplatz'],
-  z4: ['Tor', 'Lauf bis zum Brandenburger Tor'],
-  z5: ['Insel', 'Lauf bis zur Museumsinsel'],
-  z6: ['East Side', 'Lauf bis zur East Side Gallery'],
-  z7: ['Mauerpark', 'Lauf bis zum Mauerpark'],
-  z8: ['Potsdamer', 'Lauf bis zum Potsdamer Platz'],
-  z9: ["Ku'damm", 'Lauf bis zum Kurfürstendamm'],
-  z10: ['Berlin', 'Einmal ganz durch die Stadt'],
+  z10: ['Runde', 'einmal ganz durch Berlin'],
   nm3: ['3×', 'knapp drüber springen'],
   nm8: ['8×', 'knapp drüber springen'],
   p2: ['2', 'Power-ups in einer Runde'],
@@ -61,8 +53,8 @@ const MSH = {
   sm3: ['3×', 'Hindernisse abräumen'],
   pr3: ['3×', 'über Doppel-Hindernisse'],
   dj5: ['5×', 'Doppelsprung mit der Ente'],
-  cl2: ['Tempelhof', 'ohne Treffer hinkommen'],
-  cl4: ['Tor', 'ohne Treffer hinkommen'],
+  cl2: ['Sauber', 'ohne Treffer bis Tempelhof'],
+  cl4: ['Sauber', 'ohne Treffer bis Brandenburger Tor'],
 };
 const MK = Object.keys(MS);
 if (!Array.isArray(act) || act.length !== 3 || act.some((k) => !MS[k])) act = ['t15', 'z1', 'sc5'];
@@ -433,15 +425,24 @@ function misArt(c, id) {
 // value so far on the start screen and this round's value in the pause and after the round.
 // Missions done in the round glow and get a stamp; after the round they pop in one by one
 // one card: goal, label, progress v of n and reward; cls marks done (ok, new) or just in (fresh)
+// short form for a card: [kicker, goal in big type, label]; a zone goal is LEVEL n as the zone
+// banner counts it (zone index + 1), with the place's name below
+function misShort(id) {
+  const [, k, n] = MS[id];
+  return k === 'zone' && n < NZ ? ['LEVEL', String(n + 1), ZN[n].n] : ['', ...MSH[id]];
+}
 function misCard(id, i, live, cls) {
   const [txt, k, n, r0] = MS[id],
+    [kick, w, lb] = misShort(id),
     rw = r0 || 50,
     ok = !!mDone[id],
     v = ok ? n : Math.min(n, (live ? R[k] : mBest[id]) | 0),
-    w = MSH[id][0],
+    // zones reached count in levels too (Kreuzberg is level 1); the lap in zones (z10)
+    lv = (k === 'zone' || k === 'clean') && n < NZ ? 1 : 0,
     pv = ok
       ? 'Geschafft!'
-      : (!live && v ? 'Best ' : '') + (k === 'score' ? fmt(v) + '/' + fmt(n) : v + '/' + n);
+      : (!live && v ? 'Best ' : '') +
+        (k === 'score' ? fmt(v) + '/' + fmt(n) : v + lv + '/' + (n + lv));
   return (
     '<li class="' +
     cls +
@@ -457,11 +458,12 @@ function misCard(id, i, live, cls) {
     ' Leckerlis</span><canvas width="88" height="88" aria-hidden="true"></canvas><b aria-hidden="true" class="' +
     (w.length > 6 ? 'l' : w.length > 4 ? 'm' : '') +
     '">' +
+    (kick ? '<span class="k">' + kick + '</span>' : '') +
     w +
     '</b><small aria-hidden="true">' +
-    MSH[id][1] +
+    lb +
     '</small><i aria-hidden="true"><u style="transform:scaleX(' +
-    v / n +
+    (v + lv) / (n + lv) +
     ')"></u></i><small class="pv" aria-hidden="true">' +
     pv +
     '</small><em aria-hidden="true">+' +

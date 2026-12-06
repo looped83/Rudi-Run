@@ -124,7 +124,7 @@ async function run(label, options) {
   );
   check(
     (await page.locator('#ovM li canvas').count()) === 3 &&
-      (await page.evaluate(() => MK.every((k) => MSH[k] && MSH[k][1]))),
+      (await page.evaluate(() => MK.every((k) => misShort(k)[1] && misShort(k)[2]))),
     'three mission cards with pictures, a short form for every mission',
   );
 
