@@ -677,6 +677,40 @@ function rudi(px, g0, st) {
   }
 }
 
+// Rudi lying on the ground, head on his front paws, asleep; awake he lifts his head (menu easter
+// egg). Drawn flat, without the light of the street
+function rudiLie(px, g0, awake) {
+  const P = {
+    ...RA,
+    by: -4,
+    ba: 0,
+    hx: 16.4,
+    hy: awake ? -8.4 : -5.6,
+    ha: awake ? -0.2 : 0.1,
+    ear: awake ? -0.9 : 0.3,
+    tail: awake ? -0.4 : -1.4,
+    tailUp: awake ? -2.6 : -4.6,
+    flex: 0,
+    beard: 0,
+    jaw: 0,
+    lid: awake ? 0 : 1,
+    tongue: awake ? 0.9 : 0,
+    coat: 0,
+    l: [
+      [1.55, 0],
+      [1.55, 0],
+      [1.3, 2.8],
+      [1.3, 2.8],
+    ],
+  };
+  pixLive(RB, (g) => rudiVec(g, P), RPAL, {});
+  drawHD(RB, px, g0);
+  if (fit !== 'none') {
+    const k = [];
+    for (let i = 0; i < 6; i += 2) k.push(...rot(-0.2, 0, P.ha, K_RUN[i], K_RUN[i + 1]));
+    outfit(px + P.hx + 0.2, g0 + P.hy, P.ha, k, 1);
+  }
+}
 const sb = document.createElement('canvas');
 sb.width = 88;
 sb.height = 88;

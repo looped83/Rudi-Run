@@ -3,6 +3,18 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.10.0] – 2026-12-06
+
+### Added
+
+- Menu bar on phones and tablets: Rudi's head, small and in pixel art, in front of the title, which now has the look of the start logo (RUDI RUNS in gold with the same shadow)
+- Easter egg: above the version Rudi lies on the ground asleep, small z's rising. A tap wakes him: he lifts his head, barks "Wuff!", hops and dozes off again. He wears the chosen outfit; the calm picture keeps him still
+
+### Changed
+
+- Pause and game over on tablets and desktop: Rudi sits above the title, both centred; only phones in landscape keep them side by side
+- Menu: the version sits centred below the last box, no longer inside "Datenschutz" (privacy), in the arcade look of the share button (yellow on night blue, square frame, hard shadow)
+
 ## [1.9.0] – 2026-12-06
 
 ### Added

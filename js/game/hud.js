@@ -75,6 +75,7 @@ function fitThumb(c, f) {
   x = m;
 }
 function renderFits() {
+  if (!eggB.classList.contains('up')) eggPic(false);
   const el = $('fits');
   if (!el.firstChild) {
     el.innerHTML = FITS.map(
@@ -141,6 +142,46 @@ function hero() {
   t = ot;
   x = m;
 }
+// the menu's pictures of Rudi, drawn once (no loop): his head in front of the title in the menu
+// bar, and Rudi asleep on the ground above the version. Easter egg: a tap wakes him for a moment,
+// he lifts his head, barks and hops, then he dozes off again
+const eggB = $('egg'),
+  eggG = $('eggC').getContext('2d');
+let eggT = 0;
+// 32 × 20 picture (64 × 40 pixels), in his chosen outfit
+function eggPic(awake) {
+  const m = x;
+  eggG.setTransform(2, 0, 0, 2, 0, 0);
+  eggG.clearRect(0, 0, 32, 20);
+  x = eggG;
+  rudiLie(3, 19, awake);
+  x = m;
+}
+// the head alone (no body), drawn on the egg's canvas and cut from it
+function menuRudi() {
+  const m = x;
+  eggG.setTransform(2, 0, 0, 2, 0, 0);
+  eggG.clearRect(0, 0, 32, 20);
+  x = eggG;
+  pixLive(RB, (g) => rudiHead(g, 14.6, -17.4, -0.18, -0.2, 0, 0, 0, 0), RPAL, {});
+  drawHD(RB, 7, 29);
+  x = m;
+  $('mHead').getContext('2d').drawImage(eggG.canvas, 35, 14, 23, 19, 0, 0, 23, 19);
+  eggPic(false);
+}
+eggB.addEventListener('click', () => {
+  clearTimeout(eggT);
+  eggPic(true);
+  sfx('wuff');
+  buzz(20);
+  eggB.classList.remove('up');
+  void eggB.offsetWidth;
+  eggB.classList.add('up');
+  eggT = setTimeout(() => {
+    eggB.classList.remove('up');
+    eggPic(false);
+  }, 1600);
+});
 const HEART = (on) =>
   '<svg viewBox="0 0 7 6" shape-rendering="crispEdges"><path fill="#0c0d26" d="M0 1h1V0h2v1h1V0h2v1h1v2H6v1H5v1H4v1H3V5H2V4H1V3H0z"/><path fill="' +
   (on ? '#ff4a5a' : '#3a3d6a') +

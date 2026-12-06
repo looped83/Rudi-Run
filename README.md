@@ -60,7 +60,7 @@ Both checks run automatically as a GitHub Action (`.github/workflows/checks.yml`
 
 ## Versioning
 
-Rudi Runs follows [Semantic Versioning](https://semver.org/). The version lives in `js/core.js` (`VERSION`) and is shown in the menu under "Datenschutz" (privacy). This also shows whether a device is still running an older cached version.
+Rudi Runs follows [Semantic Versioning](https://semver.org/). The version lives in `js/core.js` (`VERSION`) and is shown at the bottom of the menu. This also shows whether a device is still running an older cached version.
 
 To release:
 
