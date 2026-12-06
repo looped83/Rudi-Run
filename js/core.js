@@ -11,7 +11,7 @@
  *   st     flow state: start | run | dying | over | pause            scr   #screen element
  */
 // release version (SemVer); bump together with CHANGELOG.md, the checks compare both
-const VERSION = '1.8.1';
+const VERSION = '1.8.2';
 const $ = (id) => document.getElementById(id);
 const cv = $('c'),
   main = cv.getContext('2d'),
@@ -151,36 +151,46 @@ function vol(X, Y, a, b, w, h, c) {
     if (w >= 3) rect(X + a + w - 0.5, Y + b + 0.5, 0.5, h - 1, shade(c, -0.16));
   }
 }
-function texturize(c, y1, n, cols, a) {
-  const g = c.getContext('2d');
-  g.save();
-  g.setTransform(S, 0, 0, S, 0, 0);
-  g.globalCompositeOperation = 'source-atop';
-  g.globalAlpha = a;
-  for (let i = 0; i < n; i++) {
-    g.fillStyle = cols[i % cols.length];
-    g.fillRect(((rnd() * c.lw * 2) | 0) / 2, ((rnd() * y1 * 2) | 0) / 2, 0.5, 0.5);
-  }
-  g.restore();
+// '#rgb' or '#rrggbb' → [r, g, b]
+function rgbOf(c) {
+  const n = parseInt(c.length === 4 ? c[1] + c[1] + c[2] + c[2] + c[3] + c[3] : c.slice(1), 16);
+  return [n >> 16, (n >> 8) & 255, n & 255];
 }
-function snowShade(c) {
+// fine grain on a layer: n dots of half a game pixel (one device pixel, S = 2) in the given
+// colours, only where the layer is drawn (like 'source-atop'). With `snow`, the pixels right
+// below snow then get a soft blue shade. Works on the pixels directly: one readback per layer
+// instead of thousands of tiny fillRect calls.
+function texturize(c, y1, n, cols, a, snow) {
   const g = c.getContext('2d'),
     w = c.width,
     h = c.height,
     id = g.getImageData(0, 0, w, h),
-    d = id.data;
-  for (let y = h - 2; y >= 0; y--)
-    for (let xx = 0; xx < w; xx++) {
-      const i = (y * w + xx) * 4;
-      if (d[i + 3] > 200 && d[i] > 215 && d[i + 1] > 220 && d[i + 2] > 240) {
-        const j = i + w * 4;
-        if (d[j + 3] > 200 && !(d[j] > 215 && d[j + 1] > 220 && d[j + 2] > 240)) {
-          d[j] = ((d[j] + 150) / 2) | 0;
-          d[j + 1] = ((d[j + 1] + 165) / 2) | 0;
-          d[j + 2] = ((d[j + 2] + 225) / 2) | 0;
+    d = id.data,
+    rgb = cols.map(rgbOf),
+    al = Math.round(a * 255) / 255;
+  for (let i = 0; i < n; i++) {
+    // x before y: the same random sequence as ever, so the scenery looks the same
+    const px = (rnd() * c.lw * 2) | 0,
+      o = (((rnd() * y1 * 2) | 0) * w + px) * 4;
+    if (!d[o + 3]) continue;
+    const s = rgb[i % rgb.length];
+    d[o] = s[0] * al + d[o] * (1 - al);
+    d[o + 1] = s[1] * al + d[o + 1] * (1 - al);
+    d[o + 2] = s[2] * al + d[o + 2] * (1 - al);
+  }
+  if (snow)
+    for (let y = h - 2; y >= 0; y--)
+      for (let xx = 0; xx < w; xx++) {
+        const i = (y * w + xx) * 4;
+        if (d[i + 3] > 200 && d[i] > 215 && d[i + 1] > 220 && d[i + 2] > 240) {
+          const j = i + w * 4;
+          if (d[j + 3] > 200 && !(d[j] > 215 && d[j + 1] > 220 && d[j + 2] > 240)) {
+            d[j] = ((d[j] + 150) / 2) | 0;
+            d[j + 1] = ((d[j + 1] + 165) / 2) | 0;
+            d[j + 2] = ((d[j + 2] + 225) / 2) | 0;
+          }
         }
       }
-    }
   g.putImageData(id, 0, 0);
 }
 function tile(img, off, y) {

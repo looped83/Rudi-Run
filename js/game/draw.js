@@ -53,7 +53,6 @@ function drawGround(Z, off) {
     tw = Z.gnd.width,
     rows = (H - G) * S,
     k = PK(),
-    cx = W / 2,
     o0 = (off * S) % tw;
   for (let r = 0; r < rows; r++) {
     const s = 1 + (r / rows) * k,
@@ -87,15 +86,8 @@ function lampXs(off) {
   return L;
 }
 function castShadow(ox, w, LX) {
-  let best = null,
-    bd = 1e9;
-  for (const p of LX) {
-    const d = ox - p;
-    if (Math.abs(d) < Math.abs(bd)) {
-      bd = d;
-      best = p;
-    }
-  }
+  const best = nearLamp(ox, LX),
+    bd = ox - best;
   if (best === null || Math.abs(bd) > 90) return;
   const dir = Math.sign(bd) || 1,
     len = Math.min(34, 8 + 900 / Math.max(12, Math.abs(bd))),
@@ -106,6 +98,10 @@ function castShadow(ox, w, LX) {
   x.globalAlpha = 1;
   x.imageSmoothingEnabled = false;
 }
+// opacity of the reflection per zone, and its fade (rebuilt when the street's height changes)
+const REFA = [0.55, 0.85, 0.4, 0.6, 0.6, 0.6, 0.55, 0.4, 0.85, 0.65];
+let refGr = null,
+  refRows = 0;
 function reflect() {
   const h = H - G,
     rows = h * S,
@@ -120,13 +116,16 @@ function reflect() {
     g.drawImage(cv, 0, sy, W * S, 2, ofs, r, W * S, 2);
   }
   g.globalCompositeOperation = 'destination-in';
-  const gr = g.createLinearGradient(0, 0, 0, rows);
-  gr.addColorStop(0, 'rgba(0,0,0,.55)');
-  gr.addColorStop(0.5, 'rgba(0,0,0,.18)');
-  gr.addColorStop(1, 'rgba(0,0,0,0)');
-  g.fillStyle = gr;
+  if (rows !== refRows) {
+    refRows = rows;
+    refGr = g.createLinearGradient(0, 0, 0, rows);
+    refGr.addColorStop(0, 'rgba(0,0,0,.55)');
+    refGr.addColorStop(0.5, 'rgba(0,0,0,.18)');
+    refGr.addColorStop(1, 'rgba(0,0,0,0)');
+  }
+  g.fillStyle = refGr;
   g.fillRect(0, 0, refC.width, rows);
-  x.globalAlpha = [0.55, 0.85, 0.4, 0.6, 0.6, 0.6, 0.55, 0.4, 0.85, 0.65][zIdx % NZ];
+  x.globalAlpha = REFA[zIdx % NZ];
   x.drawImage(refC, 0, 0, refC.width, rows, 0, G, W, h);
   x.globalAlpha = 1;
 }
@@ -302,8 +301,10 @@ function drawFlag(fx) {
   x.fillStyle = '#ffd27a';
   x.fillText('REKORD', tx, top - 3);
 }
+const ZOOM_C = ['#ff5f5f', '#ffa14d', '#ffd25f', '#b6ff5f', '#5fd3ff', '#a07fc0'];
 function draw() {
   const off = dist + dOff;
+  night = Math.min(1, off / 16000);
   x.setTransform(S, 0, 0, S, 0, 0);
   x.imageSmoothingEnabled = false;
   {
@@ -386,7 +387,6 @@ function draw() {
     x.drawImage(bufC, 0, 0, W, H);
     x.globalAlpha = 1;
   } else drawBG(cz, off);
-  night = Math.min(1, (dist + dOff) / 16000);
   if (night > 0) {
     const Z = ZC[cz];
     x.globalCompositeOperation = 'multiply';
@@ -472,8 +472,8 @@ function draw() {
   }
   x.globalAlpha = 1;
   x.globalCompositeOperation = 'source-over';
-  LXc = lampXs(off);
-  night = Math.min(1, (dist + dOff) / 16000);
+  // lamps in view: lighting of sprites (LXc), shadows, god rays, snow and the WebGL lamps
+  const LX = (LXc = lampXs(off));
   for (const p of prints) {
     const sx = hp(p.wx - off);
     if (sx < -4 || sx > W) continue;
@@ -485,9 +485,6 @@ function draw() {
   drawWalkers(off);
   drawDecos();
   drawGPig();
-  const LX = lampXs(off);
-  LXc = LX;
-  night = Math.min(1, (dist + dOff) / 16000);
   for (const o of obs)
     if (!OB[o.k].fly && !o.flee) {
       const w = OB[o.k].mw + 8;
@@ -512,10 +509,15 @@ function draw() {
   if (lift < 6) castShadow(DX + 13, 22, LX);
   x.imageSmoothingEnabled = false;
   if (P_.zoom > 0) {
-    const rc = ['#ff5f5f', '#ffa14d', '#ffd25f', '#b6ff5f', '#5fd3ff', '#a07fc0'];
     for (let i = 0; i < 6; i++)
       for (let k = 0; k < 6; k++)
-        rect(DX - 20 + k * 4, (G + dog.h - 13 + i + Math.sin(t * 14 + k) * 1.2) | 0, 4, 1, rc[i]);
+        rect(
+          DX - 20 + k * 4,
+          (G + dog.h - 13 + i + Math.sin(t * 14 + k) * 1.2) | 0,
+          4,
+          1,
+          ZOOM_C[i],
+        );
   }
   if (P_.mag > 0) {
     x.globalAlpha = 0.18 + 0.08 * Math.sin(t * 8);

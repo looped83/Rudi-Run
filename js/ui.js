@@ -35,12 +35,8 @@ addEventListener('keydown', (e) => {
   if (['Space', 'ArrowUp', 'KeyW'].includes(e.code)) {
     e.preventDefault();
     if (!e.repeat) press();
-  } else if (e.code === 'KeyM') {
-    muted = !muted;
-    store.set('rudiMute', muted);
-    audioInit();
-    sndUI();
-  } else if (e.code === 'KeyP' || e.code === 'Escape') pause();
+  } else if (e.code === 'KeyM') toggleMute();
+  else if (e.code === 'KeyP' || e.code === 'Escape') pause();
 });
 addEventListener('keyup', (e) => {
   if (e.target && e.target.tagName === 'INPUT') return;
@@ -100,12 +96,7 @@ $('tP').addEventListener('click', () => {
     run();
   }
 });
-$('tS').addEventListener('click', () => {
-  muted = !muted;
-  store.set('rudiMute', muted);
-  audioInit();
-  sndUI();
-});
+$('tS').addEventListener('click', toggleMute);
 $('tM').addEventListener('click', () => {
   audioInit();
   musicOn = !musicOn;
@@ -160,7 +151,7 @@ reset();
 for (const el of document.querySelectorAll('input[name=fps]')) {
   el.checked = +el.value === (MIN_FRAME ? 60 : 120);
   el.addEventListener('change', () => {
-    MIN_FRAME = el.value === '60' ? 10.5 : 0;
+    MIN_FRAME = el.value === '60' ? FRAME_60 : 0;
     store.set('rudiFps', +el.value);
   });
 }

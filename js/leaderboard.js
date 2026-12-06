@@ -11,6 +11,9 @@ const SB = 'https://jdjnncjrrreseqxyvyrp.supabase.co/rest/v1/',
 const myBest = Number(store.get('rudiLbBest', 0)) | 0;
 let lbBusy = false,
   lbRows = null,
+  // when the list was last loaded, and the run of the round that just ended
+  lbAt = 0,
+  lbLast = '',
   nick = String(store.get('rudiNick', '') || '').slice(0, 14);
 const uuid = () =>
   crypto.randomUUID
@@ -77,6 +80,7 @@ async function lbLoad() {
     clearTimeout(t);
     if (!r.ok) throw 0;
     lbRows = await r.json();
+    lbAt = Date.now();
     lbRender(lbRows);
     lbS.textContent = 'live';
   } catch (e) {
@@ -111,11 +115,13 @@ function lbPend() {
   return (Array.isArray(p) ? p : [p]).map((q) => ({ ...q, run: q.run || uuid() }));
 }
 function lbQueue(sc, zone, treats) {
-  if (!lbFits(sc)) return;
-  const q = lbPend();
-  q.push({ sc, zone, treats, run: uuid() });
+  if (!lbFits(sc)) return '';
+  const q = lbPend(),
+    run = uuid();
+  q.push({ sc, zone, treats, run });
   q.sort((a, b) => b.sc - a.sc);
   store.set('rudiLbPend', q.slice(0, 5));
+  return run;
 }
 function lbDrop(run) {
   const q = lbPend().filter((p) => p.run !== run);
@@ -123,7 +129,8 @@ function lbDrop(run) {
 }
 // every run that makes the Top 10 becomes its own entry; sent only with a name
 function lbSubmit(sc, zone, treats) {
-  lbQueue(sc, zone, treats);
+  nfR.textContent = '';
+  lbLast = lbQueue(sc, zone, treats);
   lbRetry();
 }
 async function lbRetry() {
@@ -143,10 +150,14 @@ async function lbRetry() {
         mine.add(Number(res.id));
         store.set('rudiMine', [...mine].slice(-30));
         cloudSave();
-        banner(
-          'Bestenliste',
-          'Platz ' + res.rank + ' mit ' + p.sc.toLocaleString('de-DE') + ' Punkten',
-        );
+        // the round that just ended: its place shows on the game-over screen, which covers
+        // the banners; runs sent later (offline, during a round) get a banner
+        if (st === 'over' && p.run === lbLast) nfR.textContent = ' auf Platz ' + res.rank;
+        else
+          banner(
+            'Bestenliste',
+            'Platz ' + res.rank + ' mit ' + p.sc.toLocaleString('de-DE') + ' Punkten',
+          );
       }
     } catch (e) {
       if (e.message === 'too_fast') {
@@ -173,6 +184,7 @@ const nf = $('nf'),
   nfS = $('nfS'),
   nfC = $('nfC'),
   nfN = $('nfN'),
+  nfR = $('nfR'),
   ovMh = $('ovMh');
 let pend = false;
 function nfShow() {
@@ -210,6 +222,7 @@ $('nfE').addEventListener('click', nfShow);
 lbS.textContent = 'lädt …';
 lbLoad();
 lbRetry();
+// back in the foreground: reload the list only when it is older than a minute
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) lbLoad();
+  if (!document.hidden && Date.now() - lbAt > 60000) lbLoad();
 });

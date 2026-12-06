@@ -257,46 +257,87 @@ function foreG(z) {
     }
   });
 }
+// the steps that build zone z, each a short task (yield between them); the result is the zone
+function* zoneSteps(z) {
+  const Z = ZN[z].b(PORT),
+    fy = (G * FARY[z]) | 0;
+  yield;
+  Z.mf = midFar(z);
+  Z.fg = foreG(z);
+  yield;
+  texturize(
+    Z.far,
+    fy,
+    ((Z.far.lw * fy) / 14) | 0,
+    ['#ffd27a', '#c9a860', '#9ad0ff', '#2a2560'],
+    0.7,
+    1,
+  );
+  yield;
+  texturize(Z.mid, G, ((Z.mid.lw * G) / 3) | 0, ['#000', '#fff'], 0.08, 1);
+  yield;
+  texturize(Z.near, G, ((Z.near.lw * G) / 6) | 0, ['#000', '#fff'], 0.07, 1);
+  yield;
+  texturize(Z.gnd, Z.gnd.lh, Z.gnd.lw * Z.gnd.lh, ['#000', '#fff', '#2a2c48'], 0.12);
+  yield;
+  Z.farB = bloom(Z.far);
+  yield;
+  Z.midB = bloom(Z.mid);
+  yield;
+  Z.nearB = bloom(Z.near);
+  yield;
+  Z.far = blurLayer(Z.far, 2.6, 0.25);
+  if (Z.mf) Z.mf = blurLayer(Z.mf, 2, 0.35);
+  yield;
+  Z.fg = blurLayer(Z.fg, 3.5, 0);
+  const tw = Z.gnd.width,
+    gw = document.createElement('canvas');
+  gw.width = tw * Math.ceil((W * S * 2) / tw + 2);
+  gw.height = Z.gnd.height;
+  const gg = gw.getContext('2d');
+  for (let p = 0; p < gw.width; p += tw) gg.drawImage(Z.gnd, p, 0);
+  Z.gw = gw;
+  return Z;
+}
+// a zone being built: its steps and its own random sequence, kept apart from the game's,
+// so the zone looks the same however its steps are spread over time
+const zoneJob = (z) => ({ z, it: zoneSteps(z), seed: 7 + z * 977 });
+// runs one step; true once the zone is done (then it is cached, zones not needed are dropped)
+function zoneStep(j) {
+  const s0 = seed;
+  seed = j.seed;
+  const r = j.it.next();
+  j.seed = seed;
+  seed = s0;
+  if (!r.done) return false;
+  ZC[j.z] = r.value;
+  for (let k = 0; k < NZ; k++)
+    if (ZC[k] && k !== j.z && k !== zIdx % NZ && k !== prevZ && k !== (zIdx + 1) % NZ) ZC[k] = null;
+  return true;
+}
+// the zone's graphics, built at once if not ready (finishing a prebuild that is under way)
+let zPre = null;
 function zone(z) {
   if (!ZC[z]) {
-    const s0 = seed;
-    seed = 7 + z * 977;
-    const Z = ZN[z].b(PORT),
-      fy = (G * FARY[z]) | 0;
-    Z.mf = midFar(z);
-    Z.fg = foreG(z);
-    texturize(
-      Z.far,
-      fy,
-      ((Z.far.lw * fy) / 14) | 0,
-      ['#ffd27a', '#c9a860', '#9ad0ff', '#2a2560'],
-      0.7,
-    );
-    texturize(Z.mid, G, ((Z.mid.lw * G) / 3) | 0, ['#000', '#fff'], 0.08);
-    texturize(Z.near, G, ((Z.near.lw * G) / 6) | 0, ['#000', '#fff'], 0.07);
-    texturize(Z.gnd, Z.gnd.lh, Z.gnd.lw * Z.gnd.lh, ['#000', '#fff', '#2a2c48'], 0.12);
-    for (const c of [Z.far, Z.mid, Z.near]) snowShade(c);
-    Z.farB = bloom(Z.far);
-    Z.midB = bloom(Z.mid);
-    Z.nearB = bloom(Z.near);
-    Z.far = blurLayer(Z.far, 2.6, 0.25);
-    if (Z.mf) Z.mf = blurLayer(Z.mf, 2, 0.35);
-    Z.fg = blurLayer(Z.fg, 3.5, 0);
-    {
-      const tw = Z.gnd.width,
-        gw = document.createElement('canvas');
-      gw.width = tw * Math.ceil((W * S * 2) / tw + 2);
-      gw.height = Z.gnd.height;
-      const gg = gw.getContext('2d');
-      for (let p = 0; p < gw.width; p += tw) gg.drawImage(Z.gnd, p, 0);
-      Z.gw = gw;
-    }
-    ZC[z] = Z;
-    seed = s0;
-    for (let k = 0; k < NZ; k++)
-      if (ZC[k] && k !== z && k !== zIdx % NZ && k !== prevZ && k !== (zIdx + 1) % NZ) ZC[k] = null;
+    const j = zPre && zPre.z === z ? zPre : zoneJob(z);
+    if (j === zPre) zPre = null;
+    while (!zoneStep(j));
   }
   return ZC[z];
+}
+// prebuilds zone z in the background, one step per idle moment (at the latest after 300 ms),
+// so a zone change never waits for it; layout changes cancel it (build)
+function zonePre(z) {
+  if (ZC[z] || (zPre && zPre.z === z)) return;
+  const j = (zPre = zoneJob(z)),
+    idle = (f) =>
+      window.requestIdleCallback ? requestIdleCallback(f, { timeout: 300 }) : setTimeout(f, 30),
+    tick = () => {
+      if (zPre !== j) return;
+      if (zoneStep(j)) zPre = null;
+      else idle(tick);
+    };
+  idle(tick);
 }
 function tileB(img, off) {
   x.globalCompositeOperation = 'lighter';
@@ -836,6 +877,7 @@ function mkSky(p) {
 function build() {
   seed = 7;
   ZC = [];
+  zPre = null;
   bufC.width = W * S;
   bufC.height = H * S;
   bx.setTransform(S, 0, 0, S, 0, 0);

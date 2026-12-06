@@ -49,16 +49,7 @@ function audioInit() {
   audioIdle();
   if (AC) {
     if (AC.state !== 'running') AC.resume().catch(() => {});
-    if (!unlocked) {
-      try {
-        const b = AC.createBuffer(1, 1, 22050),
-          s = AC.createBufferSource();
-        s.buffer = b;
-        s.connect(AC.destination);
-        s.start(0);
-        unlocked = true;
-      } catch (e) {}
-    }
+    if (!unlocked) unlock();
     return;
   }
   try {
@@ -77,17 +68,26 @@ function audioInit() {
   musicG.gain.value = musicOn ? 0.2 : 0;
   musicG.connect(master);
   if (AC.state !== 'running') AC.resume().catch(() => {});
+  unlock();
+  noiseBuf = AC.createBuffer(1, (AC.sampleRate * 0.5) | 0, AC.sampleRate);
+  const d = noiseBuf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+}
+// iOS unlocks audio with a sound started in a user gesture: a silent one-sample buffer
+function unlock() {
   try {
-    const b = AC.createBuffer(1, 1, 22050),
-      s = AC.createBufferSource();
-    s.buffer = b;
+    const s = AC.createBufferSource();
+    s.buffer = AC.createBuffer(1, 1, 22050);
     s.connect(AC.destination);
     s.start(0);
     unlocked = true;
   } catch (e) {}
-  noiseBuf = AC.createBuffer(1, (AC.sampleRate * 0.5) | 0, AC.sampleRate);
-  const d = noiseBuf.getChannelData(0);
-  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+}
+function toggleMute() {
+  muted = !muted;
+  store.set('rudiMute', muted);
+  audioInit();
+  sndUI();
 }
 function tone(f, dur, type, vol, slide, when, dest) {
   const t0 = when || AC.currentTime,
