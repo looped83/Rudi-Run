@@ -1631,8 +1631,7 @@ button.fc:disabled {
   pointer-events: auto;
   cursor: auto;
 }
-.nf[hidden],
-.nfc[hidden] {
+.nf[hidden] {
   display: none;
 }
 .nf label {
@@ -1740,7 +1739,7 @@ button.fc:disabled {
   align-items: flex-end;
   gap: clamp(20px, 6vw, 40px);
 }
-/* the result takes the room: Rudi a little smaller than in the pause, the line below it quieter */
+/* the result takes the room: Rudi a little smaller than in the pause, no line below it */
 .screen[data-st='over'] .ov {
   gap: 10px;
 }
@@ -1748,9 +1747,7 @@ button.fc:disabled {
   width: clamp(72px, 18vw, 88px);
 }
 .screen[data-st='over'] #ovP {
-  max-width: 60ch;
-  font-size: 14px;
-  color: var(--mut);
+  display: none;
 }
 .screen:not([data-st='over']) .res {
   display: none;
@@ -1794,6 +1791,34 @@ button.fc:disabled {
   text-transform: uppercase;
   text-shadow: var(--sh);
 }
+/* its place in the Top 10, once the server has answered: a gold badge in place of "Punkte" */
+.res .rk {
+  padding: 4px 6px;
+  font:
+    400 8px/1 'Press Start 2P',
+    monospace;
+  font-style: normal;
+  white-space: nowrap;
+  color: #2a1606;
+  background: var(--win);
+  border-radius: 3px;
+  box-shadow: 0 2px 0 #a5520f;
+  margin-top: -4px;
+  animation: rkIn 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+.res .rk[hidden],
+.res .rk:not([hidden]) + small {
+  display: none;
+}
+@keyframes rkIn {
+  from {
+    opacity: 0;
+    transform: scale(1.8);
+  }
+}
+.calm .res .rk {
+  animation: none;
+}
 .res.rec span:first-child b {
   text-shadow:
     0 3px 0 #7a3a10,
@@ -1808,15 +1833,6 @@ button.fc:disabled {
 .ov #shr[hidden],
 .ov #ovR:empty {
   display: none;
-}
-.ov .nfc {
-  pointer-events: auto;
-  cursor: auto;
-  font-size: 14px;
-  color: var(--mut2);
-}
-.nfc b {
-  color: var(--win);
 }
 button.lnk {
   min-height: 32px;
@@ -1938,6 +1954,16 @@ button.lnk:active {
   outline: 2px solid var(--win);
   outline-offset: 1px;
 }
+.svl {
+  display: block;
+  margin: 0 0 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.svf #svNI {
+  text-transform: none;
+}
+.sv #svNM:empty,
 .sv #svM:empty {
   display: none;
 }

@@ -53,7 +53,6 @@ let zIdx = 0,
   dOff = 0;
 // the counters of one round; the world (scenery, obstacles, Rudi) is left as it is
 function resetRun() {
-  socks = 0;
   lives = 3;
   renderLives();
   dieT = 0;
@@ -594,7 +593,6 @@ function update(dt) {
     R.combo = Math.max(R.combo, combo);
     check('combo');
     if (b.k === 'socke') {
-      socks++;
       R.sock++;
       check('sock');
     } else if (b.k === 'ball') {

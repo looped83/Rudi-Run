@@ -252,15 +252,10 @@ function finish() {
     : ['Rudi ist gestolpert!', 'Autsch, Rudi!', "Platt wie 'ne Stulle!", "Rudi braucht 'ne Pause."][
         (rnd() * 4) | 0
       ];
-  // the result in big type (a record glows), the rest of the round in one line below
+  // the result in big type (a record glows)
   $('ovGS').textContent = fmt(score);
   $('ovGT').textContent = fmt(R.treats);
   $('ovG').classList.toggle('rec', rec);
-  ovP.textContent =
-    'bis ' +
-    ZN[zIdx % NZ].n +
-    (socks ? ' · ' + socks + '\u00a0Socke' + (socks > 1 ? 'n' : '') + '\u00a0geklaut' : '') +
-    (mReward ? ' · +' + mReward + '\u00a0Missionsbonus' : '');
   renderMis();
   rollMissions();
   mDone = {};
@@ -278,7 +273,7 @@ function pause() {
   cancelAnimationFrame(raf);
   audioOff();
   draw();
-  nf.hidden = nfC.hidden = true;
+  nf.hidden = true;
   heroMood('sleep');
   ovT.textContent = 'Pause';
   ovP.textContent = 'Rudi macht ein kurzes Nickerchen.';

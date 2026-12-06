@@ -163,7 +163,7 @@ function lbDrop(run) {
 // every run that makes the Top 10 becomes its own entry; sent only with a name. Below the
 // game-over title: how far the run is from the Top 10, or why it does not count
 function lbSubmit(sc, zone, treats) {
-  nfR.textContent = '';
+  ovRk.hidden = true;
   lbLast = lbQueue(sc, zone, treats);
   const r10 = lbRows && lbRows.length >= 10 ? Number(lbRows[9].score) | 0 : 0;
   ovR.textContent =
@@ -188,10 +188,12 @@ async function lbRetry() {
       sent = true;
       lbM.textContent = '';
       if (res && res.rank > 0) {
-        // the round that just ended: its place shows on the game-over screen, which covers
+        // the round that just ended: its place shows as a badge under its points, which cover
         // the banners; runs sent later (offline, during a round) get a banner
-        if (st === 'over' && p.run === lbLast) nfR.textContent = ' auf Platz ' + res.rank;
-        else banner('Bestenliste', 'Platz ' + res.rank + ' mit ' + fmt(p.sc) + ' Punkten');
+        if (st === 'over' && p.run === lbLast) {
+          ovRk.textContent = 'Platz ' + res.rank + ' · Top 10';
+          ovRk.hidden = false;
+        } else banner('Bestenliste', 'Platz ' + res.rank + ' mit ' + fmt(p.sc) + ' Punkten');
       }
     } catch (e) {
       if (e.message === 'too_fast') {
@@ -217,44 +219,53 @@ const ovR = $('ovR'),
   nf = $('nf'),
   nfI = $('nfI'),
   nfS = $('nfS'),
-  nfC = $('nfC'),
-  nfN = $('nfN'),
-  nfR = $('nfR'),
+  ovRk = $('ovRk'),
+  svNI = $('svNI'),
+  svNM = $('svNM'),
   ovMh = $('ovMh'),
   shr = $('shr');
 let pend = false;
+svNI.value = nick;
 function nfShow() {
-  nfI.value = nick;
-  nfS.textContent = pend ? 'Überspringen' : 'Abbrechen';
   nf.hidden = false;
-  nfC.hidden = ovMh.hidden = ovM.hidden = ovC.hidden = shr.hidden = $('ovS').hidden = true;
+  ovMh.hidden = ovM.hidden = ovC.hidden = shr.hidden = $('ovS').hidden = true;
   if (matchMedia('(pointer:fine)').matches) nfI.focus({ preventScroll: true });
 }
 function nfDone() {
   nf.hidden = true;
   nfI.blur();
-  nfN.textContent = nick;
-  nfC.hidden = !nick;
   ovMh.hidden = ovM.hidden = ovC.hidden = shr.hidden = $('ovS').hidden = false;
   lock = Math.max(lock, performance.now() + 400);
   pend = false;
   lbRetry();
 }
-for (const el of [nf, nfC]) el.addEventListener('pointerdown', (e) => e.stopPropagation());
-// a new name applies to later runs; entries keep the name they were set under
+nf.addEventListener('pointerdown', (e) => e.stopPropagation());
+// a new name applies to later runs; entries keep the name they were set under. Asked for
+// after the first Top-10 run, changed in the menu under "Spielstand"
+function setNick(v) {
+  nick = svNI.value = v;
+  store.set('rudiNick', v);
+  cloudSave();
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+}
 nf.addEventListener('submit', (e) => {
   e.preventDefault();
   const v = cleanNick(nfI.value);
-  if (v) {
-    nick = v;
-    store.set('rudiNick', v);
-    cloudSave();
-    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-  }
+  if (v) setNick(v);
   nfDone();
 });
 nfS.addEventListener('click', nfDone);
-$('nfE').addEventListener('click', nfShow);
+$('svN').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const v = cleanNick(svNI.value);
+  svNI.blur();
+  if (!v) return (svNM.textContent = 'Bitte gib einen Namen ein.');
+  if (v === nick) return (svNM.textContent = 'So heißt du schon.');
+  setNick(v);
+  lbMe();
+  lbRetry();
+  svNM.textContent = 'Gespeichert. Neue Einträge in der Top 10 stehen unter „' + v + '“.';
+});
 lbS.textContent = 'lädt …';
 lbMe();
 lbLoad();

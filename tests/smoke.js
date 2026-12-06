@@ -250,7 +250,11 @@ async function run(label, options) {
     (await page.isVisible('#shr')) && !(await page.isVisible('#ovR')),
     'share button shows on game over, no Top-10 gap while places are free',
   );
-  check((await page.textContent('#nfN')) === 'René', 'saved name is shown');
+  check(
+    (await page.inputValue('#svNI')) === 'René' &&
+      (await page.textContent('#ovRk')) === 'Platz 3 · Top 10',
+    'name in the menu under "Spielstand", the Top-10 place as a badge under the points',
+  );
   await page.waitForTimeout(1800);
   const sv = saves[saves.length - 1];
   check(
