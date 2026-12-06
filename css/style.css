@@ -520,6 +520,11 @@ main {
 .stats > .nx {
   flex: 1 1 12em;
 }
+/* game over: points and treats of the round stand in big type above, so only the way to the
+   next outfit stays (record and account are in the menu and the Top 10) */
+.screen[data-st='over'] .stats > :not(.nx) {
+  display: none;
+}
 .ov .stats[hidden],
 .screen:not([data-st='start']):not([data-st='over']) .stats {
   display: none;
