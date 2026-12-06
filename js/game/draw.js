@@ -304,7 +304,8 @@ function drawFlag(fx) {
 const ZOOM_C = ['#ff5f5f', '#ffa14d', '#ffd25f', '#b6ff5f', '#5fd3ff', '#a07fc0'];
 function draw() {
   const off = dist + dOff;
-  night = Math.min(1, off / 16000);
+  // dusk turns to night over a round; the attract run keeps the dusk, so its loop shows no seam
+  night = demo ? 0 : Math.min(1, dist / 16000);
   x.setTransform(S, 0, 0, S, 0, 0);
   x.imageSmoothingEnabled = false;
   {

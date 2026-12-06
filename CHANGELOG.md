@@ -3,6 +3,14 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.8.5] – 2026-12-06
+
+### Changed
+
+- Start screen: the run in the background loops through Kreuzberg without a seam; no more flash when it starts over, and it no longer gets darker before jumping back
+- Less work on the start screen: the next zone is no longer prepared while the start screen is showing
+- A round started from the start screen begins at dusk, like every other round
+
 ## [1.8.4] – 2026-12-06
 
 ### Changed

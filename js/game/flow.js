@@ -83,11 +83,14 @@ function demoLoop(ts) {
   dlast = ts;
   demoBot();
   update(dt);
-  // stays in Kreuzberg: a soft flash hides the jump back to the start of the zone
-  if (dist > ZLEN - 300) {
-    reset();
-    mkWalkers();
-    flash = 0.7;
+  // stays in Kreuzberg without a seam: distance steps back while dOff steps forward, so the
+  // scroll (scenery, walkers, clouds) runs on; turns before the next zone is prepared (0.45 ZLEN)
+  if (dist > 1700) {
+    dist -= 1200;
+    dOff += 1200;
+    nextObs -= 1200;
+    nextItem -= 1200;
+    nextDeco -= 1200;
   }
   draw();
 }
