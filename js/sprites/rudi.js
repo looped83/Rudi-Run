@@ -610,7 +610,8 @@ let snowAcc = 0,
   shakeR = 0,
   thought = null,
   thinkT = 8;
-function rudi(px, g0, st) {
+// o: changes to the sitting pose (eyes, head, tongue …), for the pictures in the menu
+function rudi(px, g0, st, o) {
   if (st === 'sit') {
     const P = {
       hx: 14.6,
@@ -624,6 +625,7 @@ function rudi(px, g0, st) {
       tongue: t % 5 < 2.2 ? 0.8 + 0.2 * Math.sin(t * 12) : 0,
       beard: Math.sin(t * 2.4) * 0.2,
     };
+    if (o) Object.assign(P, o);
     pixLive(RB, (g) => rudiSitVec(g, P), RPAL, {});
     drawHD(RB, px, g0);
     if (fit !== 'none') {

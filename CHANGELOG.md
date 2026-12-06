@@ -3,7 +3,12 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
-## [1.9.1] – 2026-12-06
+## [1.10.0] – 2026-12-06
+
+### Added
+
+- Menu bar on phones and tablets: Rudi's head, small and in pixel art, in front of "Rudi Runs"
+- Easter egg: above the version Rudi sleeps, small z's rising. A tap wakes him: he barks "Wuff!", hops and dozes off again. He wears the chosen outfit; the calm picture keeps him still
 
 ### Changed
 

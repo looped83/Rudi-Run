@@ -11,7 +11,7 @@
  *   st     flow state: start | run | dying | over | pause            scr   #screen element
  */
 // release version (SemVer); bump together with CHANGELOG.md, the checks compare both
-const VERSION = '1.9.1';
+const VERSION = '1.10.0';
 const $ = (id) => document.getElementById(id);
 // numbers as Germans read them: 12.345
 const fmt = (n) => n.toLocaleString('de-DE');

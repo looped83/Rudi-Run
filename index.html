@@ -210,7 +210,9 @@
       </div>
       <div class="below" id="menu">
         <div class="mbar">
-          <span>Rudi Runs</span>
+          <span
+            ><canvas id="mHead" width="23" height="19" aria-hidden="true"></canvas>Rudi Runs</span
+          >
           <div class="hb" id="mB">
             <button type="button" class="ib" id="mClose" aria-label="Menü schließen">
               <svg viewBox="0 0 10 10" shape-rendering="crispEdges" fill="currentColor">
@@ -367,6 +369,11 @@
           <button type="button" class="chip" id="prD">Meine Daten löschen</button>
           <p id="prM" role="status"></p>
         </section>
+        <button type="button" class="egg" id="egg" aria-label="Rudi schläft. Antippen weckt ihn.">
+          <canvas id="eggC" width="64" height="60"></canvas
+          ><span class="zz" aria-hidden="true"><i>z</i><i>z</i><i>z</i></span
+          ><span class="wuff" aria-hidden="true">Wuff!</span>
+        </button>
         <p class="ver" id="ver"></p>
       </div>
     </main>

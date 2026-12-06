@@ -1062,6 +1062,17 @@ button.fc:disabled {
       monospace;
     color: var(--acc);
   }
+  /* Rudi's head in front of the title */
+  .mbar > span {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  #mHead {
+    width: 23px;
+    height: 19px;
+    image-rendering: pixelated;
+  }
   .below > .sec:first-of-type,
   .below > .board {
     margin-top: 8px;
@@ -1493,10 +1504,119 @@ button.lnk:active {
 .priv #prM:empty {
   display: none;
 }
-/* version: below the last box of the menu, centred */
+/* easter egg: Rudi asleep above the version; a tap wakes him (js/game/hud.js) */
+.egg {
+  position: relative;
+  display: block;
+  width: 64px;
+  height: 60px;
+  min-height: 0;
+  margin: 24px auto 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  border-radius: 4px;
+  touch-action: manipulation;
+}
+.egg:active {
+  transform: none;
+  box-shadow: none;
+}
+.egg canvas {
+  display: block;
+  width: 64px;
+  height: 60px;
+  image-rendering: pixelated;
+}
+.egg.up canvas {
+  animation: eggHop 0.45s ease-out;
+}
+@keyframes eggHop {
+  40% {
+    transform: translateY(-10px);
+  }
+}
+/* snoring: small z's rise from the empty space above his head */
+.egg .zz i {
+  position: absolute;
+  left: 46px;
+  top: 6px;
+  font:
+    400 8px/1 'Press Start 2P',
+    monospace;
+  font-style: normal;
+  color: var(--mut2);
+  opacity: 0;
+  animation: eggZ 3s linear infinite;
+}
+.egg .zz i:nth-child(2) {
+  animation-delay: 1s;
+}
+.egg .zz i:nth-child(3) {
+  animation-delay: 2s;
+}
+@keyframes eggZ {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.7);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(10px, -18px) scale(1.2);
+  }
+}
+.egg .wuff {
+  position: absolute;
+  left: 52px;
+  top: -2px;
+  padding: 3px 4px;
+  font:
+    400 8px/1 'Press Start 2P',
+    monospace;
+  color: var(--bg);
+  background: var(--ink);
+  border-radius: 3px;
+  opacity: 0;
+  pointer-events: none;
+}
+.egg.up .zz {
+  display: none;
+}
+.egg.up .wuff {
+  animation: eggWuff 1.6s ease-out both;
+}
+@keyframes eggWuff {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  10%,
+  80% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+/* calm picture: one quiet z, no hop */
+.calm .egg .zz i {
+  animation: none;
+  opacity: 0.8;
+}
+.calm .egg .zz i + i {
+  display: none;
+}
+.calm .egg.up canvas {
+  animation: none;
+}
+/* version: below the sleeping Rudi, centred */
 .below > .ver {
   width: max-content;
-  margin: 16px auto 0;
+  margin: 8px auto 0;
   padding: 4px 8px;
   border-radius: 4px;
   border: 1px solid var(--acc);

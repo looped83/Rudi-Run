@@ -120,6 +120,11 @@ function noise(dur, vol, fq, when, dest, type) {
   s.stop(t0 + dur + 0.03);
 }
 const SFX = {
+  // a small double bark (easter egg in the menu)
+  wuff() {
+    tone(420, 0.09, 'square', 0.14, 260);
+    tone(470, 0.11, 'square', 0.14, 280, AC.currentTime + 0.16);
+  },
   jump() {
     tone(330, 0.14, 'square', 0.16, 660);
   },

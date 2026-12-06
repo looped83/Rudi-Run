@@ -339,6 +339,15 @@ async function run(label, options) {
     'delete my data: removed in the database and on the device, settings kept',
   );
 
+  // easter egg: a tap wakes the sleeping Rudi above the version, he dozes off again
+  await page.evaluate(() => document.getElementById('egg').click());
+  const woke = await page.evaluate(() => document.getElementById('egg').classList.contains('up'));
+  await page.waitForTimeout(1800);
+  check(
+    woke && !(await page.evaluate(() => document.getElementById('egg').classList.contains('up'))),
+    'a tap wakes Rudi above the version, then he sleeps again',
+  );
+
   check(external.length === 0, `no third-party requests ${external.join(', ')}`);
   check(missing.length === 0, `all files found ${missing.join(', ')}`);
   check(errors.length === 0, `no JavaScript errors ${errors.join(' | ')}`);

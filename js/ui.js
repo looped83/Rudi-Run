@@ -228,6 +228,7 @@ shr.addEventListener('click', async () => {
 $('upd').addEventListener('pointerdown', (e) => e.stopPropagation());
 $('upd').addEventListener('click', () => location.reload());
 $('ver').textContent = 'Rudi Runs ' + VERSION;
+menuRudi();
 renderFits();
 puIcons();
 renderMis();
