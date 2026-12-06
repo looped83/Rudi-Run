@@ -3,6 +3,12 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.8.8] – 2026-12-06
+
+### Fixed
+
+- Touch: a tap just beside the menu button on the game-over screen no longer starts a new round that the menu then pauses at once (it came back as "Pause" with "Weiterspielen" instead of the game-over screen). Taps close to any button on the start, pause and game-over screens now count for nothing; the browser may still pass the click on to the button
+
 ## [1.8.7] – 2026-12-06
 
 ### Fixed

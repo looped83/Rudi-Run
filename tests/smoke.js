@@ -231,6 +231,11 @@ async function run(label, options) {
     });
     check(gap < 1, `game fills the whole screen, no margins (${gap}px)`);
     const burger = await page.locator('#tMenu').boundingBox();
+    // a near miss on the burger: the click may still reach the button, the tap must not start a round
+    await page.waitForTimeout(500);
+    await page.touchscreen.tap(burger.x - 10, burger.y + burger.height / 2);
+    await page.waitForTimeout(400);
+    check((await state()) === 'over', 'a tap beside the burger keeps the game-over screen');
     await page.tap('#tMenu');
     await page.waitForTimeout(400);
     check(await page.evaluate(() => document.body.classList.contains('mo')), 'burger menu opens');

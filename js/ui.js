@@ -3,12 +3,24 @@
  */
 // in a round a touch jumps at once; on the start, pause and game-over screens only a real tap
 // (released in place, not cancelled) counts, so the iOS swipe up to the home screen, which
-// begins as a touch on the game, never starts or resumes a round
+// begins as a touch on the game, never starts or resumes a round.
+// A tap just beside a button counts for nothing: touch browsers may still send its click to the
+// button (touch adjustment) while the pointer reaches the game, so a near miss on the burger
+// would start a round and the menu pause it at once.
 let tap = null;
+const nearBtn = (x, y) => {
+  for (const b of scr.querySelectorAll('button')) {
+    const r = b.getBoundingClientRect();
+    if (r.width && x > r.left - 24 && x < r.right + 24 && y > r.top - 24 && y < r.bottom + 24)
+      return true;
+  }
+  return false;
+};
 scr.addEventListener('pointerdown', (e) => {
   e.preventDefault();
   if (st === 'run') press();
-  else tap = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp };
+  else if (!nearBtn(e.clientX, e.clientY))
+    tap = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp };
 });
 const up = (e) => {
   held = false;
