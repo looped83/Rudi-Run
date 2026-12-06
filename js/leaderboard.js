@@ -75,7 +75,7 @@ async function lbLoad() {
     lbRows = await r.json();
     lbAt = Date.now();
     lbRender(lbRows);
-    lbS.textContent = 'live';
+    lbS.textContent = '';
   } catch (e) {
     lbS.textContent = 'gerade nicht erreichbar';
   }
