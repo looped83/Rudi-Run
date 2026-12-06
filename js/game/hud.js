@@ -536,9 +536,6 @@ function renderMis() {
     .map((id, i) => misCard(id, i, live, mDone[id] ? 'ok' + (over ? ' new' : '') : ''))
     .join('');
   ovM.querySelectorAll('canvas').forEach((c, i) => misArt(c, act[i]));
-  const open = act.reduce((a, id) => a + (mDone[id] ? 0 : MS[id][3] || 50), 0);
-  ovMs.textContent =
-    over && mReward ? '+' + mReward + ' verdient' : open ? 'bis zu +' + open + ' Leckerlis' : '';
 }
 // after the round, once missions are rolled (flow.js): a card done turns away a moment after its
 // stamp and comes back as the mission that takes its place. Driven by the CSS animation's end,
@@ -555,9 +552,8 @@ function misFlip() {
     });
   }
 }
-const ovMs = $('ovMs'),
-  MSTAMP =
-    '<svg class="stamp" viewBox="-1 0 9 9" shape-rendering="crispEdges" aria-hidden="true"><rect x="-1" width="9" height="9" rx="2" fill="#ffd27a"/><path fill="#2a1606" d="M6 2h1v1H6zM5 3h2v1H5zM0 4h1v1H0zM4 4h2v1H4zM0 5h2v1H0zM3 5h2v1H3zM1 6h3v1H1zM2 7h1v1H2z"/></svg>';
+const MSTAMP =
+  '<svg class="stamp" viewBox="-1 0 9 9" shape-rendering="crispEdges" aria-hidden="true"><rect x="-1" width="9" height="9" rx="2" fill="#ffd27a"/><path fill="#2a1606" d="M6 2h1v1H6zM5 3h2v1H5zM0 4h1v1H0zM4 4h2v1H4zM0 5h2v1H0zM3 5h2v1H3zM1 6h3v1H1zM2 7h1v1H2z"/></svg>';
 // after a round: the best value of each mission still open; done ones leave the list
 function misBest() {
   for (const id of act) {

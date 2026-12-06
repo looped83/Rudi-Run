@@ -556,7 +556,7 @@ main {
 /* header and cards as wide as the stats above them (40ch of 14 px text) */
 .ov .mh {
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
   align-items: baseline;
   gap: 8px;
   width: 100%;
@@ -571,9 +571,6 @@ main {
   font:
     400 10px/1 'Press Start 2P',
     monospace;
-}
-.ov .mh em {
-  font-style: normal;
 }
 .ov ul {
   list-style: none;
@@ -1791,21 +1788,77 @@ button.fc:disabled {
   text-transform: uppercase;
   text-shadow: var(--sh);
 }
-/* its place in the Top 10, once the server has answered: a third number, popping in */
+/* its place in the Top 10, once the server has answered: a third number in gold that lands like
+   a stamp, sends out a ring of pixel sparks and keeps glowing */
 .res #ovRk {
-  animation: rkIn 0.35s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+  position: relative;
+  animation: rkIn 0.4s cubic-bezier(0.3, 1.4, 0.5, 1) both;
 }
 .res #ovRk[hidden] {
   display: none;
 }
+.res #ovRk b {
+  font-size: clamp(20px, 6vw, 30px);
+  color: var(--win);
+  animation: rkGlow 1.6s ease-in-out 0.4s infinite alternate;
+}
+.res #ovRk::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: 6px;
+  height: 6px;
+  margin: -3px;
+  box-shadow:
+    0 -22px var(--win),
+    16px -16px #fff,
+    22px 0 var(--win),
+    16px 16px #fff,
+    0 22px var(--win),
+    -16px 16px #fff,
+    -22px 0 var(--win),
+    -16px -16px #fff,
+    9px -21px #fff,
+    21px 9px #fff,
+    -9px 21px #fff,
+    -21px -9px #fff;
+  opacity: 0;
+  pointer-events: none;
+  animation: rkBurst 0.7s ease-out 0.3s;
+}
 @keyframes rkIn {
   from {
     opacity: 0;
-    transform: scale(0.4);
+    transform: scale(2.6) rotate(-8deg);
   }
 }
-.calm .res #ovRk {
+@keyframes rkGlow {
+  to {
+    text-shadow:
+      0 3px 0 #7a3a10,
+      0 0 16px rgba(255, 210, 122, 0.85);
+  }
+}
+@keyframes rkBurst {
+  from {
+    opacity: 1;
+    transform: scale(0.5);
+  }
+  70% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+.calm .res #ovRk,
+.calm .res #ovRk b {
   animation: none;
+}
+.calm .res #ovRk::after {
+  display: none;
 }
 .res.rec span:first-child b {
   text-shadow:

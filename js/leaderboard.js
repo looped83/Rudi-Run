@@ -188,11 +188,16 @@ async function lbRetry() {
       sent = true;
       lbM.textContent = '';
       if (res && res.rank > 0) {
-        // the round that just ended: its place shows as a third number beside points and treats, which cover
-        // the banners; runs sent later (offline, during a round) get a banner
+        // the round that just ended: its place lands as a third number beside points and treats,
+        // with a fanfare, a happy Rudi and, unless it is a record, a title to match (the overlay
+        // covers the banners); runs sent later (offline, during a round) get a banner
         if (st === 'over' && p.run === lbLast) {
           ovRk.firstChild.textContent = '#' + res.rank;
           ovRk.hidden = false;
+          if (!$('ovG').classList.contains('rec')) ovT.textContent = 'Ab in die Top 10!';
+          heroMood('joy');
+          sfx('top');
+          buzz([30, 60, 30, 60, 80]);
         } else banner('Bestenliste', 'Platz ' + res.rank + ' mit ' + fmt(p.sc) + ' Punkten');
       }
     } catch (e) {
