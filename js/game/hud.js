@@ -87,18 +87,12 @@ const FART = {
 };
 function fitThumb(c, f) {
   const g = c.getContext('2d'),
-    m = x,
-    of = fit,
-    ot = t;
+    of = fit;
   g.setTransform(2, 0, 0, 2, 0, 0);
   g.clearRect(0, 0, 32, 30);
-  x = g;
   fit = f;
-  t = 1.3;
-  rudi(7, 29, 'sit');
-  t = ot;
+  onCanvas(g, 1.3, () => rudi(7, 29, 'sit'));
   fit = of;
-  x = m;
 }
 // outfits unlocked that the player has seen in the menu; one more shows a dot on the burger
 const fitsOpen = () => FITS.filter((f) => bank >= f[2]).length;
@@ -121,16 +115,10 @@ function fitsShown() {
 }
 // a treat on a 44 × 44 canvas
 function treatIcon(c) {
-  const g = c.getContext('2d'),
-    m = x,
-    ot = t;
+  const g = c.getContext('2d');
   g.imageSmoothingEnabled = false;
   g.setTransform(4, 0, 0, 4, 0, 12);
-  x = g;
-  t = 0;
-  misItem('treat');
-  x = m;
-  t = ot;
+  onCanvas(g, 0, () => misItem('treat'));
 }
 const FLOCK =
   '<svg viewBox="0 0 7 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h3v1h1v2H5V1H2v2H1V1h1zM0 3h7v5H0z"/><path fill="#23265c" d="M3 5h1v2H3z"/></svg>';
@@ -186,18 +174,12 @@ function renderFits() {
   fitDot();
 }
 function puIcons() {
-  const m = x,
-    ot = t;
-  t = 0;
-  document.querySelectorAll('canvas[data-k]').forEach((c) => {
+  for (const c of document.querySelectorAll('canvas[data-k]')) {
     const g = c.getContext('2d');
     g.setTransform(4, 0, 0, 4, 0, 0);
     g.imageSmoothingEnabled = false;
-    x = g;
-    drawItem({ x: 2, y: 2 - G, k: c.dataset.k, bare: 1 });
-  });
-  x = m;
-  t = ot;
+    onCanvas(g, 0, () => drawItem({ x: 2, y: 2 - G, k: c.dataset.k, bare: 1 }));
+  }
 }
 // the overlay's Rudi, drawn 10 times a second while it shows (flow.js), in one of four moods:
 // sit (start screen), sleep (pause: lies on the ground, z's rise), joy (new record: hops with
@@ -206,15 +188,13 @@ function puIcons() {
 let ht = 0,
   heroM = 'sit';
 function hero() {
-  const hc = $('hero'),
-    hg = hc.getContext('2d'),
-    m = x,
-    ot = t,
-    mv = !calm;
+  const hg = $('hero').getContext('2d');
   hg.setTransform(2, 0, 0, 2, 0, 0);
   hg.clearRect(0, 0, 32, 30);
-  x = hg;
-  t = ht;
+  onCanvas(hg, ht, heroPic);
+}
+function heroPic() {
+  const mv = !calm;
   if (heroM === 'sleep' || heroM === 'daze') {
     rudiLie(3, 29, heroM);
     x.fillStyle = heroM === 'sleep' ? '#b8bde0' : '#ffd25f';
@@ -259,8 +239,6 @@ function hero() {
       x.fillRect(sx, sy - 0.5, 0.5, 1.5);
     }
   } else rudi(7, 29, 'sit', 0);
-  t = ot;
-  x = m;
 }
 // sets the overlay's Rudi to a mood and draws him at once
 function heroMood(k) {
@@ -275,22 +253,18 @@ const eggB = $('egg'),
 let eggT = 0;
 // 32 × 20 picture (64 × 40 pixels), in his chosen outfit
 function eggPic(awake) {
-  const m = x;
   eggG.setTransform(2, 0, 0, 2, 0, 0);
   eggG.clearRect(0, 0, 32, 20);
-  x = eggG;
-  rudiLie(3, 19, awake ? 'wake' : 'sleep');
-  x = m;
+  onCanvas(eggG, null, () => rudiLie(3, 19, awake ? 'wake' : 'sleep'));
 }
 // the head alone (no body), drawn on the egg's canvas and cut from it
 function menuRudi() {
-  const m = x;
   eggG.setTransform(2, 0, 0, 2, 0, 0);
   eggG.clearRect(0, 0, 32, 20);
-  x = eggG;
-  pixLive(RB, (g) => rudiHead(g, 14.6, -17.4, -0.18, -0.2, 0, 0, 0, 0), RPAL, {});
-  drawHD(RB, 7, 29);
-  x = m;
+  onCanvas(eggG, null, () => {
+    pixLive(RB, (g) => rudiHead(g, 14.6, -17.4, -0.18, -0.2, 0, 0, 0, 0), RPAL, {});
+    drawHD(RB, 7, 29);
+  });
   $('mHead').getContext('2d').drawImage(eggG.canvas, 35, 14, 23, 19, 0, 0, 23, 19);
   eggPic(false);
 }
@@ -454,28 +428,19 @@ const MART = {
 };
 function misArt(c, id) {
   const g = c.getContext('2d'),
-    m = x,
-    ot = t,
     [n, ox, oy, fn] = MART[MS[id][1]];
   g.clearRect(0, 0, 88, 88);
   g.imageSmoothingEnabled = false;
   g.setTransform(n, 0, 0, n, ox, oy);
-  x = g;
-  t = 0;
-  fn(id);
-  x = m;
-  t = ot;
+  onCanvas(g, 0, () => fn(id));
 }
-// the cards: picture, goal in big type, short label, progress and reward. Progress is the best
-// value so far on the start screen and this round's value in the pause and after the round.
-// Missions done in the round glow and get a stamp; after the round they pop in one by one
-// one card: goal, label, progress v of n and reward; cls marks done (ok, new) or just in (fresh)
 // short form for a card: [kicker, goal in big type, label]; a zone goal is LEVEL n as the zone
 // banner counts it (zone index + 1), with the place's name below
 function misShort(id) {
   const [, k, n] = MS[id];
   return k === 'zone' && n < NZ ? ['LEVEL', String(n + 1), ZN[n].n] : ['', ...MSH[id]];
 }
+// one card: goal, label, progress v of n and reward; cls marks done (ok, new) or just in (fresh)
 function misCard(id, i, live, cls) {
   const [txt, k, n, r0] = MS[id],
     [kick, w, lb] = misShort(id),

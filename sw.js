@@ -26,6 +26,10 @@ self.addEventListener('install', (e) => {
         'icon-light-180.png',
         'icon-light-192.png',
         'icon-light-512.png',
+        // referenced only from the manifests and the CSS, not from index.html
+        'icon-maskable-512.png',
+        'icon-light-maskable-512.png',
+        'fonts/dm-sans-latin-600-normal.woff2',
       ]);
       for (const [, u] of html.matchAll(/(?:src|href)="([^"#:]+)"/g)) urls.add(u);
       await cache.put('./', res);

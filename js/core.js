@@ -11,14 +11,29 @@
  *   st     flow state: start | run | dying | over | pause            scr   #screen element
  */
 // release version (SemVer); bump together with CHANGELOG.md, the checks compare both
-const VERSION = '1.13.0';
+const VERSION = '1.13.1';
 const $ = (id) => document.getElementById(id);
-// numbers as Germans read them: 12.345
-const fmt = (n) => n.toLocaleString('de-DE');
+// numbers as Germans read them: 12.345 (one formatter, the HUD score changes many times a second)
+const NF = new Intl.NumberFormat('de-DE'),
+  fmt = (n) => NF.format(n);
 const cv = $('c'),
   main = cv.getContext('2d'),
   scr = $('screen');
 let x = main;
+// draws fn() into the context g, at picture time tt if given (else the game time), then gives
+// the game its context and time back, also if fn throws: menu pictures, overlay, thumbnails
+function onCanvas(g, tt, fn) {
+  const m = x,
+    ot = t;
+  x = g;
+  if (tt != null) t = tt;
+  try {
+    fn();
+  } finally {
+    x = m;
+    t = ot;
+  }
+}
 const bufC = document.createElement('canvas'),
   bx = bufC.getContext('2d');
 const sc = $('sc'),

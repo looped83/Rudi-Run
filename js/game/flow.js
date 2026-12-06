@@ -14,6 +14,15 @@ if (window.IntersectionObserver)
     },
     { threshold: 0.5 },
   ).observe(scr);
+// the overlays rest after a minute without a tap or key: the attract run, the game-over scene
+// and the overlay's Rudi keep their last picture instead of drawing on for a screen nobody
+// watches. The next input brings them back where they stopped
+const REST = 60000;
+let actT = performance.now();
+const resting = () => performance.now() - actT > REST,
+  stir = () => (actT = performance.now());
+for (const ev of ['pointerdown', 'keydown'])
+  addEventListener(ev, stir, { capture: true, passive: true });
 /* attract mode: behind the start screen Rudi runs through Kreuzberg by himself. Runs at ~30 fps,
    only while the start screen is visible, never in the calm picture; silent, no missions. */
 let draf = 0,
@@ -83,6 +92,8 @@ function autoBot() {
 }
 function demoLoop(ts) {
   if (!demoOK()) return demoStop();
+  // at rest the run halts as it is (demo stays on, the world is kept), see the timer below
+  if (resting()) return (draf = 0);
   draf = requestAnimationFrame(demoLoop);
   if (ts - dlast < 31) return;
   const dt = Math.min(0.034, (ts - dlast) / 1000);
@@ -101,11 +112,25 @@ function demoLoop(ts) {
   draw();
 }
 setInterval(() => {
-  if (ov.hidden || document.hidden || !scrVis || document.body.classList.contains('mo')) return;
+  if (
+    ov.hidden ||
+    document.hidden ||
+    !scrVis ||
+    document.body.classList.contains('mo') ||
+    resting()
+  )
+    return;
   ht += 0.1;
   hero();
   if (st === 'start') {
-    if (demo) return;
+    if (demo) {
+      // back from rest: the attract run goes on where it halted
+      if (!draf) {
+        dlast = performance.now();
+        draf = requestAnimationFrame(demoLoop);
+      }
+      return;
+    }
     if (demoOK()) return demoStart();
     t = ht;
     draw();
@@ -221,6 +246,7 @@ function over() {
     });
 }
 function finish() {
+  stir();
   ovDone();
   st = scr.dataset.st = 'over';
   cancelAnimationFrame(raf);
@@ -268,6 +294,7 @@ function finish() {
 }
 function pause() {
   if (st !== 'run') return;
+  stir();
   ovDone();
   st = scr.dataset.st = 'pause';
   cancelAnimationFrame(raf);

@@ -137,6 +137,7 @@ const sleep = () => {
 function wake() {
   if (!document.hidden && sky && sky.getContext('2d').getImageData(0, 0, 1, 1).data[3] === 0)
     return location.reload();
+  stir();
   glOn();
   if (st !== 'run') draw();
 }
