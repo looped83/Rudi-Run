@@ -169,6 +169,15 @@
               </div>
               <p class="tag">Von Kreuzberg bis zum Ku'damm</p>
             </div>
+            <div class="res" id="ovG">
+              <span><b id="ovGS">0</b><small>Punkte</small></span
+              ><span
+                ><b
+                  ><canvas id="ovGC" width="44" height="44" aria-hidden="true"></canvas
+                  ><i id="ovGT">0</i></b
+                ><small>Leckerlis</small></span
+              ><span id="ovRk" hidden><b></b><small>Platz</small></span>
+            </div>
             <p id="ovP">Tippen zum Springen, halten springt höher.</p>
             <p id="ovR"></p>
             <div class="stats" id="ovS">
@@ -190,17 +199,10 @@
               </div>
               <button type="button" class="lnk" id="nfS">Überspringen</button>
             </form>
-            <p class="nfc" id="nfC" hidden>
-              Eingetragen als <b id="nfN"></b><span id="nfR"></span> ·
-              <button type="button" class="lnk" id="nfE">ändern</button>
-            </p>
-            <div class="mh" id="ovMh"><span>Missionen</span><em id="ovMs"></em></div>
+            <div class="mh" id="ovMh"><span>Missionen</span></div>
             <ul id="ovM"></ul>
             <button type="button" class="chip" id="upd" hidden>Neue Version laden</button>
-            <div class="acts">
-              <button type="button" class="cta" id="ovC">Los geht's</button
-              ><button type="button" class="chip" id="shr">Teilen</button>
-            </div>
+            <button type="button" class="cta" id="ovC">Los geht's</button>
           </div>
         </div>
         <div class="keys" aria-hidden="true">
@@ -230,6 +232,9 @@
             <h2 id="lbT">Top 10</h2>
             <span id="lbS"></span>
           </div>
+          <p class="me" id="lbMe">
+            <small>Dein Rekord</small><b id="lbMeB">0</b><span id="lbMeR"></span>
+          </p>
           <ol id="lbL">
             <li class="empty">Bestenliste wird geladen …</li>
           </ol>
@@ -238,13 +243,19 @@
         <section class="sec" aria-labelledby="fitT">
           <div class="sh">
             <h2 id="fitT">Rudis Outfits</h2>
-            <span id="bank"></span>
+            <span id="bank"
+              ><canvas id="bankC" width="44" height="44" aria-hidden="true"></canvas
+              ><b id="bankN">0</b><span class="sr"> Leckerlis auf dem Konto</span></span
+            >
+          </div>
+          <div class="prog">
+            <canvas id="pgC" width="64" height="60" aria-hidden="true"></canvas>
+            <div>
+              <span id="pgT"></span>
+              <div class="bar"><i id="pgB"></i></div>
+            </div>
           </div>
           <div class="fits" id="fits"></div>
-          <div class="prog">
-            <div class="bar"><i id="pgB"></i></div>
-            <span id="pgT"></span>
-          </div>
         </section>
         <section class="sec" aria-labelledby="puT">
           <div class="sh"><h2 id="puT">Power-ups</h2></div>
@@ -345,6 +356,16 @@
         </section>
         <section class="sec sv" aria-labelledby="svT">
           <div class="sh"><h2 id="svT">Spielstand</h2></div>
+          <label class="svl" for="svNI">Dein Name in der Top 10</label>
+          <form class="svf" id="svN" autocomplete="off">
+            <input
+              id="svNI"
+              maxlength="14"
+              placeholder="Noch kein Name"
+              enterkeyhint="done"
+            /><button type="submit" class="chip">Speichern</button>
+          </form>
+          <p id="svNM" role="status"></p>
           <p>Wird automatisch gesichert. Mit deinem Code holst du ihn auf jedes Gerät.</p>
           <div class="svc">
             <b id="svC"></b><button type="button" class="chip" id="svCp">Kopieren</button>

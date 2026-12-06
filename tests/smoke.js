@@ -127,6 +127,25 @@ async function run(label, options) {
       (await page.evaluate(() => MK.every((k) => misShort(k)[1] && misShort(k)[2]))),
     'three mission cards with pictures, a short form for every mission',
   );
+  check(
+    (await page.textContent('#lbMeB')) === '0' && (await page.isVisible('#ovS')) === !mobile,
+    'own record above the Top 10; record and treats on the start screen only without touch',
+  );
+  check(
+    await page.evaluate(() => {
+      const d = bestD,
+        a = act.slice();
+      bestD = ZLEN * 3;
+      act = ['z2', 't15', 'sc5'];
+      rollMissions();
+      const ok = !act.includes('z2') && act.includes('t15') && !act.some(misBeaten);
+      bestD = d;
+      act = a;
+      store.set('rudiMis', act);
+      return ok;
+    }),
+    'a mission already beaten by a record is swapped for one still to reach',
+  );
 
   // start a round and let Rudi run into the first obstacle
   if (mobile) {
@@ -227,11 +246,11 @@ async function run(label, options) {
     (calls.rudi_start || []).some((c) => c.p_run === posts[0].p_run),
     'the run was registered with the database when it started',
   );
+  check(!(await page.isVisible('#ovR')), 'no Top-10 gap on game over while places are free');
   check(
-    (await page.isVisible('#shr')) && !(await page.isVisible('#ovR')),
-    'share button shows on game over, no Top-10 gap while places are free',
+    (await page.inputValue('#svNI')) === 'René' && (await page.textContent('#ovRk b')) === '#3',
+    'name in the menu under "Spielstand", the Top-10 place as a third number',
   );
-  check((await page.textContent('#nfN')) === 'René', 'saved name is shown');
   await page.waitForTimeout(1800);
   const sv = saves[saves.length - 1];
   check(
@@ -261,20 +280,6 @@ async function run(label, options) {
     await page.touchscreen.tap(burger.x - 10, burger.y + burger.height / 2);
     await page.waitForTimeout(400);
     check((await state()) === 'over', 'a tap beside the burger keeps the game-over screen');
-    // share sheet closed by a tap that iOS passes on to the page: no new round
-    await page.evaluate(() => {
-      navigator.share = () =>
-        new Promise((_, no) => setTimeout(() => no(new DOMException('', 'AbortError')), 300));
-    });
-    const vp = page.viewportSize(),
-      mid = { x: vp.width / 2, y: vp.height * 0.15 };
-    await page.tap('#shr');
-    await page.waitForTimeout(100);
-    await page.touchscreen.tap(mid.x, mid.y);
-    await page.waitForTimeout(250);
-    await page.touchscreen.tap(mid.x, mid.y);
-    await page.waitForTimeout(400);
-    check((await state()) === 'over', 'closing the share sheet does not start a round');
     await page.tap('#tMenu');
     await page.waitForTimeout(400);
     check(await page.evaluate(() => document.body.classList.contains('mo')), 'burger menu opens');

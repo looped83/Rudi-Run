@@ -102,6 +102,12 @@ main {
     0 18px 40px -18px #000,
     0 0 80px -20px rgba(240, 127, 29, 0.28);
 }
+/* CRT scanlines over the game picture only: banners and overlays (buttons, cards) lie above them
+   with clean flat surfaces, the HUD (z-index 2) above those */
+.zb,
+.ov {
+  z-index: 1;
+}
 .screen::after {
   content: '';
   position: absolute;
@@ -514,6 +520,11 @@ main {
 .stats > .nx {
   flex: 1 1 12em;
 }
+/* game over: points and treats of the round stand in big type above, so only the way to the
+   next outfit stays (record and account are in the menu and the Top 10) */
+.screen[data-st='over'] .stats > :not(.nx) {
+  display: none;
+}
 .ov .stats[hidden],
 .screen:not([data-st='start']):not([data-st='over']) .stats {
   display: none;
@@ -556,7 +567,7 @@ main {
 /* header and cards as wide as the stats above them (40ch of 14 px text) */
 .ov .mh {
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
   align-items: baseline;
   gap: 8px;
   width: 100%;
@@ -571,9 +582,6 @@ main {
   font:
     400 10px/1 'Press Start 2P',
     monospace;
-}
-.ov .mh em {
-  font-style: normal;
 }
 .ov ul {
   list-style: none;
@@ -968,14 +976,23 @@ kbd.w {
   margin: 0;
   color: var(--win);
 }
+/* the account: a treat and the number in the pixel font */
 #bank {
-  font-size: 14px;
-  color: var(--mut);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   white-space: nowrap;
 }
+#bank canvas {
+  width: 22px;
+  height: 22px;
+  image-rendering: pixelated;
+}
 #bank b {
+  font:
+    400 14px/1 'Press Start 2P',
+    monospace;
   color: var(--win);
-  font-size: 16px;
 }
 .fits {
   display: grid;
@@ -1008,28 +1025,88 @@ button.fc {
   font-size: 12px;
   color: var(--mut);
 }
+/* unlocked: a check in the corner and "Anziehen"; worn: gold frame, gold check, "Angezogen" */
+button.fc {
+  position: relative;
+}
+button.fc:not(:disabled)::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  background: var(--line2)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-1 0 9 9' shape-rendering='crispEdges'%3E%3Cpath fill='%23f3eee6' d='M6 2h1v1H6zM5 3h2v1H5zM0 4h1v1H0zM4 4h2v1H4zM0 5h2v1H0zM3 5h2v1H3zM1 6h3v1H1zM2 7h1v1H2z'/%3E%3C/svg%3E")
+    center/12px no-repeat;
+}
 button.fc[aria-pressed='true'] {
   border-color: var(--win);
   background: #1d1a3e;
 }
+button.fc[aria-pressed='true']::after {
+  background-color: var(--win);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-1 0 9 9' shape-rendering='crispEdges'%3E%3Cpath fill='%232a1606' d='M6 2h1v1H6zM5 3h2v1H5zM0 4h1v1H0zM4 4h2v1H4zM0 5h2v1H0zM3 5h2v1H3zM1 6h3v1H1zM2 7h1v1H2z'/%3E%3C/svg%3E");
+}
 .fc[aria-pressed='true'] small {
   color: var(--win);
 }
+.fc:not(:disabled) small {
+  color: var(--mut2);
+}
+/* locked: no card, a dashed frame, only Rudi's silhouette, a lock and the price */
 button.fc:disabled {
   cursor: default;
+  background: transparent;
+  border-style: dashed;
+  border-color: var(--line2);
 }
 .fc:disabled canvas {
-  filter: brightness(0.35) saturate(0.3);
+  filter: brightness(0);
+  opacity: 0.45;
 }
 .fc:disabled b {
   color: var(--dis);
 }
+.fc:disabled small {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font:
+    400 9px/1 'Press Start 2P',
+    monospace;
+  color: var(--dis);
+}
+.fc small svg {
+  width: 9px;
+  height: 11px;
+}
+/* above the outfits: Rudi in the next outfit, how many treats to it and the bar */
 .prog {
-  display: grid;
-  gap: 8px;
-  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding: 8px 12px 8px 8px;
+  border-radius: 12px;
+  background: var(--panel);
   font-size: 14px;
   color: var(--mut2);
+}
+.prog canvas {
+  flex: none;
+  width: 48px;
+  height: 45px;
+  image-rendering: pixelated;
+}
+.prog canvas[hidden] {
+  display: none;
+}
+.prog > div {
+  flex: 1;
+  display: grid;
+  gap: 8px;
 }
 /* progress bars: one look in the menu and on the start screen */
 .bar {
@@ -1180,6 +1257,23 @@ button.fc:disabled {
 @media (pointer: coarse) {
   #tMenu {
     display: block;
+    position: relative;
+  }
+  /* a new outfit unlocked and not seen in the menu yet */
+  #tMenu.dot::after {
+    content: '';
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    background: var(--acc);
+    box-shadow: 0 0 0 2px var(--panel);
+  }
+  /* record, treats and the next outfit live in the menu: more room for missions and button */
+  .ov .stats {
+    display: none;
   }
   .screen > #tP {
     position: absolute;
@@ -1337,6 +1431,13 @@ button.fc:disabled {
   .ov .mh {
     margin-top: 6px;
   }
+  /* .screen twice: beats the general game-over rules further down */
+  .screen.screen[data-st='over'] .ov {
+    gap: 8px;
+  }
+  .screen.screen[data-st='over'] #hero {
+    width: 56px;
+  }
 }
 /* phones in landscape: compact overlay so title, missions and HUD never overlap */
 @media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
@@ -1427,6 +1528,33 @@ button.fc:disabled {
   margin: 0;
   color: var(--win);
 }
+/* the player's own record above the Top 10 */
+.me {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--panel);
+  border: 1px solid var(--line2);
+}
+.me small {
+  font-size: 12px;
+  color: var(--mut);
+}
+.me b {
+  font:
+    400 14px/1 'Press Start 2P',
+    monospace;
+  color: var(--win);
+}
+.me span {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--mut2);
+}
 #lbS {
   font-size: 12px;
   color: var(--mut);
@@ -1511,8 +1639,7 @@ button.fc:disabled {
   pointer-events: auto;
   cursor: auto;
 }
-.nf[hidden],
-.nfc[hidden] {
+.nf[hidden] {
   display: none;
 }
 .nf label {
@@ -1574,49 +1701,150 @@ button.fc:disabled {
 .ov #upd[hidden] {
   display: none;
 }
-/* game over: play again and share side by side; share in the arcade look of #upd */
-.ov .acts {
+/* game over: points and treats of the round in big type, side by side; a record glows */
+.ov .res {
   display: flex;
-  flex-wrap: wrap;
   justify-content: center;
-  align-items: center;
-  gap: 12px;
+  align-items: flex-end;
+  gap: clamp(20px, 6vw, 40px);
 }
-.ov #shr {
-  pointer-events: auto;
-  margin-top: 4px;
-  padding: 0 14px;
+/* the result takes the room: Rudi a little smaller than in the pause, no line below it */
+.screen[data-st='over'] .ov {
+  gap: 10px;
+}
+.screen[data-st='over'] #hero {
+  width: clamp(72px, 18vw, 88px);
+}
+.screen[data-st='over'] #ovP {
+  display: none;
+}
+.screen:not([data-st='over']) .res {
+  display: none;
+}
+.res > span {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+.res b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   font:
-    400 10px/1 'Press Start 2P',
+    400 clamp(24px, 7vw, 36px)/1 'Press Start 2P',
     monospace;
   color: var(--win);
-  background: var(--panel);
-  border: 2px solid var(--win);
-  border-radius: 4px;
-  box-shadow: 0 4px 0 #a5520f;
-  touch-action: manipulation;
+  text-shadow:
+    0 3px 0 #7a3a10,
+    0 0 6px var(--panel);
 }
-.ov #shr:active {
-  box-shadow: 0 1px 0 #a5520f;
+.res span + span b {
+  font-size: clamp(18px, 5vw, 26px);
+  color: var(--ink);
+}
+.res i {
+  font-style: normal;
+}
+.res canvas {
+  position: static;
+  width: 1.3em;
+  height: 1.3em;
+  image-rendering: pixelated;
+}
+.res small {
+  font:
+    400 8px/1 'Press Start 2P',
+    monospace;
+  letter-spacing: 0.1em;
+  color: var(--mut2);
+  text-transform: uppercase;
+  text-shadow: var(--sh);
+}
+/* its place in the Top 10, once the server has answered: a third number in gold that lands like
+   a stamp, sends out a ring of pixel sparks and keeps glowing */
+.res #ovRk {
+  position: relative;
+  animation: rkIn 0.4s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+.res #ovRk[hidden] {
+  display: none;
+}
+.res #ovRk b {
+  font-size: clamp(20px, 6vw, 30px);
+  color: var(--win);
+  animation: rkGlow 1.6s ease-in-out 0.4s infinite alternate;
+}
+.res #ovRk::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: 6px;
+  height: 6px;
+  margin: -3px;
+  box-shadow:
+    0 -22px var(--win),
+    16px -16px #fff,
+    22px 0 var(--win),
+    16px 16px #fff,
+    0 22px var(--win),
+    -16px 16px #fff,
+    -22px 0 var(--win),
+    -16px -16px #fff,
+    9px -21px #fff,
+    21px 9px #fff,
+    -9px 21px #fff,
+    -21px -9px #fff;
+  opacity: 0;
+  pointer-events: none;
+  animation: rkBurst 0.7s ease-out 0.3s;
+}
+@keyframes rkIn {
+  from {
+    opacity: 0;
+    transform: scale(2.6) rotate(-8deg);
+  }
+}
+@keyframes rkGlow {
+  to {
+    text-shadow:
+      0 3px 0 #7a3a10,
+      0 0 16px rgba(255, 210, 122, 0.85);
+  }
+}
+@keyframes rkBurst {
+  from {
+    opacity: 1;
+    transform: scale(0.5);
+  }
+  70% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+.calm .res #ovRk,
+.calm .res #ovRk b {
+  animation: none;
+}
+.calm .res #ovRk::after {
+  display: none;
+}
+.res.rec span:first-child b {
+  text-shadow:
+    0 3px 0 #7a3a10,
+    0 0 18px rgba(255, 210, 122, 0.7);
 }
 /* below the result: how far it is from the Top 10 */
 .ov #ovR {
   font-size: 14px;
   color: var(--win);
 }
-.screen:not([data-st='over']) :is(#shr, #ovR),
-.ov #shr[hidden],
+.screen:not([data-st='over']) #ovR,
 .ov #ovR:empty {
   display: none;
-}
-.ov .nfc {
-  pointer-events: auto;
-  cursor: auto;
-  font-size: 14px;
-  color: var(--mut2);
-}
-.nfc b {
-  color: var(--win);
 }
 button.lnk {
   min-height: 32px;
@@ -1738,6 +1966,16 @@ button.lnk:active {
   outline: 2px solid var(--win);
   outline-offset: 1px;
 }
+.svl {
+  display: block;
+  margin: 0 0 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.svf #svNI {
+  text-transform: none;
+}
+.sv #svNM:empty,
 .sv #svM:empty {
   display: none;
 }
@@ -1856,7 +2094,7 @@ button.lnk:active {
 .calm .egg.up canvas {
   animation: none;
 }
-/* version: below the sleeping Rudi, centred, in the arcade look of the share button */
+/* version: below the sleeping Rudi, centred, in the arcade look of #upd */
 .below > .ver {
   width: max-content;
   margin: 8px auto 4px;

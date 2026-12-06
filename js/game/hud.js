@@ -100,10 +100,47 @@ function fitThumb(c, f) {
   fit = of;
   x = m;
 }
+// outfits unlocked that the player has seen in the menu; one more shows a dot on the burger
+const fitsOpen = () => FITS.filter((f) => bank >= f[2]).length;
+let fitSeen = +store.get('rudiFitSeen', -1),
+  pgI = -2;
+if (fitSeen < 0) store.set('rudiFitSeen', (fitSeen = fitsOpen()));
+function fitDot() {
+  const nw = fitsOpen() > fitSeen,
+    b = $('tMenu');
+  b.classList.toggle('dot', nw);
+  b.setAttribute('aria-label', nw ? 'Menü öffnen, neues Outfit' : 'Menü öffnen');
+}
+// the menu opens: new outfits are seen, and the row (phones: scrolls sideways) starts at the
+// last one unlocked, the next one beside it
+function fitsShown() {
+  store.set('rudiFitSeen', (fitSeen = fitsOpen()));
+  fitDot();
+  const el = $('fits');
+  el.scrollLeft = el.children[fitSeen - 1].offsetLeft - el.firstChild.offsetLeft;
+}
+// a treat on a 44 × 44 canvas
+function treatIcon(c) {
+  const g = c.getContext('2d'),
+    m = x,
+    ot = t;
+  g.imageSmoothingEnabled = false;
+  g.setTransform(4, 0, 0, 4, 0, 12);
+  x = g;
+  t = 0;
+  misItem('treat');
+  x = m;
+  t = ot;
+}
+const FLOCK =
+  '<svg viewBox="0 0 7 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h3v1h1v2H5V1H2v2H1V1h1zM0 3h7v5H0z"/><path fill="#23265c" d="M3 5h1v2H3z"/></svg>';
 function renderFits() {
   if (!eggB.classList.contains('up')) eggPic(false);
   const el = $('fits');
   if (!el.firstChild) {
+    // the treats in front of the account and of the round's result, drawn once
+    treatIcon($('bankC'));
+    treatIcon($('ovGC'));
     el.innerHTML = FITS.map(
       ([id, n]) =>
         '<button type="button" class="fc" data-f="' +
@@ -119,15 +156,22 @@ function renderFits() {
       lk = bank < c;
     b.disabled = lk;
     b.setAttribute('aria-pressed', fit === id);
-    b.lastChild.textContent = lk
-      ? 'ab ' + c + ' Leckerlis'
-      : fit === id
-        ? 'Angezogen'
-        : 'Freigeschaltet';
+    // locked: a lock and the price; unlocked: what a tap does
+    if (lk)
+      b.lastChild.innerHTML =
+        FLOCK + fmt(c) + '<span class="sr"> Leckerlis, noch nicht freigeschaltet</span>';
+    else b.lastChild.textContent = fit === id ? 'Angezogen' : 'Anziehen';
   });
-  $('bank').innerHTML = 'Konto: <b>' + fmt(bank) + '</b> Leckerlis';
+  $('bankN').textContent = fmt(bank);
   const ni = FITS.findIndex((f) => f[2] > bank),
     pr = ni > 0 ? FITS[ni - 1][2] : 0;
+  // Rudi in the next outfit beside the progress
+  if (ni !== pgI) {
+    const c = $('pgC');
+    pgI = ni;
+    c.hidden = ni < 0;
+    if (ni >= 0) fitThumb(c, FITS[ni][0]);
+  }
   const pc = ni < 0 ? 100 : ((bank - pr) / (FITS[ni][2] - pr)) * 100;
   $('pgB').style.width = pc + '%';
   // the same words in the menu and on the start screen
@@ -139,6 +183,7 @@ function renderFits() {
   $('stK').textContent = fmt(bank);
   $('stN').textContent = nx;
   $('stP').style.transform = 'scaleX(' + pc / 100 + ')';
+  fitDot();
 }
 function puIcons() {
   const m = x,
@@ -436,13 +481,20 @@ function misCard(id, i, live, cls) {
     [kick, w, lb] = misShort(id),
     rw = r0 || 50,
     ok = !!mDone[id],
-    v = ok ? n : Math.min(n, (live ? R[k] : mBest[id]) | 0),
+    // a zone goal's best is also the farthest run ever (bestD), so runs from before the mission
+    // came up count as well; it stays below the goal (rollMissions drops goals beaten)
+    b = Math.max(mBest[id] | 0, k === 'zone' ? Math.floor(bestD / ZLEN) : 0),
+    v = ok ? n : Math.min(n, (live ? R[k] : b) | 0),
     // zones reached count in levels too (Kreuzberg is level 1); the lap in zones (z10)
     lv = (k === 'zone' || k === 'clean') && n < NZ ? 1 : 0,
+    // on the start screen a level goal never reached shows no "1/n": Kreuzberg is no progress
+    none = !live && lv && !v,
     pv = ok
       ? 'Geschafft!'
-      : (!live && v ? 'Best ' : '') +
-        (k === 'score' ? fmt(v) + '/' + fmt(n) : v + lv + '/' + (n + lv));
+      : none
+        ? '–'
+        : (!live && v ? 'Best ' : '') +
+          (k === 'score' ? fmt(v) + '/' + fmt(n) : v + lv + '/' + (n + lv));
   return (
     '<li class="' +
     cls +
@@ -463,7 +515,7 @@ function misCard(id, i, live, cls) {
     '</b><small aria-hidden="true">' +
     lb +
     '</small><i aria-hidden="true"><u style="transform:scaleX(' +
-    (v + lv) / (n + lv) +
+    (none ? 0 : (v + lv) / (n + lv)) +
     ')"></u></i><small class="pv" aria-hidden="true">' +
     pv +
     '</small><em aria-hidden="true">+' +
@@ -484,9 +536,6 @@ function renderMis() {
     .map((id, i) => misCard(id, i, live, mDone[id] ? 'ok' + (over ? ' new' : '') : ''))
     .join('');
   ovM.querySelectorAll('canvas').forEach((c, i) => misArt(c, act[i]));
-  const open = act.reduce((a, id) => a + (mDone[id] ? 0 : MS[id][3] || 50), 0);
-  ovMs.textContent =
-    over && mReward ? '+' + mReward + ' verdient' : open ? 'bis zu +' + open + ' Leckerlis' : '';
 }
 // after the round, once missions are rolled (flow.js): a card done turns away a moment after its
 // stamp and comes back as the mission that takes its place. Driven by the CSS animation's end,
@@ -503,9 +552,8 @@ function misFlip() {
     });
   }
 }
-const ovMs = $('ovMs'),
-  MSTAMP =
-    '<svg class="stamp" viewBox="-1 0 9 9" shape-rendering="crispEdges" aria-hidden="true"><rect x="-1" width="9" height="9" rx="2" fill="#ffd27a"/><path fill="#2a1606" d="M6 2h1v1H6zM5 3h2v1H5zM0 4h1v1H0zM4 4h2v1H4zM0 5h2v1H0zM3 5h2v1H3zM1 6h3v1H1zM2 7h1v1H2z"/></svg>';
+const MSTAMP =
+  '<svg class="stamp" viewBox="-1 0 9 9" shape-rendering="crispEdges" aria-hidden="true"><rect x="-1" width="9" height="9" rx="2" fill="#ffd27a"/><path fill="#2a1606" d="M6 2h1v1H6zM5 3h2v1H5zM0 4h1v1H0zM4 4h2v1H4zM0 5h2v1H0zM3 5h2v1H3zM1 6h3v1H1zM2 7h1v1H2z"/></svg>';
 // after a round: the best value of each mission still open; done ones leave the list
 function misBest() {
   for (const id of act) {

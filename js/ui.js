@@ -76,6 +76,7 @@ function menuSet(o) {
   if (o) {
     pause();
     lbFresh(30000);
+    fitsShown();
     $('mClose').focus({ preventScroll: true });
   } else tMenu.focus({ preventScroll: true });
 }
@@ -206,39 +207,14 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
     if (e.data?.update) $('upd').hidden = false;
   });
 }
-// game over: share the result, in the share sheet where there is one, else copied as text
-shr.addEventListener('pointerdown', (e) => e.stopPropagation());
-shr.addEventListener('click', async () => {
-  const url = document.querySelector('link[rel=canonical]').href,
-    text =
-      'Ich hab ' +
-      fmt(score) +
-      ' Punkte bei Rudi Runs! Rudi ist bis ' +
-      ZN[zIdx % NZ].n +
-      ' gerannt. Schaffst du mehr?';
-  // iOS passes the tap that closes the share sheet on to the game: no round starts while the
-  // sheet is open or just after it closed (lock, js/game/flow.js)
-  if (navigator.share) {
-    lock = Infinity;
-    return navigator
-      .share({ title: 'Rudi Runs', text, url })
-      .catch(() => {})
-      .finally(() => (lock = performance.now() + 700));
-  }
-  try {
-    await navigator.clipboard.writeText(text + ' ' + url);
-    shr.textContent = 'Kopiert!';
-  } catch (e) {
-    shr.textContent = 'Ging nicht';
-  }
-  setTimeout(() => (shr.textContent = 'Teilen'), 2000);
-});
 $('upd').addEventListener('pointerdown', (e) => e.stopPropagation());
 $('upd').addEventListener('click', () => location.reload());
 $('ver').textContent = 'Rudi Runs ' + VERSION;
 menuRudi();
 renderFits();
 puIcons();
+// missions beaten meanwhile (records from before 1.12.1, a restored save) are swapped at once
+rollMissions();
 renderMis();
 sndUI();
 // canvas text (pops, record flag) only appears in a round, long after the font has loaded:
