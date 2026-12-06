@@ -7,8 +7,6 @@
 const SB = 'https://jdjnncjrrreseqxyvyrp.supabase.co/rest/v1/',
   SBK = 'sb_publishable_q9kQ-4MEhCpaHnJZtimiZw_NQ8ZVIKu',
   SBH = { apikey: SBK, 'Content-Type': 'application/json' };
-// legacy (up to 1.6.8): the personal best, used to mark migrated entries as mine
-const myBest = Number(store.get('rudiLbBest', 0)) | 0;
 let lbBusy = false,
   lbRows = null,
   // when the list was last loaded, and the run of the round that just ended
@@ -26,8 +24,6 @@ if (!/^[0-9a-f-]{36}$/.test(PID)) {
   PID = uuid();
   store.set('rudiPid', PID);
 }
-// ids of my own entries, to highlight them in the list
-const mine = new Set(store.get('rudiMine', []));
 const lbL = $('lbL'),
   lbM = $('lbM'),
   lbS = $('lbS'),
@@ -48,10 +44,7 @@ function lbRender(rows) {
   };
   rows.forEach((v, i) => {
     const sc = Number(v.score) | 0,
-      me =
-        mine.has(Number(v.id)) ||
-        (myBest > 0 && !!nick && sc === myBest && cleanNick(v.nick) === nick);
-    const li = el('li', me ? 'me' : '', '');
+      li = el('li', '', '');
     li.append(
       el('b', '', String(i + 1)),
       el('span', 'n', cleanNick(v.nick) || '–'),
@@ -147,9 +140,6 @@ async function lbRetry() {
       sent = true;
       lbM.textContent = '';
       if (res && res.rank > 0) {
-        mine.add(Number(res.id));
-        store.set('rudiMine', [...mine].slice(-30));
-        cloudSave();
         // the round that just ended: its place shows on the game-over screen, which covers
         // the banners; runs sent later (offline, during a round) get a banner
         if (st === 'over' && p.run === lbLast) nfR.textContent = ' auf Platz ' + res.rank;

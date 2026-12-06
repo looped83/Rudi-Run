@@ -1,227 +1,235 @@
 # Changelog
 
-Alle nennenswerten Änderungen an Rudi Runs. Versionen folgen [Semantic Versioning](https://semver.org/lang/de/):
-**Major** für grundlegende Umbauten, **Minor** für neue Inhalte und Features (Zonen, Outfits, Modi), **Patch** für Fehlerbehebungen und kleine Anpassungen.
+All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
+**major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
+
+## [1.8.3] – 2026-12-06
+
+### Changed
+
+- Phone menu: the close button sits exactly where the burger button was (portrait and landscape), instead of slightly above or below it
+- Leaderboard: your own entries are no longer highlighted; the cloud save no longer stores entry IDs for this either
+- Menu: shorter hint texts under settings, save code and privacy
 
 ## [1.8.2] – 2026-12-06
 
-### Behoben
+### Fixed
 
-- Nach einem Top-10-Lauf steht der erreichte Platz jetzt im Game-Over-Screen („Eingetragen als … auf Platz 2"); der Banner dafür war vom Game-Over-Screen verdeckt
-- Banner überschreiben sich nicht mehr: Zonen-Effekt und „Mission geschafft!" erscheinen nacheinander statt nur einer von beiden
-- Kein Ruckler mehr beim Zonenwechsel: Die nächste Zone wird in kleinen Schritten im Hintergrund vorbereitet
-- Die Einstellung „60 Hz" begrenzt jetzt wirklich auf 60 Bilder pro Sekunde (vorher bis zu 95)
+- After a Top 10 run, the place reached now shows on the game-over screen ("Eingetragen als … auf Platz 2"); the banner for it was hidden behind the game-over screen
+- Banners no longer overwrite each other: the zone effect and "Mission geschafft!" (mission complete) appear one after the other instead of only one of them
+- No more stutter when entering a new zone: the next zone is prepared in small steps in the background
+- The "60 Hz" setting now really caps the game at 60 frames per second (up to 95 before)
 
-### Geändert
+### Changed
 
-- Schnellerer Start und weniger Rechenlast: Zonengrafik etwa doppelt so schnell erzeugt, Licht auf Rudi, Tieren und Hindernissen etwa halb so teuer, Passanten im Hintergrund werden höchstens 30-mal pro Sekunde neu gezeichnet. Das Bild bleibt gleich
-- Die Bestenliste lädt beim Zurückkehren in die App nur neu, wenn sie älter als eine Minute ist
+- Faster start and less load: zone graphics are built about twice as fast, lighting on Rudi, animals and obstacles costs about half as much, passers-by in the background are redrawn at most 30 times per second. The picture stays the same
+- When returning to the app, the leaderboard only reloads if it is older than a minute
 
 ## [1.8.1] – 2026-12-05
 
-### Geändert
+### Changed
 
-- Handy-Menü: keine Versionsnummer mehr oben neben „Rudi Runs“; sie steht weiter unter „Datenschutz“
+- Phone menu: no version number at the top next to "Rudi Runs" any more; it is still shown under "Datenschutz" (privacy)
 
 ## [1.8.0] – 2026-12-05
 
-### Neu
+### Added
 
-- Spielstand-Code: Leckerlis, Rekord, Outfits, Missionen und Name werden automatisch gesichert. Mit dem Code aus dem Menü („Spielstand“) holst du deinen Stand nach dem Neuinstallieren oder auf einem anderen Gerät zurück, inklusive deiner Einträge in der Bestenliste
+- Save code: treats, record, outfits, missions and name are backed up automatically. With the code from the menu ("Spielstand") you get your progress back after reinstalling or on another device, including your leaderboard entries
 
 ## [1.7.1] – 2026-12-05
 
-### Behoben
+### Fixed
 
-- Handy-Menü: Outfit- und Power-up-Kacheln sind breiter, „Quietsche-Ente“ wird nicht mehr abgeschnitten
+- Phone menu: outfit and power-up tiles are wider, "Quietsche-Ente" (squeaky duck) is no longer cut off
 
 ## [1.7.0] – 2026-12-05
 
-### Geändert
+### Changed
 
-- Bestenliste als Wettkampf um die Top 10: Jeder Lauf, der in die Top 10 kommt, wird ein eigener Eintrag und bleibt stehen. Ein besserer Lauf überschreibt den alten nicht mehr, und man kann mehrere Plätze belegen
-- Nach dem Eintrag zeigt ein Banner den erreichten Platz
-- Ein neuer Name gilt für künftige Läufe, bestehende Einträge behalten ihren Namen
-- Bis zu fünf noch nicht gesendete Top-10-Läufe werden nachgereicht (offline oder ohne Namen); ein doppelt gesendeter Lauf wird nur einmal eingetragen
+- The leaderboard is a competition for the Top 10: every run that makes the Top 10 becomes its own entry and stays. A better run no longer overwrites the old one, and one player can hold several places
+- After the entry, a banner shows the place reached
+- A new name applies to future runs; existing entries keep their name
+- Up to five Top 10 runs that were not sent yet (offline or without a name) are submitted later; a run sent twice is only entered once
 
 ## [1.6.8] – 2026-12-05
 
-### Geändert
+### Changed
 
-- Menü: Die Power-ups erscheinen als reine Icons ohne Glas-Rahmen, etwas größer. Im Spiel bleibt der Rahmen zur besseren Erkennung
+- Menu: the power-ups appear as plain icons without the glass frame, slightly larger. In the game the frame stays, for better recognition
 
 ## [1.6.7] – 2026-12-05
 
-### Behoben
+### Fixed
 
-- Der untere Bildrand wirkte beschlagen: kein Frost-Rand mehr unten, weniger Unschärfe unterhalb der Straße und keine Regenbogenkanten mehr am unteren Rand
+- The bottom edge of the picture looked fogged: no frost edge at the bottom any more, less blur below the street and no rainbow fringes along the bottom edge
 
 ## [1.6.6] – 2026-12-05
 
-### Geändert
+### Changed
 
-- Das Spiel heißt jetzt „Rudi Runs“: Titel, Startlogo („RUDI/RUNS“), App-Name, Menü, Vorschaubild und Links auf die neue Adresse
+- The game is now called "Rudi Runs": title, start logo ("RUDI/RUNS"), app name, menu, preview image and links to the new address
 
 ## [1.6.5] – 2026-12-05
 
-### Geändert
+### Changed
 
-- Level-Fortschritt: statt des kleinen Balkens unter den Punkten läuft jetzt eine dezente Linie mit Marker zwischen Punktestand und Menü
-- Einheitlicher Look: feste Stufen für Schriftgrößen, Abstände (4-px-Raster), Ecken-Radien und Farben. Outfit- und Power-up-Kacheln, Fortschrittsbalken, Rahmen und Nebentexte sehen überall gleich aus
-- Im Spiel sind Punkte-, Combo- und Rekord-Box gleich hoch
-- Startscreen: Rekord, Leckerlis und nächstes Outfit stehen bündig über den Missionen; der Text zum nächsten Outfit ist derselbe wie im Menü
+- Level progress: instead of the small bar below the score, a subtle line with a marker now runs between the score and the menu
+- Consistent look: fixed steps for font sizes, spacing (4 px grid), corner radii and colours. Outfit and power-up tiles, progress bars, borders and secondary texts look the same everywhere
+- In the game, the score, combo and record boxes are the same height
+- Start screen: record, treats and next outfit are aligned above the missions; the text about the next outfit is the same as in the menu
 
-### Behoben
+### Fixed
 
-- „COMBO“ und die Power-up-Zeit blieben nach einem Sturz auf dem Game-Over-Screen stehen
-- Das Level-Banner schien hinter der Pause durch
+- "COMBO" and the power-up timer stayed on the game-over screen after a fall
+- The level banner showed through behind the pause screen
 
 ## [1.6.4] – 2026-12-05
 
-### Geändert
+### Changed
 
-- Handy: Die Power-ups stehen im Menü in einer Reihe, die man wie die Outfits seitlich wischt
+- Phone: the power-ups in the menu sit in one row that you swipe sideways, like the outfits
 
 ## [1.6.3] – 2026-12-05
 
-### Geändert
+### Changed
 
-- Die Versionsnummer ist besser sichtbar: auf dem Handy als Badge oben im Menü neben „Rudi Runs“, am Desktop hervorgehoben unter dem Datenschutz-Hinweis
+- The version number is easier to see: on phones as a badge at the top of the menu next to "Rudi Runs", on desktop highlighted below the privacy notice
 
 ## [1.6.2] – 2026-12-05
 
-### Behoben
+### Fixed
 
-- iPhone: Nach dem Zurückkehren vom Homescreen war das Bild verschmiert und verfärbt. Die WebGL-Effekte werden im Hintergrund jetzt freigegeben und beim Zurückkommen neu aufgebaut; hat iOS die zwischengespeicherte Grafik gelöscht, lädt das Spiel einmal neu statt kaputt weiterzulaufen
+- iPhone: after returning from the home screen, the picture was smeared and discoloured. The WebGL effects are now released in the background and rebuilt on return; if iOS has discarded the cached graphics, the game reloads once instead of carrying on broken
 
 ## [1.6.1] – 2026-12-05
 
-### Behoben
+### Fixed
 
-- Handy: Wischen zum Homescreen startete eine Runde. Start und Weiterspielen reagieren jetzt nur auf einen echten Tipp (loslassen an derselben Stelle); im Spiel springt Rudi weiterhin sofort beim Berühren
+- Phone: swiping to the home screen started a round. Starting and resuming now only react to a real tap (released at the same spot); during a round Rudi still jumps as soon as you touch the screen
 
 ## [1.6.0] – 2026-12-05
 
-### Neu
+### Added
 
-- Rekord-Flagge: Eine goldene Fahne mit „REKORD“ steht dort, wo dein weitester Lauf geendet hat. Läufst du daran vorbei, gibt es Konfetti und „Weiter als je zuvor!“
-- Eigene Musik für jede Zone: Techno am Spreeufer, luftige Klänge auf dem Tempelhofer Feld, Fanfare am Brandenburger Tor, Swing mit Walking Bass auf der Museumsinsel, Punk an der East Side Gallery, Ska im Mauerpark, Synthwave am Potsdamer Platz und Disco auf dem Ku'damm
+- Record flag: a golden flag with "REKORD" stands where your longest run ended. Run past it for confetti and "Weiter als je zuvor!" (further than ever)
+- Its own music for every zone: techno at Spreeufer, airy sounds on Tempelhofer Feld, a fanfare at Brandenburger Tor, swing with a walking bass on Museumsinsel, punk at East Side Gallery, ska in Mauerpark, synthwave at Potsdamer Platz and disco on the Ku'damm
 
 ## [1.5.0] – 2026-12-05
 
-### Neu
+### Added
 
-- Start ohne Unterbrechung: „Los geht's“ macht aus dem Lauf im Hintergrund direkt die Runde. Rudi, Kulisse und Passanten laufen einfach weiter, das Menü blendet aus, Punkte, Herzen und Level-Anzeige blenden ein
-- Hindernisse, die beim Start schon auf Rudi zukommen, springt er noch selbst (höchstens 2 Sekunden); sie kosten nie ein Leben. Das erste eigene Hindernis ist mindestens 2 Sekunden entfernt
+- Seamless start: "Los geht's" (let's go) turns the run in the background straight into the round. Rudi, scenery and passers-by keep going, the menu fades out, score, hearts and level display fade in
+- Obstacles already heading for Rudi at the start are jumped automatically (for at most 2 seconds); they never cost a life. The first real obstacle is at least 2 seconds away
 
-### Geändert
+### Changed
 
-- Handy und Tablet: Ton und Musik sitzen jetzt im Burger-Menü oben neben dem Schließen-Knopf, der Pause-Knopf unten rechts in der Ecke (in Daumennähe); oben im Spiel bleibt nur das Menü. Am Desktop (ohne Burger-Menü) bleibt alles oben rechts
+- Phones and tablets: sound and music now sit in the burger menu at the top next to the close button, the pause button in the bottom right corner (within thumb reach); only the menu stays at the top of the game. On desktop (no burger menu) everything stays at the top right
 
-### Behoben
+### Fixed
 
-- Level-Anzeige überlagerte Punktestand, Zonen-Balken, Power-up-Zeit, Rekord und Herzen; sie steht jetzt immer darunter
+- The level display covered the score, zone bar, power-up timer, record and hearts; it now always sits below them
 
 ## [1.4.0] – 2026-12-05
 
-### Neu
+### Added
 
-- Sechstes Power-up: Hundepfeife, alles läuft 6 Sekunden in Zeitlupe
-- Zehntes Outfit: Basecap für 2000 Leckerlis, damit das Outfit-Raster auf dem Desktop voll ist (5 × 2)
+- Sixth power-up: dog whistle, everything runs in slow motion for 6 seconds
+- Tenth outfit: baseball cap for 2000 treats, so the outfit grid on desktop is full (5 × 2)
 
-### Geändert
+### Changed
 
-- Power-ups und „So spielst du“ im Menü als Karten im Outfit-Stil: Icon über Text, Überschrift und Text jeweils einzeilig; Handy 2 Spalten, Tablet 3, Desktop alle 6 Power-ups in einer Reihe
-- Größere Herzen in der Kachel „3 Leben“
-- Alle Outfits überarbeitet: sitzen jetzt fest auf dem Kopf und folgen der Kopfneigung; Schal und Fliege sitzen am Halsband, Kopfhörer auf dem Ohr, Krone, Partyhut und Heiligenschein neu gezeichnet
+- Power-ups and "So spielst du" (how to play) in the menu as cards in the outfit style: icon above text, heading and text each on one line; 2 columns on phones, 3 on tablets, all 6 power-ups in one row on desktop
+- Larger hearts in the "3 Leben" (3 lives) tile
+- All outfits reworked: they now sit firmly on the head and follow its tilt; scarf and bow tie sit on the collar, headphones on the ear, crown, party hat and halo redrawn
 
-### Behoben
+### Fixed
 
-- Menü auf dem Handy: Kopfzeile mit mehr Abstand zur Statusleiste, damit iOS dort nichts mehr überblendet
+- Phone menu: more space between the header and the status bar, so iOS no longer fades anything there
 
 ## [1.3.1] – 2026-12-05
 
-### Behoben
+### Fixed
 
-- iPhone: Kein Musik-Player mehr auf dem Sperrbildschirm. Die Audio-Sitzung wurde bei jedem Tippen auf „Wiedergabe“ umgestellt; jetzt bleibt sie auf „Umgebung“, und der Ton wird bei Stummschaltung, Pause, gesperrtem Handy und kurz nach Spielende komplett beendet
+- iPhone: no more music player on the lock screen. The audio session was switched to "playback" on every tap; it now stays on "ambient", and sound is shut down completely when muted, paused, with the phone locked and shortly after the game ends
 
 ## [1.3.0] – 2026-12-05
 
-### Neu
+### Added
 
-- Neuer Startbildschirm: zentriertes Logo mit Rudi im gewählten Outfit neben „RUDI/RUN“, großer „Los geht's“-Button
-- Rekord, Leckerli-Konto und Fortschritt zum nächsten Outfit auf Start- und Game-over-Bildschirm
-- Missionen zeigen ihre Belohnung
-- Vorschau-Modus: Hinter dem Startbildschirm läuft Rudi von selbst durch Kreuzberg (lautlos, ca. 30 Bilder pro Sekunde, nicht in der Darstellung „Ruhig“)
+- New start screen: centred logo with Rudi in the chosen outfit next to "RUDI/RUN", large "Los geht's" (let's go) button
+- Record, treat balance and progress to the next outfit on the start and game-over screens
+- Missions show their reward
+- Preview mode: behind the start screen, Rudi runs through Kreuzberg on his own (silent, about 30 frames per second, not with the "Ruhig" (calm) display)
 
-### Geändert
+### Changed
 
-- Punkte, Rekord und Leben erscheinen erst im Spiel
-- Kulisse auf dem Startbildschirm heller, kein zweiter sitzender Rudi mehr auf der Straße
+- Score, record and lives only appear during a round
+- Brighter scenery on the start screen, no second Rudi sitting on the street any more
 
 ## [1.2.0] – 2026-12-05
 
-### Neu
+### Added
 
-- Jede Zone hat eine eigene Besonderheit, angekündigt beim Betreten: Ballsaison am Spreeufer, Rückenwind auf dem Tempelhofer Feld, Rushhour am Alex, Touristengruppen am Brandenburger Tor, goldene Leckerlis auf der Museumsinsel, Leckerli-Kunst an der East Side Gallery, Socken-Flohmarkt im Mauerpark, Gegenwind am Potsdamer Platz und Power-up-Shopping am Ku'damm
-- Doppel-Hindernisse: zwei Hindernisse direkt hintereinander, immer mit genug Platz zum Landen und Abspringen
-- Fortschrittsbalken im HUD bis zur nächsten Zone
-- Vier neue Outfits: Fliege, Kopfhörer, Partyhut und Heiligenschein (bis 7000 Leckerlis)
-- 14 neue Missionen, z. B. eine ganze Runde durch Berlin, Läufe ohne Treffer, Socken, Bälle und Doppelsprünge; schwerere Missionen bringen mehr Leckerlis
+- Every zone has its own feature, announced on entry: ball season at Spreeufer, tailwind on Tempelhofer Feld, rush hour at Alex, tourist groups at Brandenburger Tor, golden treats on Museumsinsel, treat art at East Side Gallery, sock flea market in Mauerpark, headwind at Potsdamer Platz and power-up shopping on the Ku'damm
+- Double obstacles: two obstacles right after each other, always with enough room to land and take off
+- Progress bar in the HUD up to the next zone
+- Four new outfits: bow tie, headphones, party hat and halo (up to 7000 treats)
+- 14 new missions, e.g. a full lap through Berlin, runs without a hit, socks, balls and double jumps; harder missions earn more treats
 
-### Geändert
+### Changed
 
-- Das Spiel wird auch nach dem Tempolimit noch schwerer: ab dem Brandenburger Tor kommen Hindernisse dichter, jede weitere Runde durch Berlin ist etwas schneller
+- The game keeps getting harder after the speed limit: from Brandenburger Tor on, obstacles come closer together, and every further lap through Berlin is a little faster
 
 ## [1.1.2] – 2026-12-05
 
-### Geändert
+### Changed
 
-- Bestenliste lehnt Punktzahlen ab, die in keiner echten Runde erreichbar sind; solche Rekorde werden nicht erneut gesendet
-- AUDIT.md auf den aktuellen Stand und die offenen Punkte gekürzt
+- The leaderboard rejects scores that no real round can reach; such records are not sent again
+- AUDIT.md trimmed to the current state and open items
 
 ## [1.1.1] – 2026-12-05
 
-### Geändert
+### Changed
 
-- Einstellungen stehen auf Tablet und Desktop nebeneinander, auf dem Handy weiter untereinander
+- Settings sit side by side on tablets and desktop, still stacked on phones
 
 ## [1.1.0] – 2026-12-05
 
-### Neu
+### Added
 
-- Hinweis „Neue Version laden“, sobald eine neue Version bereitsteht, statt erst beim übernächsten Öffnen
-- Einstellung „Darstellung: Ruhig“: kein Bildschirmwackeln, keine Tempo-Streifen, kein Blinken, nur sanfte Blitze. Richtet sich anfangs nach der Systemeinstellung „Bewegung reduzieren“
+- "Neue Version laden" (load new version) prompt as soon as a new version is available, instead of only on the next-but-one launch
+- "Darstellung: Ruhig" (display: calm) setting: no screen shake, no speed streaks, no blinking, only soft flashes. Follows the system's "reduce motion" setting at first
 
-### Geändert
+### Changed
 
-- Versionsnummer im Menü besser lesbar
+- Version number in the menu easier to read
 
 ## [1.0.0] – 2026-12-05
 
-Erste versionierte Fassung.
+First versioned release.
 
-### Spiel
+### Game
 
-- Endless-Runner durch zehn Berliner Zonen von Kreuzberg bis zum Ku'damm, danach geht es von vorn los
-- Missionen, Outfits (Mütze, Schal, Sonnenbrille, Krone), Power-ups und drei Leben
-- Gemeinsame Top-10-Bestenliste (Supabase) mit Offline-Warteschlange
-- Chiptune-Musik und Soundeffekte, Haptik auf Android
+- Endless runner through ten Berlin zones from Kreuzberg to the Ku'damm, then it starts over
+- Missions, outfits (beanie, scarf, sunglasses, crown), power-ups and three lives
+- Shared Top 10 leaderboard (Supabase) with an offline queue
+- Chiptune music and sound effects, haptics on Android
 
-### Mobile und App
+### Mobile and app
 
-- Auf Touch-Geräten immer randloses Vollbild, hoch und quer
-- Installierbar als Web-App, offline spielbar (Service Worker)
-- App-Icons „Tag“ und „Nacht“ passend zum Hell-/Dunkelmodus beim Hinzufügen
-- Fix für den Rand unten in der iOS-Home-Bildschirm-App (iOS 26/27)
+- Always borderless full screen on touch devices, portrait and landscape
+- Installable as a web app, playable offline (service worker)
+- "Day" and "night" app icons matching light/dark mode when added
+- Fix for the bottom edge in the iOS home screen app (iOS 26/27)
 
-### Grafik
+### Graphics
 
-- Rudi mit natürlichem Hals, Halsband in allen Posen
-- Vorschaubild für geteilte Links (Open Graph)
+- Rudi with a natural neck, collar in every pose
+- Preview image for shared links (Open Graph)
 
-### Technik
+### Tech
 
-- Keine Abhängigkeiten, kein Build-Schritt, selbst gehostete Schriften
-- Code aufgeteilt nach Zonen, Sprites und Spielablauf
-- Automatische Prüfungen: Formatierung, Smoke-Test auf Desktop, iPhone, Android quer und offline
+- No dependencies, no build step, self-hosted fonts
+- Code split into zones, sprites and game flow
+- Automated checks: formatting, smoke test on desktop, iPhone, Android landscape and offline

@@ -1054,8 +1054,8 @@ button.fc:disabled {
     z-index: 1;
     justify-content: space-between;
     align-items: center;
-    /* clear of the status bar, where iOS fades the content (as with the HUD) */
-    padding: calc(max(12px, env(safe-area-inset-top)) + 20px) 0 12px;
+    /* same top as the HUD: the close button takes the burger button's place */
+    padding: var(--hudT) 0 12px;
     background: var(--bg);
     font:
       400 14px/1 'Press Start 2P',
@@ -1092,10 +1092,14 @@ button.fc:disabled {
     box-shadow: none;
   }
 }
-/* portrait: HUD stays clear of notch and status bar */
+/* portrait: HUD stays clear of notch and status bar. --hudT: top of the HUD, also used by the
+   menu bar so its close button sits exactly where the burger button is */
 @media (pointer: coarse) and (orientation: portrait) {
+  :root {
+    --hudT: calc(max(8px, env(safe-area-inset-top)) + 40px);
+  }
   .hud {
-    top: calc(max(8px, env(safe-area-inset-top)) + 40px);
+    top: var(--hudT);
     left: max(12px, env(safe-area-inset-left));
     right: max(12px, env(safe-area-inset-right));
     font-size: 14px;
@@ -1109,8 +1113,11 @@ button.fc:disabled {
 }
 /* landscape: HUD clear of the notch side and rounded corners */
 @media (pointer: coarse) and (orientation: landscape) {
+  :root {
+    --hudT: max(8px, env(safe-area-inset-top));
+  }
   .hud {
-    top: max(8px, env(safe-area-inset-top));
+    top: var(--hudT);
     left: max(12px, env(safe-area-inset-left));
     right: max(12px, env(safe-area-inset-right));
   }
@@ -1208,9 +1215,6 @@ button.fc:disabled {
 #lbL li.free .n {
   color: var(--dis);
   font-style: italic;
-}
-#lbL li.me {
-  box-shadow: inset 0 0 0 1px var(--win);
 }
 #lbL .n {
   overflow: hidden;

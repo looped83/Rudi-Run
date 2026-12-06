@@ -16,8 +16,7 @@ const fmtCode = (c) => 'RUDI-' + c.slice(0, 4) + '-' + c.slice(4);
 const svM = $('svM');
 $('svC').textContent = fmtCode(saveCode);
 
-const saveData = () =>
-  JSON.stringify({ v: 1, bank, best, bestD, fit, mis: act, nick, mine: [...mine] });
+const saveData = () => JSON.stringify({ v: 1, bank, best, bestD, fit, mis: act, nick });
 let saveT = 0;
 // called after every change worth keeping; sends at most once per change, a moment later
 function cloudSave(wait = 1500) {
@@ -81,8 +80,6 @@ $('svF').addEventListener('submit', async (e) => {
   if (typeof d.fit === 'string') store.set('rudiFit', d.fit);
   if (Array.isArray(d.mis)) store.set('rudiMis', d.mis);
   if (typeof d.nick === 'string' && d.nick) store.set('rudiNick', cleanNick(d.nick));
-  if (Array.isArray(d.mine))
-    store.set('rudiMine', [...new Set([...d.mine.map(Number), ...mine])].slice(-30));
   store.set('rudiPid', d.pid);
   store.set('rudiCode', c);
   store.set('rudiSaved', null);
