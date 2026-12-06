@@ -81,6 +81,21 @@ function lbRender(rows) {
     lbL.append(li);
   }
 }
+// the player's own record above the list: its place in it, the place it would reach (not sent,
+// e.g. from before the name), or how far it is to place 10
+function lbMe() {
+  const rows = lbRows || [],
+    pl = rows.filter((r) => (Number(r.score) | 0) > best).length + 1,
+    mine = rows.some((r) => (Number(r.score) | 0) === best && nick && cleanNick(r.nick) === nick);
+  $('lbMeB').textContent = fmt(best);
+  $('lbMeR').textContent = !best
+    ? 'Noch keiner – lauf los!'
+    : !lbRows
+      ? ''
+      : pl > 10
+        ? 'noch ' + fmt((Number(rows[9].score) | 0) - best + 1) + ' bis Platz 10'
+        : (mine ? 'Platz ' : 'reicht für Platz ') + pl;
+}
 async function lbLoad() {
   try {
     lbRows = await sbFetch(
@@ -88,6 +103,7 @@ async function lbLoad() {
     );
     lbAt = Date.now();
     lbRender(lbRows);
+    lbMe();
     lbS.textContent = '';
   } catch (e) {
     lbS.textContent = 'gerade nicht erreichbar';
@@ -240,6 +256,7 @@ nf.addEventListener('submit', (e) => {
 nfS.addEventListener('click', nfDone);
 $('nfE').addEventListener('click', nfShow);
 lbS.textContent = 'lädt …';
+lbMe();
 lbLoad();
 lbRetry();
 // back in the foreground: reload the list only when it is older than a minute

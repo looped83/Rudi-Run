@@ -128,6 +128,10 @@ async function run(label, options) {
     'three mission cards with pictures, a short form for every mission',
   );
   check(
+    (await page.textContent('#lbMeB')) === '0' && (await page.isVisible('#ovS')) === !mobile,
+    'own record above the Top 10; record and treats on the start screen only without touch',
+  );
+  check(
     await page.evaluate(() => {
       const d = bestD,
         a = act.slice();

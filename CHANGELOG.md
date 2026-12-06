@@ -3,7 +3,17 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
-## [1.12.1] – 2026-12-06
+## [1.13.0] – 2026-12-06
+
+### Changed
+
+- Phones and tablets: record, treats and the progress to the next outfit leave the start and game-over screens, which leaves room for the missions and the button. They now sit in the menu: the record above the Top 10, the treats in the head of "Rudis Outfits"
+- Menu: the Top 10 opens with the player's own record ("Dein Rekord") and its place, the place it would reach, or how far it is to place 10 ("noch 1.179 bis Platz 10")
+- Menu, "Rudis Outfits": the account with a treat in the pixel font; above the outfits Rudi in the next outfit with the treats still missing and the bar; on phones the row of outfits opens at the last one unlocked, the next one beside it
+
+### Added
+
+- A small orange mark on the menu button when an outfit was unlocked and not seen in the menu yet
 
 ### Fixed
 

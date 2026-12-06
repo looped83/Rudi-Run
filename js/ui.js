@@ -76,6 +76,7 @@ function menuSet(o) {
   if (o) {
     pause();
     lbFresh(30000);
+    fitsShown();
     $('mClose').focus({ preventScroll: true });
   } else tMenu.focus({ preventScroll: true });
 }

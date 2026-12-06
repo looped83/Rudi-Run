@@ -99,6 +99,7 @@ $('prD').addEventListener('click', async () => {
     'Best',
     'BestD',
     'Fit',
+    'FitSeen',
     'Mis',
     'MisB',
     'Nick',

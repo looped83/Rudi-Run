@@ -100,10 +100,40 @@ function fitThumb(c, f) {
   fit = of;
   x = m;
 }
+// outfits unlocked that the player has seen in the menu; one more shows a dot on the burger
+const fitsOpen = () => FITS.filter((f) => bank >= f[2]).length;
+let fitSeen = +store.get('rudiFitSeen', -1),
+  pgI = -2;
+if (fitSeen < 0) store.set('rudiFitSeen', (fitSeen = fitsOpen()));
+function fitDot() {
+  const nw = fitsOpen() > fitSeen,
+    b = $('tMenu');
+  b.classList.toggle('dot', nw);
+  b.setAttribute('aria-label', nw ? 'Menü öffnen, neues Outfit' : 'Menü öffnen');
+}
+// the menu opens: new outfits are seen, and the row (phones: scrolls sideways) starts at the
+// last one unlocked, the next one beside it
+function fitsShown() {
+  store.set('rudiFitSeen', (fitSeen = fitsOpen()));
+  fitDot();
+  const el = $('fits');
+  el.scrollLeft = el.children[fitSeen - 1].offsetLeft - el.firstChild.offsetLeft;
+}
 function renderFits() {
   if (!eggB.classList.contains('up')) eggPic(false);
   const el = $('fits');
   if (!el.firstChild) {
+    // the treat in front of the account, drawn once
+    const g = $('bankC').getContext('2d'),
+      m = x,
+      ot = t;
+    g.imageSmoothingEnabled = false;
+    g.setTransform(4, 0, 0, 4, 0, 12);
+    x = g;
+    t = 0;
+    misItem('treat');
+    x = m;
+    t = ot;
     el.innerHTML = FITS.map(
       ([id, n]) =>
         '<button type="button" class="fc" data-f="' +
@@ -125,9 +155,16 @@ function renderFits() {
         ? 'Angezogen'
         : 'Freigeschaltet';
   });
-  $('bank').innerHTML = 'Konto: <b>' + fmt(bank) + '</b> Leckerlis';
+  $('bankN').textContent = fmt(bank);
   const ni = FITS.findIndex((f) => f[2] > bank),
     pr = ni > 0 ? FITS[ni - 1][2] : 0;
+  // Rudi in the next outfit beside the progress
+  if (ni !== pgI) {
+    const c = $('pgC');
+    pgI = ni;
+    c.hidden = ni < 0;
+    if (ni >= 0) fitThumb(c, FITS[ni][0]);
+  }
   const pc = ni < 0 ? 100 : ((bank - pr) / (FITS[ni][2] - pr)) * 100;
   $('pgB').style.width = pc + '%';
   // the same words in the menu and on the start screen
@@ -139,6 +176,7 @@ function renderFits() {
   $('stK').textContent = fmt(bank);
   $('stN').textContent = nx;
   $('stP').style.transform = 'scaleX(' + pc / 100 + ')';
+  fitDot();
 }
 function puIcons() {
   const m = x,
