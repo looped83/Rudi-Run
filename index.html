@@ -170,6 +170,7 @@
               <p class="tag">Von Kreuzberg bis zum Ku'damm</p>
             </div>
             <p id="ovP">Tippen zum Springen, halten springt höher.</p>
+            <p id="ovR"></p>
             <div class="stats" id="ovS">
               <span><small>Rekord</small><b id="stB">0</b></span
               ><span><small>Leckerlis</small><b id="stK">0</b></span
@@ -196,7 +197,10 @@
             <div class="mh" id="ovMh">Missionen</div>
             <ul id="ovM"></ul>
             <button type="button" class="chip" id="upd" hidden>Neue Version laden</button>
-            <button type="button" class="cta" id="ovC">Los geht's</button>
+            <div class="acts">
+              <button type="button" class="cta" id="ovC">Los geht's</button
+              ><button type="button" class="chip" id="shr">Teilen</button>
+            </div>
           </div>
         </div>
         <div class="keys" aria-hidden="true">
@@ -357,9 +361,11 @@
           <div class="sh"><h2 id="privT">Datenschutz</h2></div>
           <p>
             Keine Cookies, kein Tracking. An Supabase (EU) gehen nur Name, Punkte, Zone, eine
-            zufällige ID und dein Spielstand. Löschen lassen:
-            <a href="https://github.com/looped83/Rudi-Runs/issues">GitHub</a>.
+            zufällige ID und dein Spielstand. Hoster (GitHub) und Supabase sehen dabei technisch
+            bedingt deine IP-Adresse.
           </p>
+          <button type="button" class="chip" id="prD">Meine Daten löschen</button>
+          <p id="prM" role="status"></p>
           <p class="ver" id="ver"></p>
         </section>
       </div>

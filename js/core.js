@@ -11,8 +11,10 @@
  *   st     flow state: start | run | dying | over | pause            scr   #screen element
  */
 // release version (SemVer); bump together with CHANGELOG.md, the checks compare both
-const VERSION = '1.8.9';
+const VERSION = '1.9.0';
 const $ = (id) => document.getElementById(id);
+// numbers as Germans read them: 12.345
+const fmt = (n) => n.toLocaleString('de-DE');
 const cv = $('c'),
   main = cv.getContext('2d'),
   scr = $('screen');
@@ -91,8 +93,8 @@ let best = +store.get('rudiBest', 0) || 0,
 // follows the system's reduce-motion setting until chosen in the menu
 let calm = store.get('rudiCalm', +matchMedia('(prefers-reduced-motion: reduce)').matches);
 document.documentElement.classList.toggle('calm', !!calm);
-hi.textContent = 'REKORD ' + best;
-$('stB').textContent = best;
+hi.textContent = 'REKORD ' + fmt(best);
+$('stB').textContent = fmt(best);
 // attract mode: Rudi runs by himself behind the start screen (js/game/flow.js)
 let demo = false;
 

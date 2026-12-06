@@ -68,7 +68,7 @@ function lbRender(rows) {
       el('b', '', String(i + 1)),
       el('span', 'n', cleanNick(v.nick) || '–'),
       el('span', 'z', ZNM[(((Number(v.zone) | 0) % NZ) + NZ) % NZ]),
-      el('span', 'p', sc.toLocaleString('de-DE')),
+      el('span', 'p', fmt(sc)),
     );
     lbL.append(li);
   });
@@ -97,6 +97,20 @@ async function lbLoad() {
 function lbFresh(age) {
   if (Date.now() - lbAt > age) lbLoad();
 }
+// every round registers its run id with the database first (rudi_start), which notes the time:
+// only rounds it knows reach the Top 10, checked against how long they ran (supabase/schema.sql).
+// runOK: null while the call is under way, then true or false (offline, no connection)
+let runId = '',
+  runOK = null;
+function lbStart() {
+  const id = (runId = uuid());
+  runOK = null;
+  if (navigator.onLine === false) return (runOK = false);
+  sbFetch('rpc/rudi_start', { p_player: PID, p_run: id }).then(
+    () => id === runId && (runOK = true),
+    () => id === runId && (runOK = false),
+  );
+}
 // would this score make the Top 10? (unknown list: let the database decide)
 const lbFits = (sc) =>
   sc > 0 && (!lbRows || lbRows.length < 10 || sc > (Number(lbRows[9].score) | 0));
@@ -118,9 +132,9 @@ function lbPend() {
   return (Array.isArray(p) ? p : [p]).map((q) => ({ ...q, run: q.run || uuid() }));
 }
 function lbQueue(sc, zone, treats) {
-  if (!lbFits(sc)) return '';
+  if (!lbFits(sc) || runOK === false) return '';
   const q = lbPend(),
-    run = uuid();
+    run = runId;
   q.push({ sc, zone, treats, run });
   q.sort((a, b) => b.sc - a.sc);
   store.set('rudiLbPend', q.slice(0, 5));
@@ -130,10 +144,18 @@ function lbDrop(run) {
   const q = lbPend().filter((p) => p.run !== run);
   store.set('rudiLbPend', q.length ? q : null);
 }
-// every run that makes the Top 10 becomes its own entry; sent only with a name
+// every run that makes the Top 10 becomes its own entry; sent only with a name. Below the
+// game-over title: how far the run is from the Top 10, or why it does not count
 function lbSubmit(sc, zone, treats) {
   nfR.textContent = '';
   lbLast = lbQueue(sc, zone, treats);
+  const r10 = lbRows && lbRows.length >= 10 ? Number(lbRows[9].score) | 0 : 0;
+  ovR.textContent =
+    sc > 0 && lbFits(sc) && runOK === false
+      ? 'Ohne Verbindung gestartet – zählt nicht für die Top 10'
+      : r10 && sc <= r10
+        ? 'Noch ' + fmt(r10 - sc + 1) + ' Punkte bis in die Top 10'
+        : '';
   lbRetry();
 }
 async function lbRetry() {
@@ -153,18 +175,14 @@ async function lbRetry() {
         // the round that just ended: its place shows on the game-over screen, which covers
         // the banners; runs sent later (offline, during a round) get a banner
         if (st === 'over' && p.run === lbLast) nfR.textContent = ' auf Platz ' + res.rank;
-        else
-          banner(
-            'Bestenliste',
-            'Platz ' + res.rank + ' mit ' + p.sc.toLocaleString('de-DE') + ' Punkten',
-          );
+        else banner('Bestenliste', 'Platz ' + res.rank + ' mit ' + fmt(p.sc) + ' Punkten');
       }
     } catch (e) {
       if (e.message === 'too_fast') {
         await new Promise((f) => setTimeout(f, 3200));
         continue;
       }
-      if (e.message === 'implausible' || e.message === 'invalid') {
+      if (['implausible', 'invalid', 'no_start'].includes(e.message)) {
         // refused for good: never resend it
         lbDrop(p.run);
         lbM.textContent = 'Dieser Lauf wurde von der Bestenliste nicht angenommen.';
@@ -179,19 +197,21 @@ async function lbRetry() {
 }
 addEventListener('online', lbRetry);
 /* name prompt in game-over overlay: pend = a Top-10 run is waiting for a name */
-const nf = $('nf'),
+const ovR = $('ovR'),
+  nf = $('nf'),
   nfI = $('nfI'),
   nfS = $('nfS'),
   nfC = $('nfC'),
   nfN = $('nfN'),
   nfR = $('nfR'),
-  ovMh = $('ovMh');
+  ovMh = $('ovMh'),
+  shr = $('shr');
 let pend = false;
 function nfShow() {
   nfI.value = nick;
   nfS.textContent = pend ? 'Überspringen' : 'Abbrechen';
   nf.hidden = false;
-  nfC.hidden = ovMh.hidden = ovM.hidden = ovC.hidden = $('ovS').hidden = true;
+  nfC.hidden = ovMh.hidden = ovM.hidden = ovC.hidden = shr.hidden = $('ovS').hidden = true;
   if (matchMedia('(pointer:fine)').matches) nfI.focus({ preventScroll: true });
 }
 function nfDone() {
@@ -199,7 +219,7 @@ function nfDone() {
   nfI.blur();
   nfN.textContent = nick;
   nfC.hidden = !nick;
-  ovMh.hidden = ovM.hidden = ovC.hidden = $('ovS').hidden = false;
+  ovMh.hidden = ovM.hidden = ovC.hidden = shr.hidden = $('ovS').hidden = false;
   lock = Math.max(lock, performance.now() + 400);
   pend = false;
   lbRetry();

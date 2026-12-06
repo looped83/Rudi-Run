@@ -13,6 +13,10 @@
 --   * rudi_run() also refuses scores no real run can reach (see "plausible" below). That stops
 --     casual cheating, not a determined one: zone and treats come from the browser as well.
 --   * p_run is a random id per run from the browser: a resend after a lost answer is not stored twice.
+--   * Every round first registers its run id with rudi_start(), which notes the server time. rudi_run()
+--     only takes runs it knows and checks zone, treats and score against the time that has passed:
+--     a forged score needs as long as a real run would, it can no longer be sent in a second.
+--   * rudi_forget() deletes a player's entries, start times and cloud save (menu "Datenschutz").
 
 create table if not exists public.rudi_runs (
   id         bigint generated always as identity primary key,
@@ -38,6 +42,32 @@ create policy rudi_runs_read on public.rudi_runs
 revoke all on public.rudi_runs from anon, authenticated;
 grant select (id, nick, score, zone, treats, created_at) on public.rudi_runs to anon, authenticated;
 
+-- start times of rounds: written only by rudi_start(), read only by rudi_run(); kept 7 days, so a run
+-- that waits offline or for a name can still be sent later
+create table if not exists public.rudi_starts (
+  run        uuid        primary key,
+  player     uuid        not null,
+  started_at timestamptz not null default now()
+);
+create index if not exists rudi_starts_age_idx on public.rudi_starts (started_at);
+alter table public.rudi_starts enable row level security;
+revoke all on public.rudi_starts from anon, authenticated;
+
+-- a round begins: note the server time for its run id (a second call keeps the first time)
+create or replace function public.rudi_start(p_player uuid, p_run uuid)
+returns boolean
+language plpgsql
+security definer
+set search_path to ''
+as $$
+begin
+  if p_player is null or p_run is null then raise exception 'invalid'; end if;
+  delete from public.rudi_starts where started_at < now() - interval '7 days';
+  insert into public.rudi_starts (run, player) values (p_run, p_player) on conflict (run) do nothing;
+  return true;
+end;
+$$;
+
 -- store a run if it reaches the Top 10; returns {"id": entry id or null, "rank": 1–10 or 0}
 create or replace function public.rudi_run(
   p_player uuid, p_nick text, p_score integer, p_zone integer, p_treats integer, p_run uuid
@@ -52,6 +82,7 @@ declare
   v_treats integer := least(greatest(coalesce(p_treats, 0), 0), 100000);
   v_id bigint;
   v_rank integer;
+  v_secs double precision;
 begin
   if p_player is null or p_score is null or p_score < 1 or p_score > 5000000 then
     raise exception 'invalid';
@@ -72,6 +103,19 @@ begin
         where m.id = v_id and (r.score > m.score or (r.score = m.score and r.created_at < m.created_at));
       return json_build_object('id', v_id, 'rank', case when v_rank <= 10 then v_rank else 0 end);
     end if;
+  end if;
+  -- only rounds registered by rudi_start() count. Their time since the start (at most an hour, as a
+  -- run sent days later says nothing about its length) bounds what they can have reached: Rudi runs
+  -- at most about 385 distance a second (top speed of the 4th lap with zoomies), so a zone takes at
+  -- least 10 s; at most about 6 treats a second (the arches of Mauerpark), at most 60 points a second
+  -- for distance, near misses and smashes, and on average far below 500 points per treat.
+  select extract(epoch from now() - started_at) into v_secs
+    from public.rudi_starts where run = p_run and player = p_player;
+  if not found then raise exception 'no_start'; end if;
+  v_secs := least(v_secs, 3600);
+  if v_zone > v_secs / 10 or v_treats > v_secs * 6 + 10
+     or p_score > v_secs * 60 + v_treats * 500 + 100 then
+    raise exception 'implausible';
   end if;
   if exists (select 1 from public.rudi_runs
              where player = p_player and created_at > now() - interval '3 seconds') then
@@ -112,14 +156,13 @@ security definer
 set search_path to ''
 as $$
 begin
-  -- p_score = 0 was a rename: entries keep their names now, so there is nothing to do
-  if coalesce(p_score, 0) > 0 then
-    perform public.rudi_run(p_player, p_nick, p_score, p_zone, p_treats, null);
-  end if;
+  -- old clients have no start time for their runs: they no longer reach the leaderboard
   return public.rudi_best(p_player);
 end;
 $$;
 
+revoke all on function public.rudi_start(uuid, uuid) from public;
+grant execute on function public.rudi_start(uuid, uuid) to anon, authenticated;
 revoke all on function public.rudi_run(uuid, text, integer, integer, integer, uuid) from public;
 revoke all on function public.rudi_submit(uuid, text, integer, integer, integer) from public;
 revoke all on function public.rudi_best(uuid) from public;
@@ -186,3 +229,27 @@ revoke all on function public.rudi_save(uuid, text, jsonb) from public;
 revoke all on function public.rudi_load(text) from public;
 grant execute on function public.rudi_save(uuid, text, jsonb) to anon, authenticated;
 grant execute on function public.rudi_load(text) to anon, authenticated;
+
+-- ---------- privacy ----------
+-- delete everything stored for a player: leaderboard entries, start times and the cloud save.
+-- The player id is never readable by others, so knowing it proves who asks
+create or replace function public.rudi_forget(p_player uuid)
+returns integer
+language plpgsql
+security definer
+set search_path to ''
+as $$
+declare
+  v_n integer;
+begin
+  if p_player is null then raise exception 'invalid'; end if;
+  delete from public.rudi_runs where player = p_player;
+  get diagnostics v_n = row_count;
+  delete from public.rudi_starts where player = p_player;
+  delete from public.rudi_saves where player = p_player;
+  return v_n;
+end;
+$$;
+
+revoke all on function public.rudi_forget(uuid) from public;
+grant execute on function public.rudi_forget(uuid) to anon, authenticated;
