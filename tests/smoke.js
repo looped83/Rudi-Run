@@ -251,9 +251,8 @@ async function run(label, options) {
     'share button shows on game over, no Top-10 gap while places are free',
   );
   check(
-    (await page.inputValue('#svNI')) === 'René' &&
-      (await page.textContent('#ovRk')) === 'Platz 3 · Top 10',
-    'name in the menu under "Spielstand", the Top-10 place as a badge under the points',
+    (await page.inputValue('#svNI')) === 'René' && (await page.textContent('#ovRk b')) === '#3',
+    'name in the menu under "Spielstand", the Top-10 place as a third number',
   );
   await page.waitForTimeout(1800);
   const sv = saves[saves.length - 1];

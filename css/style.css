@@ -1791,32 +1791,20 @@ button.fc:disabled {
   text-transform: uppercase;
   text-shadow: var(--sh);
 }
-/* its place in the Top 10, once the server has answered: a gold badge in place of "Punkte" */
-.res .rk {
-  padding: 4px 6px;
-  font:
-    400 8px/1 'Press Start 2P',
-    monospace;
-  font-style: normal;
-  white-space: nowrap;
-  color: #2a1606;
-  background: var(--win);
-  border-radius: 3px;
-  box-shadow: 0 2px 0 #a5520f;
-  margin-top: -4px;
-  animation: rkIn 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+/* its place in the Top 10, once the server has answered: a third number, popping in */
+.res #ovRk {
+  animation: rkIn 0.35s cubic-bezier(0.3, 1.5, 0.5, 1) both;
 }
-.res .rk[hidden],
-.res .rk:not([hidden]) + small {
+.res #ovRk[hidden] {
   display: none;
 }
 @keyframes rkIn {
   from {
     opacity: 0;
-    transform: scale(1.8);
+    transform: scale(0.4);
   }
 }
-.calm .res .rk {
+.calm .res #ovRk {
   animation: none;
 }
 .res.rec span:first-child b {

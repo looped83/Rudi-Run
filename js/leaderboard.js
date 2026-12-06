@@ -188,10 +188,10 @@ async function lbRetry() {
       sent = true;
       lbM.textContent = '';
       if (res && res.rank > 0) {
-        // the round that just ended: its place shows as a badge under its points, which cover
+        // the round that just ended: its place shows as a third number beside points and treats, which cover
         // the banners; runs sent later (offline, during a round) get a banner
         if (st === 'over' && p.run === lbLast) {
-          ovRk.textContent = 'Platz ' + res.rank + ' · Top 10';
+          ovRk.firstChild.textContent = '#' + res.rank;
           ovRk.hidden = false;
         } else banner('Bestenliste', 'Platz ' + res.rank + ' mit ' + fmt(p.sc) + ' Punkten');
       }
