@@ -206,6 +206,25 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
     if (e.data?.update) $('upd').hidden = false;
   });
 }
+// game over: share the result, in the share sheet where there is one, else copied as text
+shr.addEventListener('pointerdown', (e) => e.stopPropagation());
+shr.addEventListener('click', async () => {
+  const url = document.querySelector('link[rel=canonical]').href,
+    text =
+      'Ich hab ' +
+      fmt(score) +
+      ' Punkte bei Rudi Runs! Rudi ist bis ' +
+      ZN[zIdx % NZ].n +
+      ' gerannt. Schaffst du mehr?';
+  if (navigator.share) return navigator.share({ title: 'Rudi Runs', text, url }).catch(() => {});
+  try {
+    await navigator.clipboard.writeText(text + ' ' + url);
+    shr.textContent = 'Kopiert!';
+  } catch (e) {
+    shr.textContent = 'Ging nicht';
+  }
+  setTimeout(() => (shr.textContent = 'Teilen'), 2000);
+});
 $('upd').addEventListener('pointerdown', (e) => e.stopPropagation());
 $('upd').addEventListener('click', () => location.reload());
 $('ver').textContent = 'Rudi Runs ' + VERSION;

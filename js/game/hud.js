@@ -98,7 +98,7 @@ function renderFits() {
         ? 'Angezogen'
         : 'Freigeschaltet';
   });
-  $('bank').innerHTML = 'Konto: <b>' + bank + '</b> Leckerlis';
+  $('bank').innerHTML = 'Konto: <b>' + fmt(bank) + '</b> Leckerlis';
   const ni = FITS.findIndex((f) => f[2] > bank),
     pr = ni > 0 ? FITS[ni - 1][2] : 0;
   const pc = ni < 0 ? 100 : ((bank - pr) / (FITS[ni][2] - pr)) * 100;
@@ -107,9 +107,9 @@ function renderFits() {
   const nx =
     ni < 0
       ? 'Alle Outfits freigeschaltet'
-      : 'Noch ' + (FITS[ni][2] - bank) + ' Leckerlis bis ' + FART[FITS[ni][0]];
+      : 'Noch ' + fmt(FITS[ni][2] - bank) + ' Leckerlis bis ' + FART[FITS[ni][0]];
   $('pgT').textContent = nx;
-  $('stK').textContent = bank;
+  $('stK').textContent = fmt(bank);
   $('stN').textContent = nx;
   $('stP').style.transform = 'scaleX(' + pc / 100 + ')';
 }

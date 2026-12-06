@@ -3,6 +3,20 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.9.0] – 2026-12-06
+
+### Added
+
+- Game over: "Teilen" (share) sends the result with a link, in the phone's share sheet; where there is none, the text is copied
+- Game over: below the result, how many points are missing for the Top 10 ("Noch 1.240 Punkte bis in die Top 10")
+- Menu, "Datenschutz" (privacy): "Meine Daten löschen" (delete my data) removes the player's leaderboard entries and cloud save, and resets the progress on the device; settings stay
+
+### Changed
+
+- Leaderboard: every round registers with the database when it starts. Only rounds it knows reach the Top 10, and zone, treats and score are checked against the time the round ran, so a forged score can no longer be sent in a second. A round started without a connection does not count for the Top 10, and the game-over screen says so
+- Scores, records and treats are shown with a thousands separator (12.345), as in the leaderboard
+- The privacy notice says that the host (GitHub) and Supabase see the IP address; the GitHub link for deletion requests gives way to the button
+
 ## [1.8.9] – 2026-12-06
 
 ### Changed

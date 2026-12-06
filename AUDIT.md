@@ -1,6 +1,6 @@
 # Rudi Runs – Audit
 
-Stand: 06.12.2026 (Version 1.8.9). Was umgesetzt wurde, steht im [CHANGELOG](CHANGELOG.md). Das
+Stand: 06.12.2026 (Version 1.9.0). Was umgesetzt wurde, steht im [CHANGELOG](CHANGELOG.md). Das
 ausführliche Erst-Audit mit allen Befunden (H1–H5, M1–M5, N1–N8, S1–S3, alle erledigt) liegt in
 der Git-Historie dieser Datei.
 
@@ -30,7 +30,8 @@ der Git-Historie dieser Datei.
 - **Netz:** Supabase-Aufrufe laufen über einen Helfer mit 10-s-Timeout; eine hängende Verbindung
   blockiert Bestenliste und Sicherung nicht mehr.
 - **Sicherheit:** Bestenliste mit RLS, Schreiben nur über `rudi_run` (Eingaben geprüft, nur Top-10-Läufe,
-  3-Sekunden-Bremse, Plausibilitätsgrenze), Spieler-ID nicht öffentlich lesbar,
+  3-Sekunden-Bremse, Plausibilitätsgrenze, Zeitprüfung gegen den per `rudi_start` gemeldeten
+  Rundenstart), Spieler-ID nicht öffentlich lesbar, Selbstlöschung über `rudi_forget`,
   Spielstand-Sicherung nur über `rudi_save`/`rudi_load` (Code nur als Hash gespeichert), Namen nur per
   `textContent`.
 - **Qualität:** Prettier-Check und Smoke-Test (Desktop, iPhone, Android quer, Offline) in jeder
@@ -40,5 +41,5 @@ der Git-Historie dieser Datei.
 
 | Bereich | Punkt | Einschätzung |
 |---|---|---|
-| Sicherheit | Die Plausibilitätsgrenze in `rudi_run` stoppt einfache Fälschungen (z. B. 5 Mio. Punkte ohne Zone und Leckerlis). Wer die Formel kennt, kann Zone und Leckerlis mitfälschen. | Echter Schutz bräuchte eine serverseitige Laufzeitmessung pro Runde (zusätzlicher Aufruf bei jedem Start, offline nicht möglich). Bis dahin: Einträge bei Bedarf manuell löschen. |
+| Sicherheit | `rudi_run` prüft Zone, Leckerlis und Punkte gegen die Zeit seit `rudi_start` (höchstens eine Stunde angerechnet). Eine Fälschung braucht damit so lange wie ein echter Lauf; wer die Formel kennt und wartet, kann innerhalb der Grenzen weiter fälschen. | Vollständiger Schutz ist bei einem Spiel, das im Browser rechnet, nicht möglich. Einträge bei Bedarf im Supabase-Dashboard löschen, ebenso problematische Namen (kein Wortfilter). |
 | Performance | Die Sprite-Pipeline (Pixeln und Licht pro Frame auf der CPU) ist der größte Posten je Frame. | Weiter nur mit Umbau auf WebGL-Shader oder vorberechnete Animationsphasen deutlich schneller. Kein akuter Handlungsbedarf. |

@@ -176,6 +176,7 @@ function rollMissions() {
   store.set('rudiMis', act);
 }
 function start() {
+  lbStart();
   rollMissions();
   if (demo) handover();
   else {
@@ -219,13 +220,13 @@ function finish() {
   audioIdle();
   const rec = score > best;
   // a Top-10 run without a name waits locally: never sent as an anonymous entry
-  pend = !nick && lbFits(score);
+  pend = !nick && lbFits(score) && runOK !== false;
   lbSubmit(score, R.zone | 0, R.treats | 0);
   if (rec) {
     best = score;
     store.set('rudiBest', best);
-    hi.textContent = 'REKORD ' + best;
-    $('stB').textContent = best;
+    hi.textContent = 'REKORD ' + fmt(best);
+    $('stB').textContent = fmt(best);
   }
   if (dist > bestD) {
     bestD = dist | 0;
@@ -241,9 +242,9 @@ function finish() {
         (rnd() * 4) | 0
       ];
   ovP.textContent =
-    score +
+    fmt(score) +
     ' Punkte · ' +
-    R.treats +
+    fmt(R.treats) +
     ' Leckerlis' +
     (socks ? ' · ' + socks + ' Socke' + (socks > 1 ? 'n' : '') + ' geklaut' : '') +
     ' · bis ' +

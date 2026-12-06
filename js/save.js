@@ -59,7 +59,7 @@ $('svF').addEventListener('submit', async (e) => {
   }
   if (!d || !/^[0-9a-f-]{36}$/.test(d.pid)) return (svM.textContent = 'Diesen Code gibt es nicht.');
   const n = Math.max(bank, Number(d.bank) | 0);
-  if (!confirm('Spielstand mit ' + n.toLocaleString('de-DE') + ' Leckerlis laden?')) {
+  if (!confirm('Spielstand mit ' + fmt(n) + ' Leckerlis laden?')) {
     svM.textContent = '';
     return;
   }
@@ -74,6 +74,29 @@ $('svF').addEventListener('submit', async (e) => {
   store.set('rudiPid', d.pid);
   store.set('rudiCode', c);
   store.set('rudiSaved', null);
+  location.reload();
+});
+// privacy: deletes everything stored for this player, in the database and on this device (records,
+// treats, outfit, name, player id, save code); settings such as sound and frame rate stay
+$('prD').addEventListener('click', async () => {
+  const prM = $('prM');
+  if (
+    !confirm(
+      'Deine Einträge in der Bestenliste und dein Spielstand werden gelöscht, auch auf diesem Gerät. Fortfahren?',
+    )
+  )
+    return;
+  clearTimeout(saveT);
+  prM.textContent = 'Wird gelöscht …';
+  try {
+    await sbFetch('rpc/rudi_forget', { p_player: PID });
+  } catch (e) {
+    return (prM.textContent = 'Gerade keine Verbindung – versuch es gleich nochmal.');
+  }
+  for (const k of ['Bank', 'Best', 'BestD', 'Fit', 'Mis', 'Nick', 'Pid', 'Code', 'Saved', 'LbPend'])
+    try {
+      localStorage.removeItem('rudi' + k);
+    } catch (e) {}
   location.reload();
 });
 cloudSave(3000);

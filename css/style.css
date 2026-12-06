@@ -1320,6 +1320,41 @@ button.fc:disabled {
 .ov #upd[hidden] {
   display: none;
 }
+/* game over: play again and share side by side; share in the arcade look of #upd */
+.ov .acts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+}
+.ov #shr {
+  pointer-events: auto;
+  margin-top: 4px;
+  padding: 0 14px;
+  font:
+    400 10px/1 'Press Start 2P',
+    monospace;
+  color: var(--win);
+  background: var(--panel);
+  border: 2px solid var(--win);
+  border-radius: 4px;
+  box-shadow: 0 4px 0 #a5520f;
+  touch-action: manipulation;
+}
+.ov #shr:active {
+  box-shadow: 0 1px 0 #a5520f;
+}
+/* below the result: how far it is from the Top 10 */
+.ov #ovR {
+  font-size: 14px;
+  color: var(--win);
+}
+.screen:not([data-st='over']) :is(#shr, #ovR),
+.ov #shr[hidden],
+.ov #ovR:empty {
+  display: none;
+}
 .ov .nfc {
   pointer-events: auto;
   cursor: auto;
@@ -1452,8 +1487,11 @@ button.lnk:active {
 .sv #svM:empty {
   display: none;
 }
-.priv a {
-  color: var(--win);
+.priv #prD {
+  margin: 0 0 8px;
+}
+.priv #prM:empty {
+  display: none;
 }
 .priv .ver {
   display: inline-block;

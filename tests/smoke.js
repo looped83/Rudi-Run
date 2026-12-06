@@ -46,7 +46,7 @@ const LOGGED = (fs
   .match(/^## \[([^\]]+)\]/m) || [])[1];
 check(VERSION === LOGGED, `version ${VERSION} matches CHANGELOG.md (${LOGGED})`);
 
-async function mockNetwork(page, posts, saves = []) {
+async function mockNetwork(page, posts, saves = [], calls = {}) {
   await page.route('**/*', (route) => {
     const req = route.request();
     const url = new URL(req.url());
@@ -60,6 +60,11 @@ async function mockNetwork(page, posts, saves = []) {
     }
     if (url.host.endsWith('supabase.co')) {
       if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
+      for (const fn of ['rudi_start', 'rudi_forget'])
+        if (url.pathname.endsWith(fn)) {
+          (calls[fn] = calls[fn] || []).push(req.postDataJSON());
+          return route.fulfill({ status: 200, headers: CORS, body: 'true' });
+        }
       if (url.pathname.endsWith('rudi_run')) {
         posts.push(req.postDataJSON());
         return route.fulfill({
@@ -95,12 +100,13 @@ async function run(label, options) {
   const external = [];
   const posts = [];
   const saves = [];
+  const calls = {};
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('request', (r) => {
     const h = new URL(r.url()).host;
     if (h !== 'rudi.test' && !h.endsWith('supabase.co')) external.push(h);
   });
-  await mockNetwork(page, posts, saves);
+  await mockNetwork(page, posts, saves, calls);
   await page.goto(`${HOST}/index.html`);
   await page.waitForTimeout(800);
 
@@ -212,6 +218,14 @@ async function run(label, options) {
     posts.length === 1 && posts[0].p_nick === 'René' && /^[0-9a-f-]{36}$/.test(posts[0].p_run),
     'Top-10 run is sent with the entered name and a run id',
   );
+  check(
+    (calls.rudi_start || []).some((c) => c.p_run === posts[0].p_run),
+    'the run was registered with the database when it started',
+  );
+  check(
+    (await page.isVisible('#shr')) && !(await page.isVisible('#ovR')),
+    'share button shows on game over, no Top-10 gap while places are free',
+  );
   check((await page.textContent('#nfN')) === 'René', 'saved name is shown');
   await page.waitForTimeout(1800);
   const sv = saves[saves.length - 1];
@@ -301,11 +315,28 @@ async function run(label, options) {
   await page.waitForLoadState('load');
   await page.waitForTimeout(800);
   check(
-    (await page.textContent('#stK')) === '1234' &&
+    (await page.textContent('#stK')) === '1.234' &&
       (await page.evaluate(
         () => PID === '11111111-2222-4333-8444-555555555555' && nick === 'Rudi',
       )),
     'save code restores treats, player id and name',
+  );
+
+  // privacy: "Meine Daten löschen" (dialog confirmed) deletes in the database, then resets the device
+  page.once('dialog', (d) => d.accept());
+  await page.evaluate(() => {
+    document.querySelector('input[name=calm][value="1"]').click();
+    document.getElementById('prD').click();
+  });
+  await page.waitForLoadState('load');
+  await page.waitForTimeout(800);
+  check(
+    (calls.rudi_forget || []).some((c) => c.p_player === '11111111-2222-4333-8444-555555555555') &&
+      (await page.textContent('#stK')) === '0' &&
+      (await page.evaluate(
+        () => PID !== '11111111-2222-4333-8444-555555555555' && !nick && calm === 1,
+      )),
+    'delete my data: removed in the database and on the device, settings kept',
   );
 
   check(external.length === 0, `no third-party requests ${external.join(', ')}`);
