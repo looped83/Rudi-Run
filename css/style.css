@@ -552,51 +552,164 @@ main {
   transform: scaleX(0);
   transform-origin: left;
 }
-.ov ul {
-  list-style: none;
-  margin: 0 auto;
-  padding: 12px;
-  text-align: left;
-  font-size: 14px;
-  line-height: 1.45;
-  background: var(--glass2);
-  border-radius: 12px;
-  border: 1px solid var(--line);
-  max-width: 40ch;
-  width: 100%;
-  display: grid;
-  gap: 4px;
-}
-.ov li {
-  display: flex;
-  gap: 8px;
-}
-.ov li b {
-  color: var(--mut);
-  font-weight: 600;
-  flex: none;
-}
-.ov li em {
-  margin-left: auto;
-  padding-left: 8px;
-  font-style: normal;
-  font-weight: 600;
-  color: var(--win);
-  opacity: 0.85;
-}
-.ov li.ok {
-  color: var(--win);
-}
-.ov li.ok b {
-  color: var(--win);
-}
+/* missions as three cards: picture, goal, label, progress, reward along the bottom edge */
+/* header and cards as wide as the stats above them (40ch of 14 px text) */
 .ov .mh {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  max-width: 40ch;
+  margin: 4px auto 0;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--mut2);
+  text-shadow: var(--sh);
+}
+.ov .mh span {
   font:
     400 10px/1 'Press Start 2P',
     monospace;
-  color: var(--mut2);
-  text-shadow: var(--sh);
+}
+.ov .mh em {
+  font-style: normal;
+}
+.ov ul {
+  list-style: none;
+  margin: 0 auto;
+  padding: 0;
+  font-size: 14px;
+  max-width: 40ch;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.ov li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 6px 0;
+  border-radius: 12px;
+  background: var(--glass2);
+  border: 1px solid var(--line2);
+  overflow: hidden;
+}
+.ov li canvas {
+  position: static;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  image-rendering: pixelated;
+}
+.ov li b {
   margin-top: 4px;
+  font:
+    400 15px/18px 'Press Start 2P',
+    monospace;
+  white-space: nowrap;
+}
+.ov li b.m {
+  font-size: 12px;
+}
+.ov li b.l {
+  font-size: 9px;
+  letter-spacing: -0.04em;
+}
+.ov li small {
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.25;
+  color: var(--mut);
+}
+.ov li i {
+  width: 100%;
+  height: 4px;
+  margin-top: auto;
+  border-radius: 99px;
+  background: var(--line);
+  overflow: hidden;
+}
+.ov li u {
+  display: block;
+  height: 100%;
+  background: var(--mut2);
+  transform-origin: left;
+}
+.ov li .pv {
+  margin: 4px 0 6px;
+  font-size: 11px;
+  line-height: 1;
+  white-space: nowrap;
+}
+.ov li em {
+  align-self: stretch;
+  margin: 0 -6px;
+  padding: 6px 0 5px;
+  font:
+    400 10px/1 'Press Start 2P',
+    monospace;
+  font-style: normal;
+  color: var(--win);
+  background: rgba(255, 210, 122, 0.12);
+  border-top: 1px solid rgba(255, 210, 122, 0.3);
+}
+/* done: gold frame, bar and reward, a stamp in the corner */
+.ov li.ok {
+  border-color: var(--win);
+  box-shadow: inset 0 0 18px rgba(255, 210, 122, 0.25);
+}
+.ov li.ok b,
+.ov li.ok .pv {
+  color: var(--win);
+}
+.ov li.ok u {
+  background: var(--win);
+}
+.ov li.ok em {
+  color: var(--panel);
+  background: var(--win);
+}
+.ov li .stamp {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 22px;
+  height: 22px;
+}
+/* after the round the cards of missions done light up one after the other, the stamp pops on */
+.ov li.new {
+  animation: misGlow 0.9s ease-out calc(0.35s + var(--i) * 0.25s) both;
+}
+.ov li.new .stamp {
+  animation: misStamp 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) calc(0.45s + var(--i) * 0.25s) both;
+}
+@keyframes misGlow {
+  0% {
+    border-color: var(--line2);
+    box-shadow: inset 0 0 0 rgba(255, 210, 122, 0);
+  }
+  35% {
+    box-shadow:
+      inset 0 0 28px rgba(255, 210, 122, 0.6),
+      0 0 22px rgba(255, 210, 122, 0.55);
+  }
+}
+@keyframes misStamp {
+  0% {
+    opacity: 0;
+    transform: scale(2.6) rotate(-25deg);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+.calm .ov li.new,
+.calm .ov li.new .stamp {
+  animation: none;
 }
 .zb {
   position: absolute;
@@ -1167,14 +1280,51 @@ button.fc:disabled {
   .ov h2 {
     font-size: 15px;
   }
-  .ov p,
-  .ov ul {
+  .ov p {
     font-size: 12px;
     line-height: 1.35;
   }
+  /* mission cards in one low, wider row: picture, then goal over progress and reward */
   .ov ul {
-    padding: 4px 8px;
-    gap: 2px;
+    max-width: 60ch;
+    gap: 6px;
+  }
+  .ov li {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr) auto;
+    column-gap: 6px;
+    align-items: center;
+    justify-items: start;
+    padding: 4px 8px 4px 4px;
+  }
+  .ov li canvas {
+    grid-row: span 2;
+    width: 28px;
+    height: 28px;
+  }
+  .ov li b {
+    grid-column: span 2;
+    margin: 0;
+  }
+  .ov li small,
+  .ov li i,
+  .ov li .stamp {
+    display: none;
+  }
+  .ov li .pv {
+    display: block;
+    margin: 2px 0 0;
+  }
+  .ov li em {
+    margin: 2px 0 0;
+    padding: 0;
+    font-size: 8px;
+    border: 0;
+    background: none;
+  }
+  .ov li.ok em {
+    color: var(--win);
+    background: none;
   }
   .ov .mh,
   .screen[data-st='start'] #ovP {

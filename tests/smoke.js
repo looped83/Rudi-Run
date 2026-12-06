@@ -122,6 +122,11 @@ async function run(label, options) {
     (await page.textContent('#ver')) === 'Rudi Runs ' + VERSION,
     `version ${VERSION} shown in the menu`,
   );
+  check(
+    (await page.locator('#ovM li canvas').count()) === 3 &&
+      (await page.evaluate(() => MK.every((k) => MSH[k] && MSH[k][1]))),
+    'three mission cards with pictures, a short form for every mission',
+  );
 
   // start a round and let Rudi run into the first obstacle
   if (mobile) {
@@ -232,6 +237,12 @@ async function run(label, options) {
   check(
     !!sv && /^[A-Z2-9]{8}$/.test(sv.p_code) && sv.p_data.nick === 'René' && sv.p_data.best > 0,
     'progress is backed up under the save code',
+  );
+  check(
+    (await page.locator('#ovM li').count()) === 3 &&
+      !!sv.p_data.mb &&
+      typeof sv.p_data.mb === 'object',
+    'mission cards after the round, best values backed up',
   );
   check(
     (await page.textContent('#svC')) === 'RUDI-' + sv.p_code.slice(0, 4) + '-' + sv.p_code.slice(4),

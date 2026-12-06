@@ -3,6 +3,18 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.12.0] – 2026-12-06
+
+### Changed
+
+- Missions on the start screen, in the pause and after a round are three cards instead of a text list: a pixel picture from the game (treat, E-scooter, ball, sock, bike, map pin for zones …), the goal in big type ("15", "Spree", "5×"), a short label, a progress bar and the reward along the bottom edge. The header shows what is still to win ("bis zu +150 Leckerlis") or, after the round, what was earned ("+50 verdient")
+- Missions done glow gold and get a stamp; after the round the cards light up one after the other and the stamp pops on. The calm picture keeps them still
+- Phones in landscape: the cards sit in one low row (picture, goal, progress, reward)
+
+### Added
+
+- Best value per mission: the start screen shows how close the best attempt came ("Best 9/15"), the pause and the end of a round show the current round. Kept on the device and in the cloud save; a mission done leaves the list
+
 ## [1.11.0] – 2026-12-06
 
 ### Added

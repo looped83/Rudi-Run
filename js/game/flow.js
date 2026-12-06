@@ -234,6 +234,7 @@ function finish() {
   }
   bank += R.treats + mReward;
   store.set('rudiBank', bank);
+  misBest();
   cloudSave();
   renderFits();
   heroMood(rec ? 'joy' : 'daze');

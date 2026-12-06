@@ -72,7 +72,7 @@ The automated checks fail if `VERSION` and the top changelog entry don't match.
 
 ## Privacy
 
-No cookies, no tracking, no third-party requests except Supabase. Settings stay in the browser. For the leaderboard, player name, score, zone and a random, non-public player ID go to Supabase (EU), along with the cloud save (treats, records, outfit, missions, name), which can only be retrieved with the save code, and the start time of each round (for the leaderboard check). As on any website, the host (GitHub Pages) and Supabase see the IP address. The notice for players is in the game under "Datenschutz" (privacy), where "Meine Daten löschen" deletes everything stored for the player (`rudi_forget`).
+No cookies, no tracking, no third-party requests except Supabase. Settings stay in the browser. For the leaderboard, player name, score, zone and a random, non-public player ID go to Supabase (EU), along with the cloud save (treats, records, outfit, missions with their best values, name), which can only be retrieved with the save code, and the start time of each round (for the leaderboard check). As on any website, the host (GitHub Pages) and Supabase see the IP address. The notice for players is in the game under "Datenschutz" (privacy), where "Meine Daten löschen" deletes everything stored for the player (`rudi_forget`).
 
 ## License
 
