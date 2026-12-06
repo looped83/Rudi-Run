@@ -3,6 +3,12 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.12.1] – 2026-12-06
+
+### Fixed
+
+- Zone missions on the start screen: the best is the farthest run ever, also from rounds before the mission came up or before 1.12.0, so a player who got to level 5 sees "Best 5/7", no longer "1/7". A level never left shows "–" (Kreuzberg, level 1, is no progress); a level already reached before shows "Schon erreicht" (already reached) until the mission is done in a round
+
 ## [1.12.0] – 2026-12-06
 
 ### Changed

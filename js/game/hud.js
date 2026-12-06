@@ -436,13 +436,22 @@ function misCard(id, i, live, cls) {
     [kick, w, lb] = misShort(id),
     rw = r0 || 50,
     ok = !!mDone[id],
-    v = ok ? n : Math.min(n, (live ? R[k] : mBest[id]) | 0),
+    // a zone goal's best is also the farthest run ever (bestD), so runs from before the mission
+    // came up count as well
+    b = Math.max(mBest[id] | 0, k === 'zone' ? Math.floor(bestD / ZLEN) : 0),
+    v = ok ? n : Math.min(n, (live ? R[k] : b) | 0),
     // zones reached count in levels too (Kreuzberg is level 1); the lap in zones (z10)
     lv = (k === 'zone' || k === 'clean') && n < NZ ? 1 : 0,
+    // on the start screen a level goal never reached shows no "1/n": Kreuzberg is no progress
+    none = !live && lv && !v,
     pv = ok
       ? 'Geschafft!'
-      : (!live && v ? 'Best ' : '') +
-        (k === 'score' ? fmt(v) + '/' + fmt(n) : v + lv + '/' + (n + lv));
+      : none
+        ? '–'
+        : !live && v >= n
+          ? 'Schon erreicht'
+          : (!live && v ? 'Best ' : '') +
+            (k === 'score' ? fmt(v) + '/' + fmt(n) : v + lv + '/' + (n + lv));
   return (
     '<li class="' +
     cls +
@@ -463,7 +472,7 @@ function misCard(id, i, live, cls) {
     '</b><small aria-hidden="true">' +
     lb +
     '</small><i aria-hidden="true"><u style="transform:scaleX(' +
-    (v + lv) / (n + lv) +
+    (none ? 0 : (v + lv) / (n + lv)) +
     ')"></u></i><small class="pv" aria-hidden="true">' +
     pv +
     '</small><em aria-hidden="true">+' +
