@@ -105,13 +105,20 @@ setInterval(() => {
     draw();
   }
 }, 100);
-// desktop: cap at ~95 fps (120 Hz monitors render 60 fps); touch devices use their full refresh rate
-// frame cap: 60 → ~95 fps max (120 Hz displays render 60 fps), 120 → full refresh rate
-let MIN_FRAME = store.get('rudiFps', 120) === 60 ? 10.5 : 0;
+// frame rate setting: 60 caps at 60 frames per second (every other frame at 120 Hz, 2 of 3 at
+// 90 Hz), 120 renders every frame the display offers. `due` is the ideal time of the last frame;
+// it never runs ahead of the real one, so a display slightly faster than 60 Hz drops nothing
+const FRAME_60 = 1000 / 60;
+let MIN_FRAME = store.get('rudiFps', 120) === 60 ? FRAME_60 : 0,
+  due = 0;
 function loop(ts) {
   if (st !== 'run' && st !== 'dying') return;
   raf = requestAnimationFrame(loop);
-  if (ts - last < MIN_FRAME) return;
+  if (MIN_FRAME) {
+    const el = ts - due;
+    if (el < MIN_FRAME - 1) return;
+    due = Math.min(ts, due + MIN_FRAME * Math.floor((el + 1) / MIN_FRAME));
+  }
   const dt = Math.max(0, Math.min(0.033, (ts - last) / 1000));
   last = ts;
   update(dt);
@@ -132,7 +139,7 @@ function hudIn(then) {
 }
 function run(fade, then) {
   st = 'run';
-  last = performance.now();
+  last = due = performance.now();
   raf = requestAnimationFrame(loop);
   musicStart();
   ovDone();
@@ -150,13 +157,17 @@ function run(fade, then) {
     if (then) then();
   }
 }
-function start() {
+// missions done in the round give way to new ones
+function rollMissions() {
   for (let i = 0; i < 3; i++)
     if (mDone[act[i]]) {
       const pool = MK.filter((k) => !act.includes(k));
       act[i] = pool[(rnd() * pool.length) | 0];
     }
   store.set('rudiMis', act);
+}
+function start() {
+  rollMissions();
   if (demo) handover();
   else {
     reset();
@@ -230,15 +241,8 @@ function finish() {
     ZN[zIdx % NZ].n +
     (mReward ? ' · +' + mReward + ' Missionsbonus' : '');
   renderMis();
-  const done = act.filter((id) => mDone[id]);
-  for (let i = 0; i < 3; i++)
-    if (mDone[act[i]]) {
-      const pool = MK.filter((k) => !act.includes(k));
-      act[i] = pool[(rnd() * pool.length) | 0];
-    }
-  store.set('rudiMis', act);
+  rollMissions();
   mDone = {};
-  done.forEach((id) => (mDone[id] = 0));
   ovC.textContent = 'Nochmal laufen';
   ov.hidden = false;
   lock = performance.now() + 500;

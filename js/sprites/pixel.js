@@ -74,11 +74,7 @@ function pixelize(w, h, ax, ay, pal, fn, opt) {
     op = new Uint8Array(n),
     ix = new Int16Array(n),
     out = new Uint8ClampedArray(d.length);
-  const P = pal.map((c) => [
-    parseInt(c.slice(1, 3), 16),
-    parseInt(c.slice(3, 5), 16),
-    parseInt(c.slice(5, 7), 16),
-  ]);
+  const P = pal.map(rgbOf);
   for (let i = 0; i < n; i++) {
     if (d[i * 4 + 3] < 120) continue;
     op[i] = 1;
@@ -228,7 +224,18 @@ function drawOb(c, X, Y) {
 }
 /* per-pixel lighting with auto-generated normal maps */
 const NMC = new WeakMap(),
-  LIMG = {};
+  LIMG = {},
+  GRAIN = {};
+function grainFor(w, h) {
+  const q = new Float32Array(w * h * 2);
+  for (let y = 0; y < h; y++)
+    for (let x0 = 0; x0 < w; x0++) {
+      const i = (y * w + x0) * 2;
+      q[i] = h2(x0 * 7 + 3, y * 13 + 1) - 0.5;
+      q[i + 1] = h2(x0 * 3 + 11, y * 5 + 7) - 0.5;
+    }
+  return q;
+}
 function normalsFor(c) {
   let e = NMC.get(c);
   if (e && e.v === c._v) return e;
@@ -258,41 +265,54 @@ function normalsFor(c) {
     m[i] = al >= 230 ? 1 : halo ? 2 : 0;
     a[i] = m[i] === 1 ? 1 : 0;
   }
+  // two 3×3 box blurs of the coverage, done separably (rows, then columns): the same result
+  // with fewer reads; at the edges each axis averages only the pixels inside
   for (let pass = 0; pass < 2; pass++) {
     for (let y = 0; y < h; y++)
       for (let x0 = 0; x0 < w; x0++) {
         const i = y * w + x0;
-        let s_ = 0,
-          c_ = 0;
-        for (let dy = -1; dy <= 1; dy++) {
-          const yy = y + dy;
-          if (yy < 0 || yy >= h) continue;
-          for (let dx = -1; dx <= 1; dx++) {
-            const xx = x0 + dx;
-            if (xx < 0 || xx >= w) continue;
-            s_ += a[yy * w + xx];
-            c_++;
-          }
+        let s_ = a[i],
+          c_ = 1;
+        if (x0 > 0) {
+          s_ += a[i - 1];
+          c_++;
+        }
+        if (x0 < w - 1) {
+          s_ += a[i + 1];
+          c_++;
         }
         b[i] = s_ / c_;
       }
-    a.set(b);
+    for (let y = 0; y < h; y++)
+      for (let x0 = 0; x0 < w; x0++) {
+        const i = y * w + x0;
+        let s_ = b[i],
+          c_ = 1;
+        if (y > 0) {
+          s_ += b[i - w];
+          c_++;
+        }
+        if (y < h - 1) {
+          s_ += b[i + w];
+          c_++;
+        }
+        a[i] = s_ / c_;
+      }
   }
+  // fixed grain of the normals, per pixel position: computed once per sprite size
+  const gr = GRAIN[w + 'x' + h] || (GRAIN[w + 'x' + h] = grainFor(w, h));
   for (let y = 0; y < h; y++)
     for (let x0 = 0; x0 < w; x0++) {
       const i = y * w + x0;
       if (m[i] !== 1) continue;
       const hx = (x0 > 0 ? a[i - 1] : 0) - (x0 < w - 1 ? a[i + 1] : 0),
         hy = (y > 0 ? a[i - w] : 0) - (y < h - 1 ? a[i + w] : 0),
-        q = h2(x0 * 7 + 3, y * 13 + 1) - 0.5,
-        q2 = h2(x0 * 3 + 11, y * 5 + 7) - 0.5;
-      let X_ = hx * 2.2 + q * 0.22,
-        Y_ = hy * 2.2 + q2 * 0.22,
-        Z_ = 1;
-      const L = Math.hypot(X_, Y_, Z_);
+        X_ = hx * 2.2 + gr[i * 2] * 0.22,
+        Y_ = hy * 2.2 + gr[i * 2 + 1] * 0.22,
+        L = Math.sqrt(X_ * X_ + Y_ * Y_ + 1);
       e.nx[i] = X_ / L;
       e.ny[i] = Y_ / L;
-      e.nz[i] = Z_ / L;
+      e.nz[i] = 1 / L;
     }
   e.v = c._v;
   NMC.set(c, e);
@@ -342,16 +362,9 @@ function litDraw(c, X, Y, far) {
     top = Y - c.ay,
     Z = ZC[zIdx % NZ],
     ly0 = Z && Z.lampY ? Z.lampY : G - 40,
-    cx = left + c.lw / 2;
-  let best = null,
-    bd = 1e9;
-  for (const p of LXc) {
-    const dd = cx - p;
-    if (Math.abs(dd) < Math.abs(bd)) {
-      bd = dd;
-      best = p;
-    }
-  }
+    cx = left + c.lw / 2,
+    best = nearLamp(cx, LXc),
+    bd = cx - best;
   const I = best === null ? 0 : Math.max(0, 1 - Math.abs(bd) / 110),
     lx = best === null ? 0 : (best - left) * 2,
     ly = (ly0 - top) * 2,
@@ -368,7 +381,7 @@ function litDraw(c, X, Y, far) {
         o[q] = bs[q];
         o[q + 1] = bs[q + 1];
         o[q + 2] = bs[q + 2];
-        o[q + 3] = mm === 2 ? bs[q + 3] : bs[q + 3];
+        o[q + 3] = bs[q + 3];
         continue;
       }
       const nx = e.nx[i],
@@ -383,7 +396,8 @@ function litDraw(c, X, Y, far) {
         let Lx = lx - x0,
           Ly = ly - y,
           Lz = lz;
-        const dist = Math.hypot(Lx, Ly, Lz);
+        // sqrt instead of Math.hypot and a power by multiplying: this loop runs per pixel
+        const dist = Math.sqrt(Lx * Lx + Ly * Ly + Lz * Lz);
         Lx /= dist;
         Ly /= dist;
         Lz /= dist;
@@ -393,9 +407,11 @@ function litDraw(c, X, Y, far) {
         lg = ld * att * 0.82;
         lb = ld * att * 0.5;
         const hz = Lz + 1,
-          hl = Math.hypot(Lx, Ly, hz),
-          sd = Math.max(0, (nx * Lx + ny * Ly + nz * hz) / hl);
-        sp = Math.pow(sd, 14) * att * 70;
+          hl = Math.sqrt(Lx * Lx + Ly * Ly + hz * hz),
+          sd = Math.max(0, (nx * Lx + ny * Ly + nz * hz) / hl),
+          s2 = sd * sd,
+          s4 = s2 * s2;
+        sp = s4 * s4 * s4 * s2 * att * 70;
       }
       const fr = am[0] * dk + md * mc[0] + lr,
         fg = am[1] * dk + md * mc[1] + lg,
@@ -427,6 +443,19 @@ const AMB = [
 ];
 let night = 0,
   LXc = [];
+// the lamp nearest to px among the lamp positions LX (null without lamps)
+function nearLamp(px, LX) {
+  let best = null,
+    bd = Infinity;
+  for (const p of LX) {
+    const d = Math.abs(px - p);
+    if (d < bd) {
+      bd = d;
+      best = p;
+    }
+  }
+  return best;
+}
 function litTint(c, X, Y, far) {
   if (x !== main || !c.width) {
     drawHD(c, X, Y);
@@ -444,16 +473,9 @@ function litTint(c, X, Y, far) {
   ltx.globalCompositeOperation = 'source-atop';
   ltx.fillStyle = 'rgba(14,14,46,' + ((far ? 0.32 : 0.16) + 0.18 * night) + ')';
   ltx.fillRect(0, 0, w, h);
-  const cx = X - c.ax + c.lw / 2;
-  let best = null,
-    bd = 1e9;
-  for (const p of LXc) {
-    const d = cx - p;
-    if (Math.abs(d) < Math.abs(bd)) {
-      bd = d;
-      best = p;
-    }
-  }
+  const cx = X - c.ax + c.lw / 2,
+    best = nearLamp(cx, LXc),
+    bd = cx - best;
   if (best !== null && Math.abs(bd) < 80) {
     const I = 1 - Math.abs(bd) / 80,
       fromL = bd > 0,

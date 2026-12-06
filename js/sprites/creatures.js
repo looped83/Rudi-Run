@@ -430,7 +430,6 @@ for (const k in LV) {
     ou && ou(o, dt);
     LVUPD[k] && LVUPD[k](o, dt);
   };
-  const od = ob.draw;
   ob.draw = function (X, Y, o) {
     if (k === 'rad') {
       x.fillStyle = 'rgba(255,240,190,.13)';

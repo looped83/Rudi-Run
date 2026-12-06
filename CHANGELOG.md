@@ -3,6 +3,20 @@
 Alle nennenswerten Änderungen an Rudi Runs. Versionen folgen [Semantic Versioning](https://semver.org/lang/de/):
 **Major** für grundlegende Umbauten, **Minor** für neue Inhalte und Features (Zonen, Outfits, Modi), **Patch** für Fehlerbehebungen und kleine Anpassungen.
 
+## [1.8.2] – 2026-12-06
+
+### Behoben
+
+- Nach einem Top-10-Lauf steht der erreichte Platz jetzt im Game-Over-Screen („Eingetragen als … auf Platz 2"); der Banner dafür war vom Game-Over-Screen verdeckt
+- Banner überschreiben sich nicht mehr: Zonen-Effekt und „Mission geschafft!" erscheinen nacheinander statt nur einer von beiden
+- Kein Ruckler mehr beim Zonenwechsel: Die nächste Zone wird in kleinen Schritten im Hintergrund vorbereitet
+- Die Einstellung „60 Hz" begrenzt jetzt wirklich auf 60 Bilder pro Sekunde (vorher bis zu 95)
+
+### Geändert
+
+- Schnellerer Start und weniger Rechenlast: Zonengrafik etwa doppelt so schnell erzeugt, Licht auf Rudi, Tieren und Hindernissen etwa halb so teuer, Passanten im Hintergrund werden höchstens 30-mal pro Sekunde neu gezeichnet. Das Bild bleibt gleich
+- Die Bestenliste lädt beim Zurückkehren in die App nur neu, wenn sie älter als eine Minute ist
+
 ## [1.8.1] – 2026-12-05
 
 ### Geändert

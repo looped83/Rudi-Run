@@ -36,8 +36,7 @@ function zDom(port) {
     haze(g, 640);
   });
   const mid = layer(480, H, (g) => {
-    const st1 = '#5e5276',
-      cu = '#3a7a6c',
+    const cu = '#3a7a6c',
       cd = '#24544c',
       cl = '#7ac0a8';
     // Humboldt Forum (Stadtschloss)

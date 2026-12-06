@@ -8,7 +8,9 @@ let st = 'start',
   dist = 0,
   score = 0,
   bonus = 0,
-  shown = '',
+  // what the HUD shows: score, combo and a key of the power-up line (DOM touched on change only)
+  shown = -1,
+  cbN = 0,
   dog = { h: 0, vy: 0, air: false, dbl: false },
   obs = [],
   items = [],
@@ -46,7 +48,7 @@ let zIdx = 0,
   P_ = { shield: false, zoom: 0, mag: 0, dbl: 0, inv: 0, slow: 0 },
   // speed without the whistle's slow motion: obstacle spacing uses it, so gaps stay fair after it
   spdN = 120,
-  pwS = '',
+  pwK = 0,
   // world scroll carried over from the attract run: scenery keeps its place, the round starts at 0
   dOff = 0;
 // the counters of one round; the world (scenery, obstacles, Rudi) is left as it is
@@ -61,12 +63,15 @@ function resetRun() {
   chompT = 0;
   score = 0;
   bonus = 0;
-  shown = '';
+  shown = -1;
+  cbN = 0;
   jq = 0;
   combo = 0;
   comboT = 0;
   mReward = 0;
   mDone = {};
+  // banners still waiting from the last round are dropped
+  zbQ.length = 0;
   R = {
     treats: 0,
     scooter: 0,
@@ -89,7 +94,7 @@ function resetRun() {
   sc.textContent = '0';
   cb.textContent = '';
   pw.textContent = '';
-  pwS = '';
+  pwK = 0;
 }
 function reset() {
   decos = [];
@@ -126,8 +131,18 @@ function reset() {
   auto = false;
   resetRun();
 }
-const hit = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+// does box a overlap the rectangle x0, y0, w, h?
+const hit = (a, x0, y0, w, h) => a.x < x0 + w && a.x + a.w > x0 && a.y < y0 + h && a.y + a.h > y0;
 const dogBox = () => ({ x: DX + 5, y: dog.h - 17, w: 18, h: 17 });
+// keeps the entries for which keep() is true, in place: no new array every frame
+function prune(a, keep) {
+  let n = 0;
+  for (const v of a) if (keep(v)) a[n++] = v;
+  a.length = n;
+  return a;
+}
+const alive = (p) => p.life > 0,
+  TIMED = ['zoom', 'mag', 'dbl', 'inv', 'slow'];
 function puff(px, py, n, c, up) {
   for (let i = 0; i < n; i++)
     parts.push({
@@ -148,12 +163,32 @@ function pop(txt, px, py, c) {
     c: c || '#ffd27a',
   });
 }
-let zbUntil = 0;
-// zone banners carry a small "LEVEL n/10" kicker; other banners wait until it has faded
+// zone banners carry a small "LEVEL n/10" kicker and show at once; other banners (missions,
+// zone effects, leaderboard) queue up and follow one after the other, so none hides another
+const zbQ = [];
+let zbUntil = 0,
+  zbTm = 0;
 function banner(a, b, lvl) {
   if (demo) return;
+  if (lvl) {
+    zbShow(a, b, lvl);
+    zbUntil = performance.now() + 2400;
+  } else zbQ.push([a, b]);
+  zbNext();
+}
+function zbNext() {
+  clearTimeout(zbTm);
+  if (!zbQ.length) return;
   const wait = zbUntil - performance.now();
-  if (!lvl && wait > 0) return setTimeout(() => banner(a, b), wait);
+  if (wait > 0) {
+    zbTm = setTimeout(zbNext, wait);
+    return;
+  }
+  zbShow(...zbQ.shift());
+  zbUntil = performance.now() + 2800;
+  zbNext();
+}
+function zbShow(a, b, lvl) {
   zbK.textContent = lvl ? 'LEVEL ' + lvl + '/' + NZ : '';
   zbT.textContent = a;
   zbS.textContent = b;
@@ -169,7 +204,6 @@ function banner(a, b, lvl) {
   zb.classList.remove('show');
   void zb.offsetWidth;
   zb.classList.add('show');
-  if (lvl) zbUntil = performance.now() + 2400;
 }
 function check(k) {
   if (demo) return;
@@ -281,12 +315,12 @@ function updDying(dt) {
     p.vy += (p.g != null ? p.g : 110) * dt;
     p.life -= dt;
   }
-  parts = parts.filter((p) => p.life > 0);
+  prune(parts, alive);
   for (const p of pops) {
     p.y -= 18 * dt;
     p.life -= dt;
   }
-  pops = pops.filter((p) => p.life > 0);
+  prune(pops, alive);
   for (const f of snow) {
     f.y += f.s * dt;
     if (f.y > H) {
@@ -325,14 +359,11 @@ function update(dt) {
     flash = 0.4;
     check('zone');
     check('clean');
-    zone((zi + 1) % NZ);
   }
   if (zt < 1) zt = Math.min(1, zt + dt / 1.4);
-  if (dist > zIdx * ZLEN + ZLEN * 0.45 && !ZC[(zIdx + 1) % NZ]) {
-    const nz = (zIdx + 1) % NZ;
-    (window.requestIdleCallback || setTimeout)(() => zone(nz));
-  }
-  for (const k of ['zoom', 'mag', 'dbl', 'inv', 'slow']) P_[k] = Math.max(0, P_[k] - dt);
+  // the next zone is built in small steps in the background, ready long before it starts
+  if (dist > zIdx * ZLEN + ZLEN * 0.45) zonePre((zIdx + 1) % NZ);
+  for (const k of TIMED) P_[k] = Math.max(0, P_[k] - dt);
   shake = Math.max(0, shake - dt * 14);
   flash = Math.max(0, flash - dt * 1.6);
   for (const f of flakes) {
@@ -521,30 +552,21 @@ function update(dt) {
     }
   }
   for (const c of cars) c.x -= (spd + c.v) * dt;
-  cars = cars.filter((c) => c.x > -80);
-  obs = obs.filter((o) => o.x > -40 && o.x < W + 400 && o.fy > -H);
-  parts = parts.filter((p) => p.life > 0);
-  pops = pops.filter((p) => p.life > 0);
+  prune(cars, (c) => c.x > -80);
+  prune(obs, (o) => o.x > -40 && o.x < W + 400 && o.fy > -H);
+  prune(parts, alive);
+  prune(pops, alive);
   const d = dogBox();
-  items = items.filter((b) => {
+  prune(items, (b) => {
     if (b.x < -12) return false;
     const pu = b.k !== 'treat' && b.k !== 'ball' && b.k !== 'socke';
-    if (!hit(d, { x: b.x - (pu ? 2 : 0), y: b.y - (pu ? 2 : 0), w: pu ? 12 : 7, h: pu ? 12 : 5 }))
-      return true;
+    if (!(pu ? hit(d, b.x - 2, b.y - 2, 12, 12) : hit(d, b.x, b.y, 7, 5))) return true;
     if (pu) {
       R.power++;
       sfx('power');
       buzz(15);
       flash = 0.6;
       check('power');
-      const nm = {
-        mantel: 'Hundemantel!',
-        herz: 'Extra-Leben!',
-        zoom: 'Zoomies!',
-        mag: 'Fleischwurst!',
-        dbl: 'Quietsche-Ente!',
-        pfeife: 'Hundepfeife!',
-      }[b.k];
       if (b.k === 'herz') {
         lives = Math.min(3, lives + 1);
         renderLives();
@@ -554,7 +576,7 @@ function update(dt) {
       else if (b.k === 'mag') P_.mag = 9;
       else if (b.k === 'pfeife') P_.slow = 6;
       else P_.dbl = 10;
-      pop(nm, b.x - 10, b.y - 6, '#8ccfff');
+      pop(PU_NAME[b.k], b.x - 10, b.y - 6, '#8ccfff');
       for (let i = 0; i < 12; i++)
         parts.push({
           x: b.x + 4,
@@ -603,13 +625,16 @@ function update(dt) {
   for (const o of obs) {
     if (o.flee) continue;
     let hitIt = false;
-    for (const [a, b, w, h] of OB[o.k].box) {
-      const q = { x: o.x + a + 1, y: b + o.fy + 1, w: w - 2, h: h - 1 };
-      if (q.x < d.x + d.w && q.x + q.w > d.x) {
-        const gp = q.y + q.h <= d.y ? d.y - (q.y + q.h) : q.y >= d.y + d.h ? q.y - (d.y + d.h) : -1;
+    for (const bx_ of OB[o.k].box) {
+      const qx = o.x + bx_[0] + 1,
+        qy = bx_[1] + o.fy + 1,
+        qw = bx_[2] - 2,
+        qh = bx_[3] - 1;
+      if (qx < d.x + d.w && qx + qw > d.x) {
+        const gp = qy + qh <= d.y ? d.y - (qy + qh) : qy >= d.y + d.h ? qy - (d.y + d.h) : -1;
         o.gap = Math.min(o.gap, gp);
       }
-      if (hit(d, q)) hitIt = true;
+      if (hit(d, qx, qy, qw, qh)) hitIt = true;
     }
     if (hitIt) {
       if (P_.zoom > 0) {
@@ -680,25 +705,40 @@ function update(dt) {
   zpUpd();
   score = Math.floor(dist / 10) + bonus;
   R.score = score;
-  const s = String(score);
-  if (s !== shown) {
-    shown = s;
-    sc.textContent = s;
+  if (score !== shown) {
+    shown = score;
+    sc.textContent = score;
     check('score');
   }
-  const cbs = combo > 1 ? 'COMBO ×' + combo : '';
-  if (cb.textContent !== cbs) cb.textContent = cbs;
-  const ps = [
-    P_.shield ? 'MANTEL' : '',
-    P_.zoom > 0 ? 'ZOOMIES ' + Math.ceil(P_.zoom) : '',
-    P_.mag > 0 ? 'WURST ' + Math.ceil(P_.mag) : '',
-    P_.dbl > 0 ? 'ENTE ' + Math.ceil(P_.dbl) : '',
-    P_.slow > 0 ? 'PFEIFE ' + Math.ceil(P_.slow) : '',
-  ]
-    .filter(Boolean)
-    .join(' · ');
-  if (ps !== pwS) {
-    pwS = ps;
-    pw.textContent = ps;
+  const cn = combo > 1 ? combo : 0;
+  if (cn !== cbN) {
+    cbN = cn;
+    cb.textContent = cn ? 'COMBO ×' + cn : '';
+  }
+  // the power-up line changes only with a shown second: a number as key, the text only then
+  const zs = Math.ceil(P_.zoom),
+    ms = Math.ceil(P_.mag),
+    ds = Math.ceil(P_.dbl),
+    ss = Math.ceil(P_.slow),
+    pk = (P_.shield ? 1 : 0) + 2 * (zs + 8 * (ms + 16 * (ds + 16 * ss)));
+  if (pk !== pwK) {
+    pwK = pk;
+    pw.textContent = [
+      P_.shield ? 'MANTEL' : '',
+      zs ? 'ZOOMIES ' + zs : '',
+      ms ? 'WURST ' + ms : '',
+      ds ? 'ENTE ' + ds : '',
+      ss ? 'PFEIFE ' + ss : '',
+    ]
+      .filter(Boolean)
+      .join(' · ');
   }
 }
+const PU_NAME = {
+  mantel: 'Hundemantel!',
+  herz: 'Extra-Leben!',
+  zoom: 'Zoomies!',
+  mag: 'Fleischwurst!',
+  dbl: 'Quietsche-Ente!',
+  pfeife: 'Hundepfeife!',
+};

@@ -125,20 +125,25 @@ function drawWalkers(off) {
       w.cv.lh = 32;
       w.cv.ax = 16;
       w.cv.ay = 29;
+      w.pt = -1;
     }
-    pixLive(
-      w.cv,
-      (g) => {
-        walkerVec(g, w);
-        if (w.dog) {
-          g.setTransform(2, 0, 0, 2, 0, 0);
-          g.translate(16, 29);
-          dogVec(g, w);
-        }
-      },
-      WPAL,
-      {},
-    );
+    // background figures: their pose is pixelated anew at most 30 times a second
+    if (Math.abs(t - w.pt) >= 1 / 30) {
+      w.pt = t;
+      pixLive(
+        w.cv,
+        (g) => {
+          walkerVec(g, w);
+          if (w.dog) {
+            g.setTransform(2, 0, 0, 2, 0, 0);
+            g.translate(16, 29);
+            dogVec(g, w);
+          }
+        },
+        WPAL,
+        {},
+      );
+    }
     litDraw(w.cv, sx, G - 3, 1);
     const sl = (t + w.ph * 3) % 9;
     if (sl < 2.4 && hsh((((t + w.ph * 3) / 9) | 0) * 13 + ((w.ph * 100) | 0)) % 3 === 0) {
@@ -218,7 +223,7 @@ function updDecos(dt) {
     });
   }
   for (const d of decos) d.x -= spd * dt;
-  decos = decos.filter((d) => d.x > -30);
+  prune(decos, (d) => d.x > -30);
   if (!fox && [1, 2, 7].includes(zIdx % NZ) && rnd() < dt * 0.04)
     fox = { x: W + 20, v: 30 + rnd() * 20 };
   if (fox) {

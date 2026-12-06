@@ -320,21 +320,6 @@ function gk(p, i) {
     d = GK[(k + 2) % 6][i];
   return b + 0.5 * u * (c - a + u * (2 * a - 5 * b + 4 * c - d + u * (3 * (b - c) + d - a)));
 }
-function legC(p, hind) {
-  p = ((p % 1) + 1) % 1;
-  let a, b;
-  if (p < 0.45) {
-    const u = p / 0.45;
-    a = 0.6 - 1.2 * u;
-    b = hind ? 0.5 + 0.2 * u : 0.05 + 0.1 * u;
-  } else {
-    const u = (p - 0.45) / 0.55,
-      e = u * u * (3 - 2 * u);
-    a = -0.6 + 1.2 * e;
-    b = (hind ? 0.55 : 0.1) + (hind ? 0.8 : 1.05) * Math.sin(Math.PI * u);
-  }
-  return [a + (hind ? 0.28 : 0), b];
-}
 const AIRK = [
   {
     ba: -0.15,
@@ -471,7 +456,8 @@ RB.ay = 28;
 const PXB = {};
 function pixLive(c, fn, pal, opt) {
   c._v = (c._v || 0) + 1;
-  const g = c.getContext('2d'),
+  // read back every frame: such small canvases are faster on the CPU (no GPU readback)
+  const g = c.getContext('2d', { willReadFrequently: true }),
     W2 = c.width,
     H2 = c.height;
   g.setTransform(2, 0, 0, 2, 0, 0);
@@ -495,13 +481,7 @@ function pixLive(c, fn, pal, opt) {
     ix = B.ix,
     od = B.out.data,
     lut = B.lut,
-    P =
-      pal.P ||
-      (pal.P = pal.map((c) => [
-        parseInt(c.slice(1, 3), 16),
-        parseInt(c.slice(3, 5), 16),
-        parseInt(c.slice(5, 7), 16),
-      ]));
+    P = pal.P || (pal.P = pal.map(rgbOf));
   for (let i = 0; i < n; i++) {
     if (d[i * 4 + 3] < 120) {
       op[i] = 0;
@@ -823,9 +803,6 @@ function rudi(px, g0, st) {
     x.globalAlpha = 1;
     drawItem({ x: cx - 0.5, y: cy - G - 2, k: thought.k, think: 1 });
   }
-}
-function rudiSit(px, g0) {
-  rudi(px, g0, 'sit');
 }
 
 const sb = document.createElement('canvas');
