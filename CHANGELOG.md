@@ -3,6 +3,12 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.8.4] – 2026-12-06
+
+### Changed
+
+- Leaderboard: no more "live" label next to "Top 10"; only a loading or connection problem is still shown there
+
 ## [1.8.3] – 2026-12-06
 
 ### Changed
